@@ -45,9 +45,9 @@ def rationalize(Fr, rows, sol):
     for j in range(ns + 1):
         if r < rank and R[r, j] != 0: piv.append(j); r += 1
     if ns in piv: WHY[0] = 'infeasible on support (%d cols, rank %d)' % (ns, rank); return None
-    val = [None] * ns; pset = set(piv)
+    val = [None] * ns; pset = set(piv); tot = sum(Fraction(float(x)) for _, x in sol)
     for j in range(ns):
-        if j not in pset: val[j] = Fraction(sol[j][1]).limit_denominator(10 ** 9)
+        if j not in pset: val[j] = Fraction(float(sol[j][1])) / tot
     for r, j in enumerate(piv):
         q = lambda z: Fraction(int(z.p), int(z.q))
         val[j] = q(R[r, ns]) - sum(q(R[r, f]) * val[f] for f in range(ns) if f not in pset and R[r, f] != 0)

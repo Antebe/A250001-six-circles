@@ -13,6 +13,7 @@ class SFrame(pcert.Frame):
     def __init__(s, order, nlam, M):
         base = pcert.Frame(6, order, 0)
         s.N = 6; s.ng = 4; s.nv = 4 + nlam; s.one = {(): 1}
+        s.vscale = [sum(M[i][j] for i in range(4)) for j in range(4)]
         row = []
         for p in base.H[5]:
             q = {}
@@ -84,6 +85,23 @@ def certify(F, rows, dg, DL, mode=None):
 
 
 LASTESC = [0]
+XSTAT = {'vertex': 0, 'interior': 0}
+
+
+def exactify(F, rows, dg, DL, sol):
+    """exact certificate from a float one.  First the vertex solution on its support; if that support carries no exact solution
+    (near-degenerate LPs on thin cones), a point with many multipliers bounded away from 0 on the rows of the support, then on all rows"""
+    cert = exact.rationalize(F, rows, sol)
+    if cert is not None and exact.check(F, rows, cert): XSTAT['vertex'] += 1; return cert
+    if os.environ.get('INTERIOR', '1') != '1' or pcert.OWN is False: return None
+    why = exact.WHY[0]; R = {m for (m, mu), x in sol}
+    for only, dl in ((R, 1e-4), (R, 1e-6), (R, 1e-2), (None, 1e-4)):
+        st, _, _, sol2 = pcert.certify(F, rows, dg, DL, only=only, interior=dl)
+        if st != 0: continue
+        cert = exact.rationalize(F, rows, sol2)
+        if cert is not None and exact.check(F, rows, cert): XSTAT['interior'] += 1; return cert
+    exact.WHY[0] = why
+    return None
 
 
 def prove_case(order, nlam, rows, DG, DL, maxdepth, log=None):
@@ -101,10 +119,11 @@ def prove_case(order, nlam, rows, DG, DL, maxdepth, log=None):
         for dg in ([DG] if d < D2 else [DG + int(x) for x in os.environ.get('DGX', '0,2').split(',')]):
             st, _, _, sol = certify(F, rows, dg, DL, cmode)
             if st == 0 and EXACT:
-                cert = exact.rationalize(F, rows, sol)
-                if cert is None or not exact.check(F, rows, cert): st = 9; STAT['inexact'] += 1; os.environ.get('V') == '2' and print('   inexact depth', d, 'dg', dg, exact.WHY[0], flush=True)
+                cert = exactify(F, rows, dg, DL, sol)
+                if cert is None: st = 9; STAT['inexact'] += 1; os.environ.get('V') == '2' and print('   inexact depth', d, 'dg', dg, exact.WHY[0], flush=True)
                 else: STAT['exact'] += 1
             if st == 0: break
+        if os.environ.get('V') == '3': print('   cone depth', d, 'dg', dg, 'status', st, 'mode', cmode, exact.WHY[0] if st == 9 else '', 'ctr', [float(f'{x:.3g}') for x in ctr], 'M', str(M).replace(' ', ''), flush=True)
         if st == 0:
             done += 1
             if log is not None: log.append((M, dg, cert if EXACT else None))
@@ -118,6 +137,9 @@ def prove_case(order, nlam, rows, DG, DL, maxdepth, log=None):
 if __name__ == '__main__':
     DG, DL, MD = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     ids = [int(x.split()[0]) for x in sys.stdin if x.strip()]; B = hyp_lp.blocks(ids, 6)
+    if os.environ.get('PERM'):                       # relabel the circles: old circle c becomes PERM[c] (choice of gauge: circles 0..4 are the frame, 5 is free)
+        p = [int(x) for x in os.environ['PERM'].split(',')]; assert sorted(p) == list(range(6))
+        for i in ids: A = B[i]; A['C'] = {p[c]: L for c, L in A['C'].items()}; A['X'] = {v: (p[a], p[b]) for v, (a, b) in A['X'].items()}; A['S'] = {(v, p[o]): s for (v, o), s in A['S'].items()}
     for i in ids:
         T = qlp.tdata(B[i]); t0 = time.time(); res = []; allok = True; dump = []
         if TMAX: DEADLINE[0] = t0 + TMAX
@@ -129,5 +151,5 @@ if __name__ == '__main__':
             if not ok and os.environ.get('V') != '1': break
         if allok and EXACT and CERTDIR:
             import json, gzip
-            with gzip.open(f'{CERTDIR}/{i}.json.gz', 'wt') as f: json.dump({'id': i, 'ncw': os.environ.get('NCW', '1'), 'vsplit': VSPLIT, 'chi': CHI * (2 if chi.MIXED else 1), 'cases': dump}, f)
-        print(i, 'PROVED' if allok else 'open', 'cases', len(res), res, f'{time.time() - t0:.0f}s', *((LAST[0], 'esc', dict(ESTAT)) if ESC else ()), flush=True)
+            with gzip.open(f'{CERTDIR}/{i}.json.gz', 'wt') as f: json.dump({'id': i, 'perm': os.environ.get('PERM', ''), 'ncs': os.environ.get('NCS', ''), 'ncw': os.environ.get('NCW', '1'), 'vsplit': VSPLIT, 'chi': CHI * (2 if chi.MIXED else 1), 'cases': dump}, f)
+        print(i, 'PROVED' if allok else 'open', 'cases', len(res), res, f'{time.time() - t0:.0f}s', *((LAST[0], 'esc', dict(ESTAT)) if ESC else ()), *(('xact', dict(XSTAT)) if EXACT else ()), *(('at', [float(f'{x:.3g}') for x in LAST[1]], 'd', LAST[2]) if not allok and len(LAST) > 2 and LAST[1] is not None else ()), flush=True)

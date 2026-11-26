@@ -23,6 +23,7 @@ RCS = os.environ.get('RCS') == '1'
 FOREIGN = int(os.environ.get('FOREIGN', '0'))
 FDL = int(os.environ.get('FDL', '0'))
 NCW = [Fraction(x) for x in os.environ.get('NCW', '1').split(',')]
+NCS = [Fraction(x) for x in os.environ.get('NCS', '').split(',') if x]
 
 
 def padd(p, q, c=1):
@@ -135,6 +136,10 @@ def describe(T, Fr, g, tau, orient):
             v = ((-1,) + P,); rows.append((1, v, v))
             for w in NCW:
                 y = ((-1,) + P, (-1, R[0], R[1] * w)) if w != 1 else ((-1,) + P, (-1,) + R); rows.append((1, y, y))
+            for w in NCS:                               # samples scaled by ratios of frame variables (all > 0): P u_a + w R u_b
+                for a in range(4):
+                    for b in range(4):
+                        if a != b: y = (({((a, 1),): 1},) + P, ({((b, 1),): 1}, R[0], R[1] * w)); rows.append((1, y, y))
     for a in range(len(insv)):
         for b in range(a + 1, len(insv)): rows.append((-1, insv[a], insv[b]))
     if RCS:
@@ -148,6 +153,7 @@ def describe(T, Fr, g, tau, orient):
         for w in verts[a + 1:]: rows.append((-1, v, w))
     seen = set(); out = []
     for r in rows:
+        if any(isinstance(t[0], dict) for t in r[1]): out.append(r); continue
         key = (r[0], frozenset((r[1], r[2])))
         if key not in seen: seen.add(key); out.append(r)
     return out, four, li
@@ -181,10 +187,13 @@ def monos(Fr, dg, dl, own):
     return [mmul(a, b) for a in gs for b in ls]
 
 
-def certify(Fr, rows, DG, DL):
-    """LP: find c >= 0, sum = 1, with sum c_{m,mu} s_m mu M_m = 0.  returns (status, nvar, neq, solution list)"""
+def certify(Fr, rows, DG, DL, only=None, interior=0.0):
+    """LP: find c >= 0, sum = 1, with sum c_{m,mu} s_m mu M_m = 0.  returns (status, nvar, neq, solution list)
+    only: restrict to these row indices.  interior > 0: instead of a vertex, a point with as many multipliers as possible >= interior / ncols
+    (maximise sum_j min(c_j, delta)); the solution list is sorted by decreasing scaled value"""
     cols = []; eq = {}; data = []; ri = []; ci = []
     for m, (s, va, vb) in enumerate(rows):
+        if only is not None and m not in only: continue
         x = vec_poly(Fr, va); y = x if vb is va or vb == va else vec_poly(Fr, vb)
         M = []
         for a, b in IDX:
@@ -203,11 +212,26 @@ def certify(Fr, rows, DG, DL):
                     key = (e, mmul(k, mu))
                     r = eq.setdefault(key, len(eq)); ri.append(r); ci.append(col); data.append(float(ss * v))
     n = len(cols); ne = len(eq)
-    A = sp.csc_matrix((data, (ri, ci)), shape=(ne, n))
-    cm = np.maximum(abs(A).max(axis=0).toarray().ravel(), 1e-300); A = (A @ sp.diags(1 / cm)).tocsr()   # columns scaled to max 1
+    A = sp.csc_matrix((data, (ri, ci)), shape=(ne, n)); cs = np.ones(n)          # cs: total column scaling, true multiplier = cs * x
+    if getattr(Fr, 'vscale', None) is not None and os.environ.get('VSC', '1') == '1':      # frame variables rescaled to generators of coordinate sum 1: row of monomial u^alpha times vscale^-alpha
+        rs = np.ones(ne)
+        for (e, k), r in eq.items():
+            for v, ex in k:
+                if v < Fr.ng: rs[r] /= float(Fr.vscale[v]) ** ex
+        A = (sp.diags(rs) @ A).tocsc()
+    for _ in range(int(os.environ.get('ROWEQ', '0'))):                   # row/column equilibration (subcones with large integer generators)
+        rm = np.maximum(abs(A).max(axis=1).toarray().ravel(), 1e-300); A = (sp.diags(1 / np.sqrt(rm)) @ A).tocsc()
+        cm = np.maximum(abs(A).max(axis=0).toarray().ravel(), 1e-300); A = (A @ sp.diags(1 / np.sqrt(cm))).tocsc(); cs /= np.sqrt(cm)
+    cm = np.maximum(abs(A).max(axis=0).toarray().ravel(), 1e-300); A = (A @ sp.diags(1 / cm)).tocsr(); cs /= cm   # columns scaled to max 1
     A = sp.vstack([A, sp.csr_matrix(np.array([[1.0 if rows[m][0] else 0.0 for m, mu in cols]]))]); b = np.zeros(ne + 1); b[-1] = 1
+    if interior:
+        ineq = np.array([1.0 if rows[m][0] else 0.0 for m, mu in cols]); dl = interior / max(1.0, ineq.sum())
+        res = linprog(np.concatenate([np.zeros(n), -ineq]), A_eq=sp.hstack([A, sp.csr_matrix((ne + 1, n))]).tocsr(), b_eq=b, A_ub=sp.hstack([-sp.identity(n), sp.identity(n)]).tocsr(), b_ub=np.zeros(n),
+                      bounds=[(0, None)] * n + [(0, dl * w) for w in ineq], method=os.environ.get('LPM', 'highs'), options={'time_limit': float(os.environ.get('TL', '30')), 'primal_feasibility_tolerance': float(os.environ.get('PFT', '1e-7')), 'dual_feasibility_tolerance': float(os.environ.get('PFT', '1e-7'))})
+        sol = [(cols[t], res.x[t] * cs[t]) for t in np.argsort(-res.x[:n]) if res.x[t] > float(os.environ.get('XTHI', '1e-13'))] if res.status == 0 else None     # largest first: exact.rationalize pivots on the leading columns
+        return res.status, n, ne, sol
     res = linprog(np.zeros(n), A_eq=A, b_eq=b, bounds=(0, None), method=os.environ.get('LPM', 'highs'), options={'time_limit': float(os.environ.get('TL', '30')), 'primal_feasibility_tolerance': float(os.environ.get('PFT', '1e-7')), 'dual_feasibility_tolerance': float(os.environ.get('PFT', '1e-7'))})
-    sol = [(cols[t], res.x[t]) for t in range(n) if res.x[t] > float(os.environ.get('XTH', '1e-9'))] if res.status == 0 else None
+    sol = [(cols[t], res.x[t] * cs[t]) for t in np.argsort(-res.x) if res.x[t] > float(os.environ.get('XTH', '1e-9'))] if res.status == 0 else None
     return res.status, n, ne, sol
 
 

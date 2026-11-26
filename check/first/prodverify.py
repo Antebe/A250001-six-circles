@@ -1,0 +1,435 @@
+"""prodverify: independent exact check of product-relaxation certificates (work_qlp/certs_prod/<id>.json.gz, written by prodcert.py).
+
+Setting.  The circles of the arrangement are relabelled by the stored permutation (old circle c becomes perm[c]); planes 0..3 of the relabelled
+arrangement are the coordinate planes, plane 4 is (1,1,1,1), plane 5 is H5 = G5(order) g with g > 0 (the chamber of the case).  A realization is a
+quadric Q (10 coefficients q) for which, in one of the enumerated cases (order, tau, bits),
+    s Q(X_a, X_b) > 0                           for every row without lens parameter (X_t = cofactor vector of three planes: a triple point),
+    D(P, R) = Q(P,R)^2 - Q(P,P) Q(R,R) > 0      for distinct triple points P, R on the line of a crossing pair, or both inside the sphere,
+    N(P, R) = Q(P,P) Q(R,R) - Q(P,R)^2 > 0      for distinct triple points P, R on the line of a non-crossing pair.
+A certificate for the cone g = M u, u > 0, is a list of (term, mu, c), c > 0 rational, term in {L_a L_b, D, N}, with
+    sum c u^mu term(q; M u) = 0     identically in (q, u):   no realization has its sixth plane in the open cone.
+Checked here, from the arrangement alone:  (1) the cases listed in the file are exactly the cases enumerated for the relabelled arrangement
+(chi.cases, the same enumeration as qverify.py);  (2) every term of every certificate is one of the valid constraints above, re-derived here from the
+rows of the case;  (3) the identity, by expanding it as a polynomial in u with integer coefficients (no sampling);  (4) the cones of a case cover the
+chamber (leaves of an edge-bisection tree rooted at the identity; each split is checked to be a subdivision).
+Several gauges.  A case has a gauge-independent key (case_key: the chirotope of the six oriented planes, up to a global sign); a realization has one
+key and lies, in every gauge, in a case with that key.  A file may therefore refute different keys in different gauges ('parts'): accepted when every
+key of the first gauge is, in some gauge of the file, either absent from the enumeration or has all its cases certified.
+Toric charts.  A case may be certified, instead of by cones, by boxes in the charts of the chamber given by rooted trees on the gaps ('trees', see
+boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.
+Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
+import sys, os, json, gzip, itertools
+from fractions import Fraction
+from math import lcm
+import hyp_lp
+sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi
+CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs_prod')
+PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]                 # the 10 coefficients q_ab of Q(x, y) = sum q_ab (x_a y_b + x_b y_a) [a < b] + sum q_aa x_a y_a
+QQ = [(i, j) for i in range(10) for j in range(i, 10)]                  # the 55 monomials q_i q_j
+
+
+# ---- polynomials in u_0..u_3 with integer coefficients: {exponent tuple: int}
+def padd(p, q, f=1):
+    r = dict(p)
+    for k, v in q.items():
+        t = r.get(k, 0) + f * v
+        if t: r[k] = t
+        else: r.pop(k, None)
+    return r
+
+
+def pmul(p, q):
+    r = {}
+    for k1, v1 in p.items():
+        for k2, v2 in q.items():
+            k = tuple(a + b for a, b in zip(k1, k2)); t = r.get(k, 0) + v1 * v2
+            if t: r[k] = t
+            else: r.pop(k, None)
+    return r
+
+
+def det3(m):
+    t = lambda a, b, c: pmul(pmul(m[0][a], m[1][b]), m[2][c])
+    r = {}
+    for (a, b, c), s in (((0, 1, 2), 1), ((1, 2, 0), 1), ((2, 0, 1), 1), ((0, 2, 1), -1), ((1, 0, 2), -1), ((2, 1, 0), -1)): r = padd(r, t(a, b, c), s)
+    return r
+
+
+def cofactor(rows):
+    """the point common to three planes (rows of polynomials): x_l = (-1)^l det(rows without column l)"""
+    return [{k: v * (-1) ** l for k, v in det3([[r[c] for c in range(4) if c != l] for r in rows]).items()} for l in range(4)]
+
+
+def qrow(x, y):
+    """the 10 coefficient polynomials of q -> Q(x, y)"""
+    return [pmul(x[a], y[a]) if a == b else padd(pmul(x[a], y[b]), pmul(x[b], y[a])) for a, b in PAIRS]
+
+
+def form(A, B):
+    """the 55 coefficient polynomials of the quadratic form (A.q)(B.q)"""
+    return [pmul(A[i], B[i]) if i == j else padd(pmul(A[i], B[j]), pmul(A[j], B[i])) for i, j in QQ]
+
+
+def planes(order, M):
+    """the six planes as polynomials in u for the cone g = M u of the chamber 'order' (positions of the symbols 0, a, b, c, d in increasing order)"""
+    one = {(0, 0, 0, 0): 1}; H = [[one if c == r else {} for c in range(4)] for r in range(4)] + [[one] * 4]
+    g = [{tuple(int(k == j) for k in range(4)): M[t][j] for j in range(4) if M[t][j]} for t in range(4)]        # gap t as a linear form in u
+    pos = {sym: t for t, sym in enumerate(order)}; row = []
+    for sym in range(1, 5):                                             # coordinate sym-1 of H5 = (value of the symbol) - (value of symbol 0) = signed sum of the gaps between them
+        lo, hi = sorted((pos[0], pos[sym])); p = {}
+        for t in range(lo, hi): p = padd(p, g[t], 1 if pos[sym] > pos[0] else -1)
+        row.append(p)
+    return H + [row]
+
+
+def frame_agrees(order):
+    """the triple points used here are those of pcert.Frame (to which the rows of a case refer): compared exactly at an integer point"""
+    Fr = pcert.Frame(6, order, 0); g = [3, 5, 7, 11]; H = planes(order, [[int(r == c) for c in range(4)] for r in range(4)])
+    ev = lambda p: sum(v * g[0] ** k[0] * g[1] ** k[1] * g[2] ** k[2] * g[3] ** k[3] for k, v in p.items())
+    for tri in itertools.combinations(range(6), 3):
+        if [ev(p) for p in cofactor([H[t] for t in tri])] != [int(pcert.peval(p, g)) for p in Fr.X[tri]]: return False
+    return True
+
+
+def split_checked(M):
+    """the two children of subdiv.split, after checking that they subdivide the cone of M: one generator of M replaced by a positive combination
+    of it and another generator, once on each side"""
+    cols = lambda X: [tuple(X[i][j] for i in range(4)) for j in range(4)]
+    P = cols(M); ch = subdiv.split(M); assert len(ch) == 2; C1, C2 = cols(ch[0]), cols(ch[1])
+    d1 = [j for j in range(4) if C1[j] != P[j]]; d2 = [j for j in range(4) if C2[j] != P[j]]
+    assert len(d1) == 1 and len(d2) == 1 and d1 != d2 and C1[d1[0]] == C2[d2[0]]
+    a, b = d1[0], d2[0]; mid = C1[a]; ok = False
+    for al in range(1, 200):                                            # mid = (al * P[a] + be * P[b]) / k with al, be, k > 0
+        for be in range(1, 200):
+            v = [al * x + be * y for x, y in zip(P[a], P[b])]
+            if all(x * mid[0] == y * v[0] for x, y in zip(v, mid)) and any(mid) and all(x >= 0 for x in mid) and (mid[0] != 0 or v[0] == 0) and all((x == 0) == (y == 0) for x, y in zip(v, mid)): ok = True; break
+        if ok: break
+    assert ok and all(x * w == y * z for x, y in zip(v, mid) for z, w in zip(v, mid)), 'split is not a subdivision'
+    return ch
+
+
+def covered(M, have, depth=0):
+    if tuple(map(tuple, M)) in have: return True
+    if depth > 40: return False
+    return all(covered(c, have, depth + 1) for c in split_checked(M))
+
+
+def det4(rows):
+    r = {}
+    for c in range(4):
+        if rows[0][c]: r = padd(r, pmul(rows[0][c], det3([[x[k] for k in range(4) if k != c] for x in rows[1:]])), (-1) ** c)
+    return r
+
+
+def case_key(order, tau, p):
+    """gauge-independent key of a case: signs of the 15 minors of the ORIENTED planes tau_c H_c, rows in the order of the original circle labels
+    (original circle x is plane p[x]), up to a global sign.  Each minor is a polynomial in the gaps whose coefficients have one sign, so its sign is
+    constant on the open chamber (checked).  A realization has one key; in every gauge it lies in a case with that key."""
+    H = planes(order, [[int(r == c) for c in range(4)] for r in range(4)]); out = []
+    for S in itertools.combinations(range(6), 4):
+        d = det4([H[p[x]] for x in S]); sg = {v > 0 for v in d.values()}; assert len(sg) == 1, 'minor without constant sign'
+        s = 1 if sg.pop() else -1
+        for x in S: s *= tau[p[x]]
+        out.append(s)
+    return tuple(x * out[0] for x in out)
+
+
+def valid_rows(rows):
+    """the valid linear rows s Q(X_a, X_b) > 0 of a case (rows without lens parameter) and the triple points inside the sphere"""
+    lin = set(); inside = set()
+    for sg, va, vb in rows:
+        if len(va) == 1 and len(vb) == 1 and va[0][0] == -1 and vb[0][0] == -1 and sg in (1, -1) and va[0][2] in (1, -1) and vb[0][2] in (1, -1):
+            a, b = sorted((tuple(va[0][1]), tuple(vb[0][1]))); s = sg * va[0][2] * vb[0][2]; lin.add((s, a, b))
+            if a == b and s == -1: inside.add(a)
+    return lin, inside
+
+
+def arc_rows(rows):
+    """the rows  -Q(c_P P + lambda c_R R, c_X X) > 0  of a case, lambda > 0 a lens parameter: P' = c_P P and R' = c_R R are the end rays of the arc of the
+    line of a crossing pair that holds both vertices, {P' + lambda R'} between the two (positive) roots is the chord between the vertices, and the row says
+    that the chord lies in the nappe of the inside vector X' = c_X X.  Kept only when the case also has the row  -Q(y, y) > 0  of the chord point
+    y = P' + lambda R'.  returns {(X, c_X, P, c_P, R, c_R)}"""
+    out = set(); have = {(sg, va, vb) for sg, va, vb in rows if va == vb and len(va) == 2}
+    for sg, va, vb in rows:
+        if sg != -1 or len(va) + len(vb) != 3: continue
+        one, two = (va, vb) if len(va) == 1 else (vb, va)
+        if len(one) != 1 or len(two) != 2 or one[0][0] != -1 or two[0][0] != -1 or type(two[1][0]) is not int or two[1][0] < 0: continue
+        if any(t[2] not in (1, -1) for t in (one[0], two[0], two[1])) or (-1, two, two) not in have: continue
+        out.add((tuple(one[0][1]), int(one[0][2]), tuple(two[0][1]), int(two[0][2]), tuple(two[1][1]), int(two[1][2])))
+    return out
+
+
+class Terms:
+    """the constraints of a case on the cone g = M u as quadratic forms in q: 55 coefficient polynomials in u.  get(term) checks that the term is one of
+    the valid constraints (a product of two linear rows of the case, D of a crossing pair or of two inside points, N of a non-crossing pair, or a
+    nappe term A).   Nappe terms  ['A', w, [X, c_X], [P, c_P], [R, c_R]]:  (X, c_X, P, c_P, R, c_R) is an arc row of the case (arc_rows), X is inside and
+    P, R are outside (rows of the case).  With P' = c_P P, R' = c_R R, X' = c_X X the form Q(P' + lambda R', P' + lambda R') has two positive roots (the
+    vertices), the points with lambda between them are timelike and form a connected set, so they lie in one nappe, the nappe of X' (the arc row).  The
+    mean of the roots is -Q(P',R') / Q(R',R') and the mean of the inverse roots is -Q(P',R') / Q(P',P'), hence (Q(R',R') > 0, Q(P',P') > 0)
+        A_1 = -Q(X', Q(R',R') P' - Q(P',R') R') > 0,     A_2 = -Q(X', Q(P',P') R' - Q(P',R') P') > 0        (two timelike vectors of one nappe: Q < 0)"""
+    def __init__(s, order, M, lin, inside, cross, non, arcs=()): s.H = planes(order, M); s.X = {}; s.L = {}; s.F = {}; s.lin, s.inside, s.cross, s.non = lin, inside, cross, non; s.arcs = set(arcs)
+    def pt(s, tri):
+        if tri not in s.X: s.X[tri] = cofactor([s.H[t] for t in tri])
+        return s.X[tri]
+    def lrow(s, r):
+        if r not in s.L: s.L[r] = [{k: r[0] * v for k, v in pp.items()} for pp in qrow(s.pt(r[1]), s.pt(r[2]))]
+        return s.L[r]
+    def get(s, term):
+        """(error, None) or (None, the 55 polynomials)"""
+        key = json.dumps(term)
+        if key not in s.F:
+            if term[0] == 'L':
+                r1 = (term[1][0], tuple(term[1][1]), tuple(term[1][2])); r2 = (term[2][0], tuple(term[2][1]), tuple(term[2][2]))
+                if r1 not in s.lin or r2 not in s.lin: return 'term is not a product of two rows of the case', None
+                s.F[key] = form(s.lrow(r1), s.lrow(r2))
+            elif term[0] in ('D', 'N'):
+                P, R = tuple(term[1]), tuple(term[2]); sh = tuple(sorted(set(P) & set(R)))
+                if P == R or any(len(t) != 3 or list(t) != sorted(set(t)) or not all(0 <= x < 6 for x in t) for t in (P, R)): return 'bad point pair', None
+                if term[0] == 'D' and not ((len(sh) == 2 and sh in s.cross) or (P in s.inside and R in s.inside)): return 'D term is not valid', None
+                if term[0] == 'N' and not (len(sh) == 2 and sh in s.non): return 'N term is not valid', None
+                pr = qrow(s.pt(P), s.pt(R)); d = [padd(x, y, -1) for x, y in zip(form(pr, pr), form(qrow(s.pt(P), s.pt(P)), qrow(s.pt(R), s.pt(R))))]
+                s.F[key] = d if term[0] == 'D' else [{k: -v for k, v in x.items()} for x in d]
+            elif term[0] == 'A':
+                try: w = term[1]; (x, cx), (p, cp), (r, cr) = [(tuple(v[0]), v[1]) for v in term[2:5]]
+                except (TypeError, ValueError, IndexError): return 'bad nappe term', None
+                if len(term) != 5 or w not in (1, 2) or any(type(c) is not int for c in (cx, cp, cr)): return 'bad nappe term', None
+                if (x, cx, p, cp, r, cr) not in s.arcs or x not in s.inside or (1, p, p) not in s.lin or (1, r, r) not in s.lin: return 'A term is not valid', None
+                pr = qrow(s.pt(p), s.pt(r)); xp = qrow(s.pt(x), s.pt(p)); xr = qrow(s.pt(x), s.pt(r))
+                if w == 1: d = [padd(a, b, -1) for a, b in zip(form(pr, xr), form(qrow(s.pt(r), s.pt(r)), xp))]; sg = cx * cp
+                else: d = [padd(a, b, -1) for a, b in zip(form(pr, xp), form(qrow(s.pt(p), s.pt(p)), xr))]; sg = cx * cr
+                s.F[key] = [{k: sg * v for k, v in y.items()} for y in d]
+            else: return 'unknown term', None
+        return None, s.F[key]
+
+
+# ---- toric charts of the chamber.  The constraints are homogeneous in g (checked), and g and t g (t > 0) give the same sixth plane, so g_root = 1 may be
+# assumed.  A chart is a rooted tree on the gaps 0..3 (par[a] = parent of gap a, -1 for the root); on the part of the chamber where every gap is smaller
+# than its parent,  x_a = g_a / g_par(a) in (0, 1)  for the three non-root gaps and  g_a = product of x_b over the gaps b on the path from a up to the root
+# (root excluded).  Every g with four distinct gaps lies in the part of some chart of the file (checked for the 24 orders of the gaps); the set of sixth
+# planes of realizations is open, so it is enough to exclude the open boxes of a tiling of the cube [0, 1]^3 of every chart.
+# A box lo <= x <= hi, x = lo + (hi - lo) y, is excluded by a list of (term, beta, k, c), c > 0, 0 <= beta <= k, with
+#     sum c y^beta (1 - y)^(k - beta) term(q; g(x(y))) = 0   identically in (q, y)        (the multipliers are positive for y in (0, 1)^3).
+def chart(par):
+    """(None, None) for an invalid tree, else (non-root gaps in increasing order, for every gap the 0/1 exponents of the x of these gaps)"""
+    if type(par) is not list or len(par) != 4 or any(type(x) is not int for x in par) or sorted(par)[0] != -1 or sorted(par)[1] < 0 or max(par) > 3: return None, None
+    root = par.index(-1); nodes = [a for a in range(4) if a != root]; E = []
+    for a in range(4):
+        path = []; b = a
+        while b != root:
+            if b in path: return None, None                                 # a cycle
+            path.append(b); b = par[b]
+        E.append([int(x in path) for x in nodes])
+    return nodes, E
+
+
+def charts_cover(pars):
+    """every strict order of the four gaps has, in some tree, every gap below its parent"""
+    for perm in itertools.permutations(range(4)):
+        rank = {a: r for r, a in enumerate(perm)}
+        if not any(all(rank[a] < rank[par[a]] for a in range(4) if par[a] != -1) for par in pars): return False
+    return True
+
+
+def tiles(boxes):
+    """boxes inside the unit cube, no two with a common interior point, total volume 1: the closed boxes cover the cube"""
+    vol = 0
+    for n, (lo, hi) in enumerate(boxes):
+        if len(lo) != 3 or len(hi) != 3 or not all(0 <= l < h <= 1 for l, h in zip(lo, hi)): return False
+        vol += (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2])
+        for lo2, hi2 in boxes[:n]:
+            if all(max(l, l2) < min(h, h2) for l, h, l2, h2 in zip(lo, hi, lo2, hi2)): return False
+    return vol == 1
+
+
+def upoly(a, b, e):
+    """coefficients of (a + b y)^e, a list of integers"""
+    r = [1]
+    for _ in range(e): r = [(r[i] * a if i < len(r) else 0) + (r[i - 1] * b if i else 0) for i in range(len(r) + 1)]
+    return r
+
+
+def cmul(A, u, axis):
+    """the dense polynomial A (nested lists [q][i][j][k] of integers) times the univariate polynomial u in the variable of the given axis (0, 1, 2)"""
+    n = [len(A[0]), len(A[0][0]), len(A[0][0][0])]; m = list(n); m[axis] += len(u) - 1
+    R = [[[[0] * m[2] for _ in range(m[1])] for _ in range(m[0])] for _ in A]
+    for q, Aq in enumerate(A):
+        Rq = R[q]
+        for i in range(n[0]):
+            for j in range(n[1]):
+                row = Aq[i][j]
+                for k in range(n[2]):
+                    v = row[k]
+                    if v:
+                        for d, c in enumerate(u):
+                            if c:
+                                if axis == 0: Rq[i + d][j][k] += c * v
+                                elif axis == 1: Rq[i][j + d][k] += c * v
+                                else: Rq[i][j][k + d] += c * v
+    return R
+
+
+def box_terms(TM, E, lo, hi, terms):
+    """the given terms on the box as dense polynomials in y, x = lo + (hi - lo) y, all multiplied by the same positive integer;
+    before that every term is divided by the largest monomial of x that divides all its coefficients (a positive number at every point of the open cube).
+    returns (error, None, None) or (None, the degree bound of the x-polynomials on each axis, {term as json: nested lists [q][i][j][k]})"""
+    den = [lcm(l.denominator, h.denominator) for l, h in zip(lo, hi)]; a = [int(l * d) for l, d in zip(lo, den)]; b = [int((h - l) * d) for l, h, d in zip(lo, hi, den)]
+    XP = {}; deg = [0, 0, 0]                                             # terms as polynomials in x: 55 dicts {exponents of x: integer}
+    for term in terms:
+        err, F = TM.get(term)
+        if err: return err, None, None
+        if len({sum(k) for poly in F for k in poly}) > 1: return 'term is not homogeneous in the gaps', None, None
+        XP[json.dumps(term)] = P = []
+        for poly in F:
+            px = {}
+            for k, v in poly.items():
+                ex = tuple(sum(k[g] * E[g][j] for g in range(4)) for j in range(3)); px[ex] = px.get(ex, 0) + v
+            P.append({ex: v for ex, v in px.items() if v})
+        if not any(P): return 'term vanishes identically', None, None
+        low = [min(ex[j] for px in P for ex in px) for j in range(3)]         # the term is divided by the largest monomial of x dividing it (positive on the open cube)
+        P[:] = [{tuple(e - l for e, l in zip(ex, low)): v for ex, v in px.items()} for px in P]
+        deg = [max([deg[j]] + [ex[j] for px in P for ex in px]) for j in range(3)]
+    # x_j^e = (a_j + b_j y_j)^e / den_j^e:  every term is multiplied by the same positive number prod_j den_j^deg_j
+    U = [[[c * den[j] ** (deg[j] - e) for c in upoly(a[j], b[j], e)] for e in range(deg[j] + 1)] for j in range(3)]; out = {}
+    for key, P in XP.items():
+        out[key] = G = [[[[0] * (deg[2] + 1) for _ in range(deg[1] + 1)] for _ in range(deg[0] + 1)] for _ in range(55)]
+        for q, px in enumerate(P):
+            Gq = G[q]
+            for ex, v in px.items():
+                for i, c0 in enumerate(U[0][ex[0]]):
+                    if not c0: continue
+                    for j, c1 in enumerate(U[1][ex[1]]):
+                        if not c1: continue
+                        row = Gq[i][j]; w = v * c0 * c1
+                        for k, c2 in enumerate(U[2][ex[2]]): row[k] += w * c2
+    return None, deg, out
+
+
+def bern(G, beta, k):
+    """the dense polynomial G times y^beta (1 - y)^(k - beta)"""
+    for j in range(3): G = cmul(G, [0] * beta[j] + upoly(1, -1, k[j] - beta[j]), j)
+    return G
+
+
+def box_identity(TM, E, lo, hi, cert):
+    """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients"""
+    ent = {}; cl = 1
+    for e in cert:
+        if len(e) != 4: return 'bad certificate entry'
+        term, beta, k, c = e; c = Fraction(c)
+        if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
+        ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
+    if not ent: return 'identity fails'
+    err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
+    if err: return err
+    mk = [max(k[j] for _, es in ent.values() for _, k, _ in es) for j in range(3)]; size = [deg[j] + mk[j] + 1 for j in range(3)]
+    tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(55)]
+    for key, (term, es) in ent.items():
+        for beta, k, c in es:
+            R = bern(G[key], beta, k); ci = int(c * cl)
+            for q in range(55):
+                for i, Ri in enumerate(R[q]):
+                    for j, Rij in enumerate(Ri):
+                        row = tot[q][i][j]
+                        for k_, v in enumerate(Rij):
+                            if v: row[k_] += ci * v
+    if any(v for T in tot for Ti in T for Tij in Ti for v in Tij): return 'identity fails'
+    return None
+
+
+def boxes_refute(TM, trees):
+    """error or None: the charts of the file cover the chamber, the boxes of every chart tile its cube, and every box is excluded"""
+    if type(trees) is not list or not trees: return 'no charts'
+    pars = []
+    for tr in trees:
+        par = tr.get('par'); nodes, E = chart(par)
+        if nodes is None: return 'bad chart tree'
+        try: bx = [([Fraction(x) for x in b['lo']], [Fraction(x) for x in b['hi']]) for b in tr['boxes']]
+        except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'bad box'
+        if not tiles(bx): return 'boxes do not tile the cube of a chart'
+        for (lo, hi), b in zip(bx, tr['boxes']):
+            err = box_identity(TM, E, lo, hi, b['cert'])
+            if err: return err
+        pars.append(par)
+    if not charts_cover(pars): return 'charts do not cover the chamber'
+    return None
+
+
+def verify_part(A0, p, chiflag, D):
+    """one gauge (permutation p, None = identity): enumerate its cases, check the certificates of the listed cases.
+    returns (error, None) or (None, {key: all its cases certified}) over the keys of ALL cases of this gauge"""
+    if p is None: p = list(range(6))
+    if sorted(p) != list(range(6)): return 'bad permutation', None
+    A = dict(A0); A['C'] = {p[c]: L for c, L in A0['C'].items()}; A['X'] = {v: (p[a], p[b]) for v, (a, b) in A0['X'].items()}; A['S'] = {(v, p[o]): s for (v, o), s in A0['S'].items()}
+    T = qlp.tdata(A); chi.MIXED = chiflag == 2
+    cs = list(chi.cases(A, T) if chiflag else pcert.cases(T))
+    cross = {tuple(sorted(ab)) for ab in A['X'].values()}; non = {ab for ab in itertools.combinations(range(6), 2) if ab not in cross}      # crossing pairs: the pairs of circles with common vertices
+    assert cross == set(T['pairs']) and non == set(T['non']) and all(sum(1 for ab in A['X'].values() if tuple(sorted(ab)) == c) == 2 for c in cross)
+    index = {(tuple(order), tuple(tau), tuple(bits)): n for n, (order, tau, bits, Fr, rows) in enumerate(cs)}
+    if len(index) != len(cs): return 'repeated case in the enumeration', None
+    good = set()
+    for Dc in D:
+        n = index.get((tuple(Dc['order']), tuple(Dc['tau']), tuple(Dc['bits'])))
+        if n is None: return 'certified case is not a case of this gauge', None
+        order, tau, bits, Fr, rows = cs[n]
+        if not frame_agrees(order): return 'frame convention mismatch', None
+        lin, inside = valid_rows(rows)
+        if 'trees' in Dc:                                               # toric charts of the chamber (see boxes_refute)
+            err = boxes_refute(Terms(order, subdiv.I4, lin, inside, cross, non, arc_rows(rows)), Dc['trees'])
+            if err: return err, None
+            good.add(n); continue
+        have = set()
+        for cone in Dc['cones']:
+            M = cone['M']
+            if len(M) != 4 or any(len(r) != 4 or any(type(x) is not int or x < 0 for x in r) for r in M): return 'bad cone', None
+            TM = Terms(order, M, lin, inside, cross, non, arc_rows(rows)); tot = {}; npos = 0
+            for term, mu, c in cone['cert']:
+                c = Fraction(c); mu = tuple(mu)
+                if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
+                err, F = TM.get(term)
+                if err: return err, None
+                npos += 1
+                for e, poly in enumerate(F):
+                    for k, v in poly.items():
+                        kk = (e,) + tuple(a + b for a, b in zip(k, mu)); t = tot.get(kk, 0) + c * v
+                        if t: tot[kk] = t
+                        else: tot.pop(kk, None)
+            if not npos or tot: return 'identity fails', None
+            have.add(tuple(map(tuple, M)))
+        if not covered(subdiv.I4, have): return 'cones do not cover the chamber', None
+        good.add(n)
+    keys = {}
+    for n, (order, tau, bits, Fr, rows) in enumerate(cs):
+        k = case_key(order, tau, p); keys[k] = keys.get(k, True) and n in good
+    return None, keys
+
+
+def verify(i, A):
+    """the arrangement is refuted when every key of the first gauge is refuted in some gauge of the certificate (all its cases there certified, or the
+    key does not occur there).  One-gauge files ('perm', 'cases') are the special case of a single part."""
+    try:
+        with gzip.open(f'{CERTDIR}/{i}.json.gz', 'rt') as f: C = json.load(f)
+    except OSError: return 'no certificate file'
+    if C.get('id') != i or C.get('class') != 'prod': return 'id / class mismatch'
+    chiflag = int(C.get('chi', 0)); subdiv.VSPLIT = int(C.get('vsplit', 0))
+    if chiflag not in (0, 1, 2): return 'bad chi flag'
+    parts = C['parts'] if 'parts' in C else [{'perm': C.get('perm'), 'cases': C['cases']}]
+    if not parts: return 'no parts'
+    res = []
+    for part in parts:
+        err, keys = verify_part(A, part.get('perm'), chiflag, part['cases'])
+        if err: return err
+        res.append(keys)
+    if not res[0]: return 'no cases'
+    for k in res[0]:
+        if not any(keys.get(k, True) for keys in res): return 'a case key is not refuted in any gauge'
+    return None
+
+
+if __name__ == '__main__':
+    ids = [int(x.split()[0]) for x in sys.stdin if x.strip()]; B = hyp_lp.blocks(ids, 6); ok = 0
+    for i in ids:
+        try: r = verify(i, B[i])
+        except AssertionError as e: r = 'assertion: ' + str(e)
+        if r is None: ok += 1; print(6, i, 'prod', flush=True)
+        else: print(i, 'REJECTED:', r, file=sys.stderr, flush=True)
+    print(f'prodverify: {ok} of {len(ids)} verified', file=sys.stderr)
