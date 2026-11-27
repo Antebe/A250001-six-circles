@@ -22,6 +22,8 @@ import sys, os, json, gzip, itertools
 from fractions import Fraction
 from math import lcm
 import hyp_lp
+try: import numpy as np                   # only for the fast expansion in box_identity; PVPY=1 uses the plain one
+except ImportError: np = None
 sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi
 CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs_prod')
 PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]                 # the 10 coefficients q_ab of Q(x, y) = sum q_ab (x_a y_b + x_b y_a) [a < b] + sum q_aa x_a y_a
@@ -322,6 +324,24 @@ def box_identity(TM, E, lo, hi, cert):
     err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
     if err: return err
     mk = [max(k[j] for _, es in ent.values() for _, k, _ in es) for j in range(3)]; size = [deg[j] + mk[j] + 1 for j in range(3)]
+    if np is not None and not os.environ.get('PVPY'):
+        # the same expansion with arrays: machine integers only where no entry can leave them (every entry of G y^beta (1 - y)^(k - beta), and every
+        # partial sum on the way, is at most max|G| 2^(k_1 + k_2 + k_3) in absolute value), Python integers otherwise; the sum itself in Python integers
+        tot = [0] * (55 * size[0] * size[1] * size[2])
+        for key, (term, es) in ent.items():
+            mx = max(abs(v) for Gq in G[key] for Gi in Gq for Gij in Gi for v in Gij); kmax = max(sum(k) for _, k, _ in es)
+            Gn = np.array(G[key], dtype=np.int64 if (mx << kmax) < 2 ** 62 else object)
+            if Gn.shape != (55, deg[0] + 1, deg[1] + 1, deg[2] + 1): return 'bad term array'
+            for beta, k, c in es:
+                R = Gn
+                for j in range(3):
+                    u = [0] * beta[j] + upoly(1, -1, k[j] - beta[j]); shp = list(R.shape); shp[j + 1] += len(u) - 1; Rn = np.zeros(shp, dtype=R.dtype); sl = [slice(None)] * 4
+                    for d, cc in enumerate(u):
+                        if cc: sl[j + 1] = slice(d, d + R.shape[j + 1]); Rn[tuple(sl)] += cc * R
+                    R = Rn
+                ci = int(c * cl); nz = np.nonzero(R); flat = ((nz[0] * size[0] + nz[1]) * size[1] + nz[2]) * size[2] + nz[3]
+                for f, v in zip(flat.tolist(), R[nz].tolist()): tot[f] += ci * v
+        return 'identity fails' if any(tot) else None
     tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(55)]
     for key, (term, es) in ent.items():
         for beta, k, c in es:
