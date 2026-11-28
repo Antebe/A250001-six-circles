@@ -5,7 +5,8 @@ arrangement are the coordinate planes, plane 4 is (1,1,1,1), plane 5 is H5 = G5(
 quadric Q (10 coefficients q) for which, in one of the enumerated cases (order, tau, bits),
     s Q(X_a, X_b) > 0                           for every row without lens parameter (X_t = cofactor vector of three planes: a triple point),
     D(P, R) = Q(P,R)^2 - Q(P,P) Q(R,R) > 0      for distinct triple points P, R on the line of a crossing pair, or both inside the sphere,
-    N(P, R) = Q(P,P) Q(R,R) - Q(P,R)^2 > 0      for distinct triple points P, R on the line of a non-crossing pair.
+    N(P, R) = Q(P,P) Q(R,R) - Q(P,R)^2 > 0      for distinct triple points P, R on the line of a non-crossing pair,
+    R(X, Z) = Q(X,Z)^2 - Q(X,X) Q(Z,Z) >= 0     for a triple point X inside the sphere and ANY integer vector Z (signature term, see Terms).
 A certificate for the cone g = M u, u > 0, is a list of (term, mu, c), c > 0 rational, term in {L_a L_b, D, N}, with
     sum c u^mu term(q; M u) = 0     identically in (q, u):   no realization has its sixth plane in the open cone.
 Checked here, from the arrangement alone:  (1) the cases listed in the file are exactly the cases enumerated for the relabelled arrangement
@@ -168,7 +169,12 @@ class Terms:
     P, R are outside (rows of the case).  With P' = c_P P, R' = c_R R, X' = c_X X the form Q(P' + lambda R', P' + lambda R') has two positive roots (the
     vertices), the points with lambda between them are timelike and form a connected set, so they lie in one nappe, the nappe of X' (the arc row).  The
     mean of the roots is -Q(P',R') / Q(R',R') and the mean of the inverse roots is -Q(P',R') / Q(P',P'), hence (Q(R',R') > 0, Q(P',P') > 0)
-        A_1 = -Q(X', Q(R',R') P' - Q(P',R') R') > 0,     A_2 = -Q(X', Q(P',P') R' - Q(P',R') P') > 0        (two timelike vectors of one nappe: Q < 0)"""
+        A_1 = -Q(X', Q(R',R') P' - Q(P',R') R') > 0,     A_2 = -Q(X', Q(P',P') R' - Q(P',R') P') > 0        (two timelike vectors of one nappe: Q < 0)
+    Signature terms  ['R', X, [z_0, z_1, z_2, z_3]]:  X is inside (the case has the row -Q(X, X) > 0) and Z is any nonzero integer vector.  Q is the form
+    of a sphere, of signature (3, 1), and X is timelike, so Q is positive definite on the Q-orthogonal complement of X.  With Z = a X + Z', Q(X, Z') = 0:
+        R = Q(X,Z)^2 - Q(X,X) Q(Z,Z) = -Q(X,X) Q(Z',Z') >= 0,       zero exactly when Z is parallel to X
+    (the reversed Cauchy-Schwarz inequality; D of two inside points is the case Z = another inside point).  R is only non-negative, so an identity
+    must contain at least one term of the other kinds (strictly positive at a realization): checked in box_identity and for the cones."""
     def __init__(s, order, M, lin, inside, cross, non, arcs=()): s.H = planes(order, M); s.X = {}; s.L = {}; s.F = {}; s.lin, s.inside, s.cross, s.non = lin, inside, cross, non; s.arcs = set(arcs)
     def pt(s, tri):
         if tri not in s.X: s.X[tri] = cofactor([s.H[t] for t in tri])
@@ -200,6 +206,12 @@ class Terms:
                 if w == 1: d = [padd(a, b, -1) for a, b in zip(form(pr, xr), form(qrow(s.pt(r), s.pt(r)), xp))]; sg = cx * cp
                 else: d = [padd(a, b, -1) for a, b in zip(form(pr, xp), form(qrow(s.pt(p), s.pt(p)), xr))]; sg = cx * cr
                 s.F[key] = [{k: sg * v for k, v in y.items()} for y in d]
+            elif term[0] == 'R':
+                try: P = tuple(term[1]); Z = list(term[2])
+                except (TypeError, IndexError): return 'bad signature term', None
+                if len(term) != 3 or P not in s.inside or len(Z) != 4 or any(type(z) is not int for z in Z) or not any(Z): return 'R term is not valid', None
+                Zp = [{(0, 0, 0, 0): z} if z else {} for z in Z]; pr = qrow(s.pt(P), Zp)
+                s.F[key] = [padd(x, y, -1) for x, y in zip(form(pr, pr), form(qrow(s.pt(P), s.pt(P)), qrow(Zp, Zp)))]
             else: return 'unknown term', None
         return None, s.F[key]
 
@@ -321,6 +333,7 @@ def box_identity(TM, E, lo, hi, cert):
         if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
         ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
     if not ent: return 'identity fails'
+    if all(term[0] == 'R' for term, _ in ent.values()): return 'identity of signature terms only'      # R >= 0 only: one strictly positive term is needed
     err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
     if err: return err
     mk = [max(k[j] for _, es in ent.values() for _, k, _ in es) for j in range(3)]; size = [deg[j] + mk[j] + 1 for j in range(3)]
@@ -407,7 +420,7 @@ def verify_part(A0, p, chiflag, D):
                 if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
                 err, F = TM.get(term)
                 if err: return err, None
-                npos += 1
+                npos += term[0] != 'R'                                    # R >= 0 only: one strictly positive term is needed
                 for e, poly in enumerate(F):
                     for k, v in poly.items():
                         kk = (e,) + tuple(a + b for a, b in zip(k, mu)); t = tot.get(kk, 0) + c * v
