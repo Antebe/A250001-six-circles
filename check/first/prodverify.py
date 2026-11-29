@@ -369,6 +369,44 @@ def box_identity(TM, E, lo, hi, cert):
     return None
 
 
+def sector_A(perm):
+    """the sector chart of a cube corner for the order x_a <= x_b <= x_c, (a, b, c) = perm:  x_a = y0 y1 y2, x_b = y1 y2, x_c = y2  (rows of A: exponents of y in x_j; det 1)"""
+    A = [None] * 3; A[perm[0]] = [1, 1, 1]; A[perm[1]] = [0, 1, 1]; A[perm[2]] = [0, 0, 1]; return A
+
+
+def tiles_in(boxes, top):
+    """boxes inside the box [0, top], no two with a common interior point, total volume that of [0, top]: the closed boxes cover it"""
+    vol = 0
+    for n, (lo, hi) in enumerate(boxes):
+        if len(lo) != 3 or len(hi) != 3 or not all(0 <= l < h <= t for l, h, t in zip(lo, hi, top)): return False
+        vol += (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2])
+        for lo2, hi2 in boxes[:n]:
+            if all(max(l, l2) < min(h, h2) for l, h, l2, h2 in zip(lo, hi, lo2, hi2)): return False
+    return vol == top[0] * top[1] * top[2]
+
+
+def sectors_refute(TM, E, lo, hi, sec):
+    """error or None: a corner cube [0, h]^3 of a chart, split into the six sector charts.  For x in (0, h]^3 with x_a <= x_b <= x_c:  y2 = x_c in (0, h],
+    y1 = x_b / x_c, y0 = x_a / x_b in (0, 1],  x = y^A (sector_A): the six images of [0, 1] x [0, 1] x [0, h] cover (0, h]^3.  y -> y^A is a diffeomorphism of the open
+    orthant (A unimodular), the gap monomials are u = x^E = y^(E A): every y-box is a box of the toric chart E A, checked by box_identity like any box."""
+    if not (all(l == 0 for l in lo) and hi[0] == hi[1] == hi[2] and 0 < hi[0] <= 1): return 'sector split of a box that is not a corner cube'
+    if type(sec) is not list or len(sec) != 6: return 'sector split: six sectors needed'
+    try: perms = [tuple(s_['perm']) for s_ in sec]
+    except (KeyError, TypeError): return 'sector split: bad sector'
+    if sorted(perms) != sorted(itertools.permutations(range(3))): return 'sector split: the sectors are not the six orders'
+    h = hi[0]
+    for s_, perm in zip(sec, perms):
+        A = sector_A(perm); E2 = [[sum(E[g][j] * A[j][k] for j in range(3)) for k in range(3)] for g in range(4)]
+        try: bx = [([Fraction(x) for x in b['lo']], [Fraction(x) for x in b['hi']]) for b in s_['boxes']]
+        except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'sector split: bad box'
+        if not tiles_in(bx, [Fraction(1), Fraction(1), h]): return 'sector split: the boxes do not tile [0,1] x [0,1] x [0,h]'
+        for (l2, h2), b in zip(bx, s_['boxes']):
+            if type(b.get('cert')) is not list: return 'sector split: bad certificate'
+            err = box_identity(TM, E2, l2, h2, b['cert'])
+            if err: return err
+    return None
+
+
 def boxes_refute(TM, trees):
     """error or None: the charts of the file cover the chamber, the boxes of every chart tile its cube, and every box is excluded"""
     if type(trees) is not list or not trees: return 'no charts'
@@ -380,7 +418,8 @@ def boxes_refute(TM, trees):
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'bad box'
         if not tiles(bx): return 'boxes do not tile the cube of a chart'
         for (lo, hi), b in zip(bx, tr['boxes']):
-            err = box_identity(TM, E, lo, hi, b['cert'])
+            if type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
+            else: err = box_identity(TM, E, lo, hi, b['cert'])
             if err: return err
         pars.append(par)
     if not charts_cover(pars): return 'charts do not cover the chamber'
