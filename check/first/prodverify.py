@@ -407,6 +407,32 @@ def sectors_refute(TM, E, lo, hi, sec):
     return None
 
 
+def split_A(s_, l_):
+    """the piece x_s <= x_l of a cube corner:  x_s = y_s y_l,  x_l = y_l,  x_c = y_c  (rows of A: exponents of y in x_j; det 1)"""
+    A = [[int(j == k) for k in range(3)] for j in range(3)]; A[s_][l_] = 1; return A
+
+
+def split_refute(TM, E, lo, hi, cert):
+    """error or None: a corner cube [0, h]^3 of a chart split along x_a = x_b into two pieces.  For x in (0, h]^3 with x_s <= x_l ({s, l} = {a, b}, c the third axis):
+    y_l = x_l in (0, h],  y_s = x_s / x_l in (0, 1],  y_c = x_c in (0, h],  x = y^A (split_A): the two images of the y-regions cover (0, h]^3.  y -> y^A is a
+    diffeomorphism of the open orthant (A unimodular), the gap monomials are u = x^E = y^(E A): every y-box is a box of the toric chart E A (box_identity)."""
+    if not (all(l == 0 for l in lo) and hi[0] == hi[1] == hi[2] and 0 < hi[0] <= 1): return 'split of a box that is not a corner cube'
+    try: a, b = [int(v) for v in cert['split']]; pieces = cert['pieces']
+    except (KeyError, TypeError, ValueError): return 'split: bad description'
+    if not (a in (0, 1, 2) and b in (0, 1, 2) and a != b) or type(pieces) is not list or len(pieces) != 2: return 'split: bad description'
+    h = hi[0]
+    for (s_, l_), boxes in zip(((a, b), (b, a)), pieces):
+        A = split_A(s_, l_); E2 = [[sum(E[g][j] * A[j][k] for j in range(3)) for k in range(3)] for g in range(4)]; top = [h, h, h]; top[s_] = Fraction(1)
+        try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in boxes]
+        except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'split: bad box'
+        if not tiles_in(bx, top): return 'split: the boxes do not tile the region of a piece'
+        for (l2, h2), q in zip(bx, boxes):
+            if type(q.get('cert')) is not list: return 'split: bad certificate'
+            err = box_identity(TM, E2, l2, h2, q['cert'])
+            if err: return err
+    return None
+
+
 def boxes_refute(TM, trees):
     """error or None: the charts of the file cover the chamber, the boxes of every chart tile its cube, and every box is excluded"""
     if type(trees) is not list or not trees: return 'no charts'
@@ -418,7 +444,8 @@ def boxes_refute(TM, trees):
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'bad box'
         if not tiles(bx): return 'boxes do not tile the cube of a chart'
         for (lo, hi), b in zip(bx, tr['boxes']):
-            if type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
+            if type(b.get('cert')) is dict and 'split' in b['cert']: err = split_refute(TM, E, lo, hi, b['cert'])      # a corner cube split along x_a = x_b
+            elif type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
             else: err = box_identity(TM, E, lo, hi, b['cert'])
             if err: return err
         pars.append(par)
