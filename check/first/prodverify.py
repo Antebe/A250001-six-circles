@@ -174,7 +174,9 @@ class Terms:
     of a sphere, of signature (3, 1), and X is timelike, so Q is positive definite on the Q-orthogonal complement of X.  With Z = a X + Z', Q(X, Z') = 0:
         R = Q(X,Z)^2 - Q(X,X) Q(Z,Z) = -Q(X,X) Q(Z',Z') >= 0,       zero exactly when Z is parallel to X
     (the reversed Cauchy-Schwarz inequality; D of two inside points is the case Z = another inside point).  R is only non-negative, so an identity
-    must contain at least one term of the other kinds (strictly positive at a realization): checked in box_identity and for the cones."""
+    must contain at least one term of the other kinds (strictly positive at a realization): checked in box_identity and for the cones.
+    Square terms  ['S', [z_0, .., z_9]]:  z a nonzero integer vector, the form (z . q)^2 of the coefficient vector q of the quadric: a real square, >= 0 for every
+    quadric (no geometry used); like R it is only non-negative."""
     def __init__(s, order, M, lin, inside, cross, non, arcs=()): s.H = planes(order, M); s.X = {}; s.L = {}; s.F = {}; s.lin, s.inside, s.cross, s.non = lin, inside, cross, non; s.arcs = set(arcs)
     def pt(s, tri):
         if tri not in s.X: s.X[tri] = cofactor([s.H[t] for t in tri])
@@ -212,6 +214,11 @@ class Terms:
                 if len(term) != 3 or P not in s.inside or len(Z) != 4 or any(type(z) is not int for z in Z) or not any(Z): return 'R term is not valid', None
                 Zp = [{(0, 0, 0, 0): z} if z else {} for z in Z]; pr = qrow(s.pt(P), Zp)
                 s.F[key] = [padd(x, y, -1) for x, y in zip(form(pr, pr), form(qrow(s.pt(P), s.pt(P)), qrow(Zp, Zp)))]
+            elif term[0] == 'S':
+                try: Z = list(term[1])
+                except (TypeError, IndexError): return 'bad square term', None
+                if len(term) != 2 or len(Z) != 10 or any(type(z) is not int for z in Z) or not any(Z): return 'S term is not valid', None
+                Zr = [{(0, 0, 0, 0): z} if z else {} for z in Z]; s.F[key] = form(Zr, Zr)
             else: return 'unknown term', None
         return None, s.F[key]
 
@@ -333,7 +340,7 @@ def box_identity(TM, E, lo, hi, cert):
         if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
         ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
     if not ent: return 'identity fails'
-    if all(term[0] == 'R' for term, _ in ent.values()): return 'identity of signature terms only'      # R >= 0 only: one strictly positive term is needed
+    if all(term[0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'      # R, S >= 0 only: one strictly positive term is needed
     err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
     if err: return err
     mk = [max(k[j] for _, es in ent.values() for _, k, _ in es) for j in range(3)]; size = [deg[j] + mk[j] + 1 for j in range(3)]
@@ -486,7 +493,7 @@ def verify_part(A0, p, chiflag, D):
                 if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
                 err, F = TM.get(term)
                 if err: return err, None
-                npos += term[0] != 'R'                                    # R >= 0 only: one strictly positive term is needed
+                npos += term[0] not in ('R', 'S')                         # R, S >= 0 only: one strictly positive term is needed
                 for e, poly in enumerate(F):
                     for k, v in poly.items():
                         kk = (e,) + tuple(a + b for a, b in zip(k, mu)); t = tot.get(kk, 0) + c * v
