@@ -21,7 +21,7 @@ boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
 import sys, os, json, gzip, itertools
 from fractions import Fraction
-from math import lcm
+from math import lcm, comb
 import hyp_lp
 try: import numpy as np                   # only for the fast expansion in box_identity; PVPY=1 uses the plain one
 except ImportError: np = None
@@ -331,8 +331,52 @@ def bern(G, beta, k):
     return G
 
 
-def box_identity(TM, E, lo, hi, cert):
-    """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients"""
+def psd_form(v):
+    """is the quadratic form  sum v[m] q_i q_j  (QQ[m] = (i, j), i <= j) positive semidefinite?  exact (Fractions), symmetric elimination"""
+    M = [[Fraction(0)] * 10 for _ in range(10)]
+    for m, (i, j) in enumerate(QQ):
+        if v[m]:
+            if i == j: M[i][i] = Fraction(2 * v[m])
+            else: M[i][j] = M[j][i] = Fraction(v[m])
+    for k in range(10):
+        d = M[k][k]
+        if d < 0: return False
+        if d == 0:
+            if any(M[k][l] for l in range(10)): return False
+            continue
+        for a in range(k + 1, 10):
+            if M[a][k]:
+                f = M[a][k] / d
+                for b in range(k + 1, 10): M[a][b] -= f * M[k][b]
+        for a in range(k + 1, 10): M[a][k] = M[k][a] = Fraction(0)
+    return True
+
+
+def psd_slack(tot, size):
+    """tot: flat integers, index ((q * size0 + i) * size1 + j) * size2 + k = coefficient of q-monomial q, y^(i,j,k) (y in [0,1]^3).  True when  -tot  is a
+    polynomial in y with positive semidefinite coefficient forms in the basis y^g (1 - y)^(n - g), n = size - 1: then tot <= 0 for every q and every y of
+    the cube.  s_g = sum_{e <= g} C(n - e, g - e) a_e per axis (integers)."""
+    n = [s_ - 1 for s_ in size]; A = [[[[tot[((q * size[0] + i) * size[1] + j) * size[2] + k] for k in range(size[2])] for j in range(size[1])] for i in range(size[0])] for q in range(55)]
+    def ax0(V, n_):                                                           # transform along the first index of a nested list
+        return [[sum(comb(n_ - e, g - e) * V[e][r] for e in range(g + 1)) for r in range(len(V[0]))] for g in range(n_ + 1)]
+    for q in range(55):
+        Aq = A[q]
+        F0 = ax0([[Aq[i][j][k] for j in range(size[1]) for k in range(size[2])] for i in range(size[0])], n[0])                 # [g0][j * size2 + k]
+        F1 = [ax0([[F0[g0][j * size[2] + k] for k in range(size[2])] for j in range(size[1])], n[1]) for g0 in range(size[0])]   # [g0][g1][k]
+        A[q] = [[[sum(comb(n[2] - e, g2 - e) * F1[g0][g1][e] for e in range(g2 + 1)) for g2 in range(size[2])] for g1 in range(size[1])] for g0 in range(size[0])]
+    for g0 in range(size[0]):
+        for g1 in range(size[1]):
+            for g2 in range(size[2]):
+                v = [-A[q][g0][g1][g2] for q in range(55)]
+                if any(v) and not psd_form(v): return False
+    return True
+
+
+def box_identity(TM, E, lo, hi, cert, psd=False):
+    """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients.
+    psd=True (certificate with slack): instead of  sum = 0  the sum must be  -(a polynomial with positive semidefinite Bernstein coefficient forms)  (psd_slack):
+    then the sum is <= 0 at every q and every point of the box, while at a realization in the open box every term is positive (R, S: non-negative) and
+    every multiplier y^beta (1 - y)^(k - beta) is positive, so the sum is > 0."""
     ent = {}; cl = 1
     for e in cert:
         if len(e) != 4: return 'bad certificate entry'
@@ -361,6 +405,7 @@ def box_identity(TM, E, lo, hi, cert):
                     R = Rn
                 ci = int(c * cl); nz = np.nonzero(R); flat = ((nz[0] * size[0] + nz[1]) * size[1] + nz[2]) * size[2] + nz[3]
                 for f, v in zip(flat.tolist(), R[nz].tolist()): tot[f] += ci * v
+        if psd: return None if psd_slack(tot, size) else 'slack is not positive semidefinite'
         return 'identity fails' if any(tot) else None
     tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(55)]
     for key, (term, es) in ent.items():
@@ -372,6 +417,7 @@ def box_identity(TM, E, lo, hi, cert):
                         row = tot[q][i][j]
                         for k_, v in enumerate(Rij):
                             if v: row[k_] += ci * v
+    if psd: return None if psd_slack([tot[q][i][j][k] for q in range(55) for i in range(size[0]) for j in range(size[1]) for k in range(size[2])], size) else 'slack is not positive semidefinite'
     if any(v for T in tot for Ti in T for Tij in Ti for v in Tij): return 'identity fails'
     return None
 
@@ -451,7 +497,8 @@ def boxes_refute(TM, trees):
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'bad box'
         if not tiles(bx): return 'boxes do not tile the cube of a chart'
         for (lo, hi), b in zip(bx, tr['boxes']):
-            if type(b.get('cert')) is dict and 'split' in b['cert']: err = split_refute(TM, E, lo, hi, b['cert'])      # a corner cube split along x_a = x_b
+            if type(b.get('cert')) is dict and 'psd' in b['cert']: err = box_identity(TM, E, lo, hi, b['cert']['psd'], True) if type(b['cert']['psd']) is list else 'bad certificate'      # identity with a PSD slack
+            elif type(b.get('cert')) is dict and 'split' in b['cert']: err = split_refute(TM, E, lo, hi, b['cert'])      # a corner cube split along x_a = x_b
             elif type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
             else: err = box_identity(TM, E, lo, hi, b['cert'])
             if err: return err
