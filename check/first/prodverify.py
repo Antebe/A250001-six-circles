@@ -372,11 +372,61 @@ def psd_slack(tot, size):
     return True
 
 
+def frame_tot(tot, size, fr, lov=0, hiv=1):
+    """the sum of a box in the coordinates of a frame: (error, None, None) or (None, tot', size').
+    fr = {'B': 4 x 4 integers with det != 0, 'w': 4 integers 0..8, 'v': axis}.  Q = (D B)^T Q' (D B) with D = diag(z^w), z = a + b y_v a positive integer
+    multiple of the chart coordinate x_v = lo_v + (hi_v - lo_v) y_v of the box: the coefficients are
+    q_m = sum_n S[m][n] z^om[n] q'_n  (m = (a, b), n = (I, J) in PAIRS; S[m][n] = B[I][a] B[J][b] + B[J][a] B[I][b] [I != J], om[n] = w_I + w_J).
+    In the open box z > 0, the map q' -> q is invertible (det(D B) != 0), so every q there is S q' for some q', and tot(q, y) = tot'(q', y).
+    tot' is returned in the layout of tot (q-monomials QQ of q', y^(i, j, k)), the size along v grown by 4 max(w)."""
+    try:
+        B = [[int(x) for x in r] for r in fr['B']]; w = [int(x) for x in fr['w']]; v = fr['v']
+        if len(B) != 4 or any(len(r) != 4 for r in B) or len(w) != 4 or v not in (0, 1, 2) or any(type(x) is not int for r in fr['B'] for x in r) or any(type(x) is not int or not 0 <= x <= 8 for x in fr['w']): return 'bad frame', None, None
+    except (KeyError, TypeError, ValueError): return 'bad frame', None, None
+    d = 0
+    for c in range(4):                                                    # det B by the first row
+        m3 = [[r[k] for k in range(4) if k != c] for r in B[1:]]
+        d += (-1) ** c * B[0][c] * (m3[0][0] * (m3[1][1] * m3[2][2] - m3[1][2] * m3[2][1]) - m3[0][1] * (m3[1][0] * m3[2][2] - m3[1][2] * m3[2][0]) + m3[0][2] * (m3[1][0] * m3[2][1] - m3[1][1] * m3[2][0]))
+    if d == 0: return 'frame is not invertible', None, None
+    S = [[B[I][a] * B[J][b] + (B[J][a] * B[I][b] if I != J else 0) for (I, J) in PAIRS] for (a, b) in PAIRS]; om = [w[I] + w[J] for (I, J) in PAIRS]
+    lov = Fraction(lov); hiv = Fraction(hiv)
+    if not 0 <= lov < hiv: return 'bad frame', None, None
+    den = lcm(lov.denominator, hiv.denominator); za = int(lov * den); zb = int((hiv - lov) * den); zp = {}                 # z = za + zb y,  z^n = sum_e zp[n][e] y^e
+    for n_ in range(4 * max(w) + 1): zp[n_] = [comb(n_, e) * za ** (n_ - e) * zb ** e for e in range(n_ + 1)]
+    QP = {pr: n for n, pr in enumerate(QQ)}; grow = 4 * max(w); size2 = list(size); size2[v] += grow; n2 = size2[0] * size2[1] * size2[2]; out = [0] * (55 * n2)
+    st = [size[1] * size[2], size[2], 1]; st2 = [size2[1] * size2[2], size2[2], 1]; nyz = size[0] * size[1] * size[2]
+    for p_, (m1, m2) in enumerate(QQ):
+        blk = tot[p_ * nyz:(p_ + 1) * nyz]
+        if not any(blk): continue
+        contrib = {}                                                      # (pair of q', shift) -> integer coefficient
+        for n1 in range(10):
+            a1 = S[m1][n1]; b1 = S[m2][n1]
+            if not a1 and not b1: continue
+            for n2_ in range(n1, 10):
+                c = a1 * S[m2][n2_] + (b1 * S[m1][n2_] if (n1 != n2_ and m1 != m2) else 0) if m1 != m2 else (a1 * S[m1][n2_] * (2 if n1 != n2_ else 1))
+                if c: contrib[QP[(n1, n2_)], om[n1] + om[n2_]] = c
+        for f, val in enumerate(blk):
+            if not val: continue
+            i0 = f // st[0]; j0 = (f // st[1]) % size[1]; k0 = f % size[2]; base = i0 * st2[0] + j0 * st2[1] + k0 * st2[2]
+            for (p2, sh), c in contrib.items():
+                cv = c * val; o = p2 * n2 + base
+                for e, ze in enumerate(zp[sh]):
+                    if ze: out[o + e * st2[v]] += cv * ze
+    return None, out, size2
+
+
 def box_identity(TM, E, lo, hi, cert, psd=False):
     """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients.
     psd=True (certificate with slack): instead of  sum = 0  the sum must be  -(a polynomial with positive semidefinite Bernstein coefficient forms)  (psd_slack):
     then the sum is <= 0 at every q and every point of the box, while at a realization in the open box every term is positive (R, S: non-negative) and
-    every multiplier y^beta (1 - y)^(k - beta) is positive, so the sum is > 0."""
+    every multiplier y^beta (1 - y)^(k - beta) is positive, so the sum is > 0.
+    psd = a frame (dict, see frame_tot): the same test for the sum written in the coordinates q' of the frame; at a realization (q, y) in the open box
+    q = S(y_v) q' for some q', and the sum equals tot'(q', y) <= 0."""
+    def slack_err(tot, size):
+        if type(psd) is dict:
+            e_, tot, size = frame_tot(tot, size, psd, lo[psd['v']] if psd.get('v') in (0, 1, 2) else 0, hi[psd['v']] if psd.get('v') in (0, 1, 2) else 1)
+            if e_: return e_
+        return None if psd_slack(tot, size) else 'slack is not positive semidefinite'
     ent = {}; cl = 1
     for e in cert:
         if len(e) != 4: return 'bad certificate entry'
@@ -405,7 +455,7 @@ def box_identity(TM, E, lo, hi, cert, psd=False):
                     R = Rn
                 ci = int(c * cl); nz = np.nonzero(R); flat = ((nz[0] * size[0] + nz[1]) * size[1] + nz[2]) * size[2] + nz[3]
                 for f, v in zip(flat.tolist(), R[nz].tolist()): tot[f] += ci * v
-        if psd: return None if psd_slack(tot, size) else 'slack is not positive semidefinite'
+        if psd: return slack_err(tot, size)
         return 'identity fails' if any(tot) else None
     tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(55)]
     for key, (term, es) in ent.items():
@@ -417,7 +467,7 @@ def box_identity(TM, E, lo, hi, cert, psd=False):
                         row = tot[q][i][j]
                         for k_, v in enumerate(Rij):
                             if v: row[k_] += ci * v
-    if psd: return None if psd_slack([tot[q][i][j][k] for q in range(55) for i in range(size[0]) for j in range(size[1]) for k in range(size[2])], size) else 'slack is not positive semidefinite'
+    if psd: return slack_err([tot[q][i][j][k] for q in range(55) for i in range(size[0]) for j in range(size[1]) for k in range(size[2])], size)
     if any(v for T in tot for Ti in T for Tij in Ti for v in Tij): return 'identity fails'
     return None
 
@@ -497,7 +547,7 @@ def boxes_refute(TM, trees):
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'bad box'
         if not tiles(bx): return 'boxes do not tile the cube of a chart'
         for (lo, hi), b in zip(bx, tr['boxes']):
-            if type(b.get('cert')) is dict and 'psd' in b['cert']: err = box_identity(TM, E, lo, hi, b['cert']['psd'], True) if type(b['cert']['psd']) is list else 'bad certificate'      # identity with a PSD slack
+            if type(b.get('cert')) is dict and 'psd' in b['cert']: err = box_identity(TM, E, lo, hi, b['cert']['psd'], b['cert']['frame'] if type(b['cert'].get('frame')) is dict else True) if type(b['cert']['psd']) is list and ('frame' not in b['cert'] or type(b['cert']['frame']) is dict) else 'bad certificate'      # identity with a PSD slack (in a frame)
             elif type(b.get('cert')) is dict and 'split' in b['cert']: err = split_refute(TM, E, lo, hi, b['cert'])      # a corner cube split along x_a = x_b
             elif type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
             else: err = box_identity(TM, E, lo, hi, b['cert'])
