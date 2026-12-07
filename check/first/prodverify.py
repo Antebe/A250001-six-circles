@@ -352,10 +352,37 @@ def psd_form(v):
     return True
 
 
-def psd_slack(tot, size):
+def psd_mat(M):
+    """is the symmetric matrix M (rows of Fractions) positive semidefinite?  exact, symmetric elimination (as psd_form, any size)"""
+    n = len(M); M = [list(r) for r in M]
+    for k in range(n):
+        d = M[k][k]
+        if d < 0: return False
+        if d == 0:
+            if any(M[k][l] for l in range(n)): return False
+            continue
+        for a in range(k + 1, n):
+            if M[a][k]:
+                f = M[a][k] / d
+                for b in range(k + 1, n): M[a][b] -= f * M[k][b]
+        for a in range(k + 1, n): M[a][k] = M[k][a] = Fraction(0)
+    return True
+
+
+def psd_slack(tot, size, lift=None):
     """tot: flat integers, index ((q * size0 + i) * size1 + j) * size2 + k = coefficient of q-monomial q, y^(i,j,k) (y in [0,1]^3).  True when  -tot  is a
     polynomial in y with positive semidefinite coefficient forms in the basis y^g (1 - y)^(n - g), n = size - 1: then tot <= 0 for every q and every y of
-    the cube.  s_g = sum_{e <= g} C(n - e, g - e) a_e per axis (integers)."""
+    the cube.  s_g = sum_{e <= g} C(n - e, g - e) a_e per axis (integers).
+    lift (first-order lift of some coefficient forms, for boxes on which the slack vanishes to second order at a degenerate solution):
+    {'axes': A (distinct axes, increasing), 'den': D > 0, 'data': [[base, [H_a: a in A], [N_ab: a <= b in A]], ...]} with integer 10 x 10 matrices H, N
+    (N_aa symmetric) and base a coefficient index with base_a + 2 <= n_a for a in A.  With M_g the matrix of the form of index g (-tot = sum_g y^g (1-y)^(n-g)
+    q^T M_g q / 2), t_a = y_a / (1 - y_a) >= 0 and v = (q, t_a q: a in A):
+        y^base (1-y)^(n-base) v^T G v  =  the terms of -tot of the indices base, base + e_a, base + 2 e_a, base + e_a + e_b  with the matrices
+        M_base,  (H_a + H_a^T) / D,  N_aa / D,  (N_ab + N_ab^T) / D,          G = [[M_base, H_a / D ..], [H_a^T / D, N_ab / D ..]]  (size 10 (1 + |A|)).
+    The matrices (H_a + H_a^T) / D, N_aa / D, (N_ab + N_ab^T) / D of all entries are first subtracted from the forms of the indices base + e (M'_g: the
+    adjusted forms); the test is: G = [[M'_base, H ..], [H^T, N ..]] is positive semidefinite for every entry (a base is used once), and M'_g is positive
+    semidefinite for every index g that is not a base.  Then -tot = sum over the entries of y^base (1-y)^(n-base) v^T G v / 2 + sum over the other
+    indices of y^g (1-y)^(n-g) q^T M'_g q / 2: a sum of non-negative terms on the open cube."""
     n = [s_ - 1 for s_ in size]; A = [[[[tot[((q * size[0] + i) * size[1] + j) * size[2] + k] for k in range(size[2])] for j in range(size[1])] for i in range(size[0])] for q in range(55)]
     def ax0(V, n_):                                                           # transform along the first index of a nested list
         return [[sum(comb(n_ - e, g - e) * V[e][r] for e in range(g + 1)) for r in range(len(V[0]))] for g in range(n_ + 1)]
@@ -364,31 +391,94 @@ def psd_slack(tot, size):
         F0 = ax0([[Aq[i][j][k] for j in range(size[1]) for k in range(size[2])] for i in range(size[0])], n[0])                 # [g0][j * size2 + k]
         F1 = [ax0([[F0[g0][j * size[2] + k] for k in range(size[2])] for j in range(size[1])], n[1]) for g0 in range(size[0])]   # [g0][g1][k]
         A[q] = [[[sum(comb(n[2] - e, g2 - e) * F1[g0][g1][e] for e in range(g2 + 1)) for g2 in range(size[2])] for g1 in range(size[1])] for g0 in range(size[0])]
+    if lift is None:
+        for g0 in range(size[0]):
+            for g1 in range(size[1]):
+                for g2 in range(size[2]):
+                    v = [-A[q][g0][g1][g2] for q in range(55)]
+                    if any(v) and not psd_form(v): return False
+        return True
+    def mat(g):                                                               # the matrix of psd_form: the form is q^T M q / 2
+        M = [[Fraction(0)] * 10 for _ in range(10)]
+        for m, (i, j) in enumerate(QQ):
+            v = -A[m][g[0]][g[1]][g[2]]
+            if v:
+                if i == j: M[i][i] = Fraction(2 * v)
+                else: M[i][j] = M[j][i] = Fraction(v)
+        return M
+    try:
+        ax = lift['axes']; D = lift['den']; data = lift['data']
+        if type(ax) is not list or not 1 <= len(ax) <= 3 or any(type(a) is not int or a not in (0, 1, 2) for a in ax) or ax != sorted(set(ax)): return False
+        if type(D) is not int or D <= 0 or type(data) is not list: return False
+        k = len(ax); pairs = [(a, b) for a in range(k) for b in range(a, k)]; bases = {}; adj = {}
+        isint = lambda Mx: type(Mx) is list and len(Mx) == 10 and all(type(r) is list and len(r) == 10 and all(type(x) is int for x in r) for r in Mx)
+        e = lambda a: tuple(int(j == ax[a]) for j in range(3)); vadd = lambda x, y_: tuple(p + q_ for p, q_ in zip(x, y_))
+        def bump(idx, Mx):
+            cur = adj.setdefault(idx, [[Fraction(0)] * 10 for _ in range(10)])
+            for i in range(10):
+                for j in range(10): cur[i][j] += Mx[i][j]
+        for ent in data:
+            base, H, N = ent
+            if type(base) is not list or len(base) != 3 or any(type(x) is not int for x in base) or any(not 0 <= base[j] <= n[j] for j in range(3)) or any(base[a] + 2 > n[a] for a in ax): return False
+            base = tuple(base)
+            if base in bases or type(H) is not list or len(H) != k or type(N) is not list or len(N) != len(pairs) or not all(isint(Mx) for Mx in H + N): return False
+            if any(N[pairs.index((a, a))][i][j] != N[pairs.index((a, a))][j][i] for a in range(k) for i in range(10) for j in range(i)): return False
+            bases[base] = (H, N)
+            for a in range(k): bump(vadd(base, e(a)), [[Fraction(H[a][i][j] + H[a][j][i], D) for j in range(10)] for i in range(10)])
+            for (a, b), Nx in zip(pairs, N):
+                if a == b: bump(vadd(base, vadd(e(a), e(a))), [[Fraction(Nx[i][j], D) for j in range(10)] for i in range(10)])
+                else: bump(vadd(base, vadd(e(a), e(b))), [[Fraction(Nx[i][j] + Nx[j][i], D) for j in range(10)] for i in range(10)])
+        adjusted = lambda g: [[mg - ag for mg, ag in zip(rm, ra)] for rm, ra in zip(mat(g), adj[g])] if g in adj else mat(g)
+        for base, (H, N) in bases.items():
+            G = [[Fraction(0)] * (10 * (1 + k)) for _ in range(10 * (1 + k))]; M0 = adjusted(base)
+            for i in range(10):
+                for j in range(10): G[i][j] = M0[i][j]
+            for a in range(k):
+                for i in range(10):
+                    for j in range(10): G[i][10 * (1 + a) + j] = G[10 * (1 + a) + j][i] = Fraction(H[a][i][j], D)
+            for (a, b), Nx in zip(pairs, N):
+                for i in range(10):
+                    for j in range(10):
+                        G[10 * (1 + a) + i][10 * (1 + b) + j] = Fraction(Nx[i][j], D)
+                        if a != b: G[10 * (1 + b) + j][10 * (1 + a) + i] = Fraction(Nx[i][j], D)
+            if not psd_mat(G): return False
+    except (KeyError, TypeError, ValueError, IndexError): return False
     for g0 in range(size[0]):
         for g1 in range(size[1]):
             for g2 in range(size[2]):
-                v = [-A[q][g0][g1][g2] for q in range(55)]
-                if any(v) and not psd_form(v): return False
+                g = (g0, g1, g2)
+                if g in bases: continue
+                M = adjusted(g)
+                if any(any(r) for r in M) and not psd_mat(M): return False
     return True
 
 
 def frame_tot(tot, size, fr, lo=None, hi=None):
     """the sum of a box in the coordinates of a frame: (error, None, None) or (None, tot', size').
-    fr = {'B': 4 x 4 integers with det != 0, 'w': 4 integers 0..8, and 'v': an axis or 'm': 3 exponents 0..8}.  Q = (D B)^T Q' (D B), D = diag(z^w), where
-    z = prod_j (den_j x_j)^m_j ('v': m = e_v) is a positive multiple of a monomial in the box coordinates x_j = lo_j + (hi_j - lo_j) y_j (den_j: common
-    denominator of lo_j, hi_j): the coefficients are  q_m = sum_n S[m][n] z^om[n] q'_n  (m = (a, b), n = (I, J) in PAIRS; S[m][n] = B[I][a] B[J][b] +
-    B[J][a] B[I][b] [I != J], om[n] = w_I + w_J).  In the open box z > 0, the map q' -> q is invertible (det(D B) != 0), so every q there is S q' for some q'
-    and tot(q, y) = tot'(q', y).  tot' is returned in the layout of tot (q-monomials QQ of q', y^(i, j, k)), the size along axis j grown by 4 max(w) m_j."""
+    fr = {'B': 4 x 4 integers with det != 0} and either  'W': 4 rows of 3 exponents 0..8  or  'w': 4 integers 0..8 with 'v': an axis or 'm': 3 exponents 0..8
+    (the same as W[I][j] = w[I] m[j], 'v': m = e_v).  Q = (D B)^T Q' (D B), D = diag(Z^W_I), Z^e = prod_j (den_j x_j)^e_j: positive multiples of monomials in
+    the box coordinates x_j = lo_j + (hi_j - lo_j) y_j (den_j: common denominator of lo_j, hi_j).  The coefficients are  q_m = sum_n S[m][n] Z^om[n] q'_n
+    (m = (a, b), n = (I, J) in PAIRS; S[m][n] = B[I][a] B[J][b] + B[J][a] B[I][b] [I != J], om[n] = W_I + W_J).  In the open box every x_j > 0, the map
+    q' -> q is invertible (det(D B) != 0), so every q there is S q' for some q' and tot(q, y) = tot'(q', y).  tot' is returned in the layout of tot
+    (q-monomials QQ of q', y^(i, j, k)), the size along axis j grown by 4 max_I W[I][j]."""
     try:
-        B = [[int(x) for x in r] for r in fr['B']]; w = [int(x) for x in fr['w']]
-        if len(B) != 4 or any(len(r) != 4 for r in B) or len(w) != 4 or any(type(x) is not int for r in fr['B'] for x in r) or any(type(x) is not int or not 0 <= x <= 8 for x in fr['w']): return 'bad frame', None, None
-        if 'm' in fr:
-            mx = [int(x) for x in fr['m']]
-            if len(mx) != 3 or any(type(x) is not int or not 0 <= x <= 8 for x in fr['m']) or not any(mx) or 'v' in fr: return 'bad frame', None, None
+        B = [[int(x) for x in r] for r in fr['B']]
+        if len(B) != 4 or any(len(r) != 4 for r in B) or any(type(x) is not int for r in fr['B'] for x in r): return 'bad frame', None, None
+        if 'W' in fr:
+            if 'w' in fr or 'm' in fr or 'v' in fr or len(fr['W']) != 4 or any(len(r) != 3 for r in fr['W']) or any(type(x) is not int or not 0 <= x <= 8 for r in fr['W'] for x in r): return 'bad frame', None, None
+            W = [[int(x) for x in r] for r in fr['W']]
+            if not any(any(r) for r in W): return 'bad frame', None, None
         else:
-            v = fr['v']
-            if v not in (0, 1, 2): return 'bad frame', None, None
-            mx = [int(j == v) for j in range(3)]
+            w = [int(x) for x in fr['w']]
+            if len(w) != 4 or any(type(x) is not int or not 0 <= x <= 8 for x in fr['w']): return 'bad frame', None, None
+            if 'm' in fr:
+                mx = [int(x) for x in fr['m']]
+                if len(mx) != 3 or any(type(x) is not int or not 0 <= x <= 8 for x in fr['m']) or not any(mx) or 'v' in fr: return 'bad frame', None, None
+            else:
+                v = fr['v']
+                if v not in (0, 1, 2): return 'bad frame', None, None
+                mx = [int(j == v) for j in range(3)]
+            W = [[w[I] * mx[j] for j in range(3)] for I in range(4)]
     except (KeyError, TypeError, ValueError): return 'bad frame', None, None
     lo = [Fraction(0)] * 3 if lo is None else [Fraction(x) for x in lo]; hi = [Fraction(1)] * 3 if hi is None else [Fraction(x) for x in hi]
     if any(not 0 <= l < h for l, h in zip(lo, hi)): return 'bad frame', None, None
@@ -397,58 +487,63 @@ def frame_tot(tot, size, fr, lo=None, hi=None):
         m3 = [[r[k] for k in range(4) if k != c] for r in B[1:]]
         d += (-1) ** c * B[0][c] * (m3[0][0] * (m3[1][1] * m3[2][2] - m3[1][2] * m3[2][1]) - m3[0][1] * (m3[1][0] * m3[2][2] - m3[1][2] * m3[2][0]) + m3[0][2] * (m3[1][0] * m3[2][1] - m3[1][1] * m3[2][0]))
     if d == 0: return 'frame is not invertible', None, None
-    S = [[B[I][a] * B[J][b] + (B[J][a] * B[I][b] if I != J else 0) for (I, J) in PAIRS] for (a, b) in PAIRS]; om = [w[I] + w[J] for (I, J) in PAIRS]
+    S = [[B[I][a] * B[J][b] + (B[J][a] * B[I][b] if I != J else 0) for (I, J) in PAIRS] for (a, b) in PAIRS]; om = [tuple(W[I][j] + W[J][j] for j in range(3)) for (I, J) in PAIRS]
     za = []; zb = []
     for j in range(3): den = lcm(lo[j].denominator, hi[j].denominator); za.append(int(lo[j] * den)); zb.append(int((hi[j] - lo[j]) * den))
-    zp = {}                                                               # z^n = sum zp[n][(e0, e1, e2)] y^e
-    for n_ in range(4 * max(w) + 1):
-        uni = [[comb(n_ * mx[j], e) * za[j] ** (n_ * mx[j] - e) * zb[j] ** e for e in range(n_ * mx[j] + 1)] for j in range(3)]
-        zp[n_] = {(e0, e1, e2): uni[0][e0] * uni[1][e1] * uni[2][e2] for e0 in range(len(uni[0])) for e1 in range(len(uni[1])) for e2 in range(len(uni[2])) if uni[0][e0] and uni[1][e1] and uni[2][e2]}
-    QP = {pr: n for n, pr in enumerate(QQ)}; size2 = [size[j] + 4 * max(w) * mx[j] for j in range(3)]; n2 = size2[0] * size2[1] * size2[2]; out = [0] * (55 * n2)
+    zc = {}
+    def zpow(e):                                                          # Z^e = sum zpow(e)[(e0, e1, e2)] y^(e0, e1, e2)
+        if e not in zc:
+            uni = [[comb(e[j], t) * za[j] ** (e[j] - t) * zb[j] ** t for t in range(e[j] + 1)] for j in range(3)]
+            zc[e] = {(e0, e1, e2): uni[0][e0] * uni[1][e1] * uni[2][e2] for e0 in range(len(uni[0])) for e1 in range(len(uni[1])) for e2 in range(len(uni[2])) if uni[0][e0] and uni[1][e1] and uni[2][e2]}
+        return zc[e]
+    vadd = lambda e, f: (e[0] + f[0], e[1] + f[1], e[2] + f[2])
+    QP = {pr: n for n, pr in enumerate(QQ)}; size2 = [size[j] + 4 * max(W[I][j] for I in range(4)) for j in range(3)]; n2 = size2[0] * size2[1] * size2[2]; out = [0] * (55 * n2)
     if np is not None and not os.environ.get('PVPY'):                    # the same substitution on whole coefficient arrays (object arrays: exact integers)
         T = np.array(tot, dtype=object).reshape(55, *size); acc = {}
         for (n1, n2_) in QQ:
             for p_, (m1, m2) in enumerate(QQ):
                 c = S[m1][n1] * S[m2][n2_] + (S[m1][n2_] * S[m2][n1] if n1 != n2_ else 0)
                 if c and T[p_].any():
-                    key = (QP[(n1, n2_)], om[n1] + om[n2_]); acc[key] = c * T[p_] if key not in acc else acc[key] + c * T[p_]
+                    key = (QP[(n1, n2_)], vadd(om[n1], om[n2_])); acc[key] = c * T[p_] if key not in acc else acc[key] + c * T[p_]
         O = np.zeros((55, *size2), dtype=object)
         for (p2, sh), A_ in acc.items():
             if not A_.any(): continue
-            for (e0, e1, e2), ze in zp[sh].items(): O[p2, e0:e0 + size[0], e1:e1 + size[1], e2:e2 + size[2]] += ze * A_
+            for (e0, e1, e2), ze in zpow(sh).items(): O[p2, e0:e0 + size[0], e1:e1 + size[1], e2:e2 + size[2]] += ze * A_
         return None, [int(v) for v in O.reshape(-1)], size2
     st = [size[1] * size[2], size[2], 1]; st2 = [size2[1] * size2[2], size2[2], 1]; nyz = size[0] * size[1] * size[2]
     for p_, (m1, m2) in enumerate(QQ):
         blk = tot[p_ * nyz:(p_ + 1) * nyz]
         if not any(blk): continue
-        contrib = {}                                                      # (pair of q', power of z) -> integer coefficient
+        contrib = {}                                                      # (pair of q', exponent of Z) -> integer coefficient
         for n1 in range(10):
             a1 = S[m1][n1]; b1 = S[m2][n1]
             if not a1 and not b1: continue
             for n2_ in range(n1, 10):
                 c = a1 * S[m2][n2_] + (b1 * S[m1][n2_] if (n1 != n2_ and m1 != m2) else 0) if m1 != m2 else (a1 * S[m1][n2_] * (2 if n1 != n2_ else 1))
-                if c: contrib[QP[(n1, n2_)], om[n1] + om[n2_]] = contrib.get((QP[(n1, n2_)], om[n1] + om[n2_]), 0) + c
+                if c: kk = (QP[(n1, n2_)], vadd(om[n1], om[n2_])); contrib[kk] = contrib.get(kk, 0) + c
         for f, val in enumerate(blk):
             if not val: continue
             i0 = f // st[0]; j0 = (f // st[1]) % size[1]; k0 = f % size[2]; base = i0 * st2[0] + j0 * st2[1] + k0 * st2[2]
             for (p2, sh), c in contrib.items():
                 cv = c * val; o = p2 * n2 + base
-                for (e0, e1, e2), ze in zp[sh].items(): out[o + e0 * st2[0] + e1 * st2[1] + e2 * st2[2]] += cv * ze
+                for (e0, e1, e2), ze in zpow(sh).items(): out[o + e0 * st2[0] + e1 * st2[1] + e2 * st2[2]] += cv * ze
     return None, out, size2
 
 
-def box_identity(TM, E, lo, hi, cert, psd=False):
+def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
     """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients.
     psd=True (certificate with slack): instead of  sum = 0  the sum must be  -(a polynomial with positive semidefinite Bernstein coefficient forms)  (psd_slack):
     then the sum is <= 0 at every q and every point of the box, while at a realization in the open box every term is positive (R, S: non-negative) and
     every multiplier y^beta (1 - y)^(k - beta) is positive, so the sum is > 0.
     psd = a frame (dict, see frame_tot): the same test for the sum written in the coordinates q' of the frame; at a realization (q, y) in the open box
-    q = S(y_v) q' for some q', and the sum equals tot'(q', y) <= 0."""
+    q = S(y_v) q' for some q', and the sum equals tot'(q', y) <= 0.
+    lift (with psd): the slack test of psd_slack with first-order lifts of some coefficient forms."""
     def slack_err(tot, size):
         if type(psd) is dict:
             e_, tot, size = frame_tot(tot, size, psd, lo, hi)
             if e_: return e_
-        return None if psd_slack(tot, size) else 'slack is not positive semidefinite'
+        return None if psd_slack(tot, size, lift) else 'slack is not positive semidefinite'
+    if lift is not None and (not psd or type(lift) is not dict): return 'bad lift'
     ent = {}; cl = 1
     for e in cert:
         if len(e) != 4: return 'bad certificate entry'
@@ -619,7 +714,7 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0):
         for (l2, h2), q in zip(bx, node['boxes']):
             c_ = q.get('cert')
             if type(c_) is list: err = box_identity(TM, E2, l2, h2, c_)
-            elif type(c_) is dict and type(c_.get('psd')) is list and ('frame' not in c_ or type(c_['frame']) is dict): err = box_identity(TM, E2, l2, h2, c_['psd'], c_['frame'] if 'frame' in c_ else True)
+            elif type(c_) is dict and type(c_.get('psd')) is list and ('frame' not in c_ or type(c_['frame']) is dict) and ('lift' not in c_ or type(c_['lift']) is dict): err = box_identity(TM, E2, l2, h2, c_['psd'], c_['frame'] if 'frame' in c_ else True, c_.get('lift'))
             else: return 'tree: bad certificate'
             if err: return err
         return None
@@ -638,7 +733,7 @@ def boxes_refute(TM, trees):
         if not tiles(bx): return 'boxes do not tile the cube of a chart'
         for (lo, hi), b in zip(bx, tr['boxes']):
             if type(b.get('cert')) is dict and 'tree' in b['cert']: err = tree_refute(TM, E, lo, hi, b['cert']['tree'])          # a tree of monomial charts, cuts and box tilings
-            elif type(b.get('cert')) is dict and 'psd' in b['cert']: err = box_identity(TM, E, lo, hi, b['cert']['psd'], b['cert']['frame'] if type(b['cert'].get('frame')) is dict else True) if type(b['cert']['psd']) is list and ('frame' not in b['cert'] or type(b['cert']['frame']) is dict) else 'bad certificate'      # identity with a PSD slack (in a frame)
+            elif type(b.get('cert')) is dict and 'psd' in b['cert']: err = box_identity(TM, E, lo, hi, b['cert']['psd'], b['cert']['frame'] if type(b['cert'].get('frame')) is dict else True, b['cert'].get('lift')) if type(b['cert']['psd']) is list and ('frame' not in b['cert'] or type(b['cert']['frame']) is dict) and ('lift' not in b['cert'] or type(b['cert']['lift']) is dict) else 'bad certificate'      # identity with a PSD slack (in a frame)
             elif type(b.get('cert')) is dict and 'split' in b['cert']: err = split_refute(TM, E, lo, hi, b['cert'])      # a corner cube split along x_a = x_b
             elif type(b.get('cert')) is dict: err = sectors_refute(TM, E, lo, hi, b['cert'].get('sectors'))          # a corner cube split into sector charts
             else: err = box_identity(TM, E, lo, hi, b['cert'])
