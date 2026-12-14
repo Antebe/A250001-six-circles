@@ -18,8 +18,10 @@ key and lies, in every gauge, in a case with that key.  A file may therefore ref
 key of the first gauge is, in some gauge of the file, either absent from the enumeration or has all its cases certified.
 Toric charts.  A case may be certified, instead of by cones, by boxes in the charts of the chamber given by rooted trees on the gaps ('trees', see
 boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.
+Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. (splitbig.sh):
+the file is the concatenation of the pieces.
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
-import sys, os, json, gzip, itertools
+import sys, os, json, gzip, itertools, glob
 from fractions import Fraction
 from math import lcm, comb
 import hyp_lp
@@ -796,7 +798,11 @@ def verify(i, A):
     """the arrangement is refuted when every key of the first gauge is refuted in some gauge of the certificate (all its cases there certified, or the
     key does not occur there).  One-gauge files ('perm', 'cases') are the special case of a single part."""
     try:
-        with gzip.open(f'{CERTDIR}/{i}.json.gz', 'rt') as f: C = json.load(f)
+        fn = f'{CERTDIR}/{i}.json.gz'; pieces = sorted(glob.glob(fn + '.part[0-9][0-9]'))
+        if os.path.exists(fn) or not pieces:
+            with gzip.open(fn, 'rt') as f: C = json.load(f)
+        else:                                 # a file above the size limit of the repository is stored in pieces <id>.json.gz.part00, .part01, ..: the file is their concatenation
+            raw = b''.join(open(p, 'rb').read() for p in pieces); C = json.loads(gzip.decompress(raw)); del raw
     except OSError: return 'no certificate file'
     if C.get('id') != i or C.get('class') != 'prod': return 'id / class mismatch'
     chiflag = int(C.get('chi', 0)); subdiv.VSPLIT = int(C.get('vsplit', 0))
