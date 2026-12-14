@@ -163,6 +163,7 @@ int main(int argc, char** argv) {
     vector<vector<Succ>> outs(und.size()), ins(und.size());
     vector<vector<vector<Succ>>> shr(und.size());   // per (circle, side) successor list
     vector<char> great(und.size(), 0);
+    long ncap = 0;   // pencil-rule instances that only the cap trigger admits (CAPTRIG)
     for (size_t ui = 0; ui < und.size(); ui++) {
         Map T = from_code(str_code(codes[und[ui]]));
         vector<int> cid; curves(T, cid);
@@ -253,6 +254,14 @@ int main(int argc, char** argv) {
                     for (int D = 0; D < N && !trig; D++) { if (D == C || D == A || cr[D][C] || cr[D][A]) continue;
                         int dd = -1; for (int d = 0; d < 4 * T.V; d++) if (cid[d] == D) { dd = d; break; }
                         if (dd >= 0 && inReg(fd[dd], C, A, par)) trig = true; }
+                    // CAPTRIG: or an empty cap, a digon face of the region other than a C-A lune.  Its arc on the third circle D stays at a positive
+                    // distance from A (D-A digon), or its two ends would have to meet at a transversal crossing of D and A (D-C digon); in both cases
+                    // the rotation cannot reach A without an event.  (A digon of two other circles has interior vertices: covered above.)
+                    if (!trig && getenv("CAPTRIG")) for (int d = 0; d < 4 * T.V && !trig; d++) {
+                        int f = fd[d]; if (fs[f] != 2 || !inReg(f, C, A, par)) continue;
+                        int a = cid[d], b = cid[cwd(T.tw[d])];
+                        if ((a == C || a == A) && (b == C || b == A)) continue;
+                        trig = true; ncap++; }
                     if (!trig) continue;
                     vector<Succ> L;
                     vector<char> sf(F, 0);
@@ -648,5 +657,6 @@ int main(int argc, char** argv) {
         fclose(nb);
     }
     long g = 0; for (auto x : great) g += x;
+    if (getenv("CAPTRIG")) fprintf(stderr, "pencil instances admitted by the cap trigger only: %ld\n", ncap);
     fprintf(stderr, "great-pseudocircle arrangements among undecided: %ld\n", g);
 }
