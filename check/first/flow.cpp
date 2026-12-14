@@ -164,6 +164,8 @@ int main(int argc, char** argv) {
     vector<vector<vector<Succ>>> shr(und.size());   // per (circle, side) successor list
     vector<char> great(und.size(), 0);
     long ncap = 0;   // pencil-rule instances that only the cap trigger admits (CAPTRIG)
+    long nflat = 0, nflat0 = 0;   // flattening-rule instances, and those with no possible first event (FLAT)
+    long nflat3 = 0, nflat30 = 0; // the same for the three-digon variant (FLAT3)
     for (size_t ui = 0; ui < und.size(); ui++) {
         Map T = from_code(str_code(codes[und[ui]]));
         vector<int> cid; curves(T, cid);
@@ -543,6 +545,75 @@ int main(int argc, char** argv) {
                 shr[ui].push_back(L);    // an event must occur (the smallest cap vanishes); empty list = contradiction
             }
         }
+        // ---- flattening rules (FLAT): Q_t = Q + t l^2, l a plane that cuts the ball; the bodies {Q_t < 0} decrease to the flat disc in the plane l ----
+        // The planes stay fixed and each Q_t is projectively a sphere.  A triple point leaves the body (Krupp -> NonKrupp) unless it lies in the
+        // plane l, never enters; a chord shrinks and its digon collapses unless the line lies in l or meets l inside the ball; nothing is created.
+        // With l the plane of circle k everything on C_k is frozen: no flip of a triangle with an edge on C_k, no collapse of a digon of C_k, and no
+        // collapse of a digon of C_i, C_j when (i, j, k) is Krupp (the line passes through an inside point of the plane).  In the limit a pair i, j
+        // crosses only if (i, j, k) is Krupp, no triple without k is Krupp and a circle that misses C_k is gone; unless T has that form already an
+        // event happens, and the first one is the flip of a Krupp triangle without k or the collapse of a digon that is not frozen.
+        if (getenv("FLAT")) {
+            auto kr = [&](int a, int b, int c) { int t[3] = {a, b, c}; sort(t, t + 3);
+                if (!(cr[t[0]][t[1]] && cr[t[1]][t[2]] && cr[t[0]][t[2]])) return false; return krupp[t[0] * 64 + t[1] * 8 + t[2]] != 0; };
+            vector<int> fdart(F, -1); for (int d = 0; d < 4 * T.V; d++) if (fdart[fd[d]] < 0) fdart[fd[d]] = d;
+            vector<vector<int>> fcirc(F); vector<Succ> fsucc(F, Succ{-1, -1});
+            for (int f = 0; f < F; f++) { if (fs[f] > 3) continue;
+                int d = fdart[f]; { int x = d; do { fcirc[f].push_back(cid[x]); x = cwd(T.tw[x]); } while (x != d); }
+                int id = -1, sres;
+                if (fs[f] == 3) { Map r = tri_flip(T, d); sres = classify(S, r, N, &id); }
+                else { Map r = digon_collapse(T, d);
+                    if (r.V < 0) { int A1 = cid[d], B1 = cid[cwd(T.tw[d])];
+                        int cntA = 0; for (int v = 0; v < T.V; v++) if (cid[4*v] == A1 || cid[4*v+1] == A1) cntA++;
+                        int iso = (cntA == 2) ? A1 : B1; vector<int> xc, nv; Map R = remove_curve_x(T, iso, xc, nv); sres = classify(S, R, N, &id); }
+                    else sres = classify(S, r, N, &id); }
+                fsucc[f] = {sres, id}; }
+            vector<char> present(N, 0); for (int v = 0; v < T.V; v++) present[cid[4 * v]] = present[cid[4 * v + 1]] = 1;
+            for (int k = 0; k < N; k++) { if (!present[k]) continue;
+                bool terminal = true;
+                for (int a = 0; a < N && terminal; a++) { if (a == k || !present[a]) continue;
+                    if (!cr[a][k]) terminal = false;
+                    for (int b = a + 1; b < N && terminal; b++) { if (b == k || !cr[a][b]) continue;
+                        if (!kr(a, b, k)) terminal = false;
+                        for (int c = b + 1; c < N && terminal; c++) if (c != k && kr(a, b, c)) terminal = false; } }
+                if (terminal) continue;
+                vector<Succ> L;
+                for (int f = 0; f < F; f++) { if (fs[f] > 3) continue; auto& C3 = fcirc[f];
+                    if (find(C3.begin(), C3.end(), k) != C3.end()) continue;
+                    if (fs[f] == 3) { if (kr(C3[0], C3[1], C3[2])) L.push_back(fsucc[f]); }
+                    else if (!kr(C3[0], C3[1], k)) L.push_back(fsucc[f]); }
+                shr[ui].push_back(L); nflat++; if (L.empty()) nflat0++;
+            }
+            // FLAT3: l through one crossing point of each of three digon pairs.  A chord with an end in the plane l shrinks towards that end
+            // and never vanishes, so the three digons cannot collapse; every Krupp triangle may flip and every other digon may collapse.
+            // An event is certain when T has a Krupp triple (its point is not in l for a generic drawing), or when some circle C_a has no
+            // pair of positions (gaps or vertices) that splits the two crossing points of every other circle on it: the circle l cuts C_a at
+            // most twice, so some pair then has both points strictly on one side of l and must uncross.
+            if (getenv("FLAT3")) {
+                bool sure = false; for (auto& e : krupp) if (e.second) sure = true;
+                for (int a = 0; a < N && !sure; a++) { if (!present[a]) continue;
+                    int d0 = -1; for (int d = 0; d < 4 * T.V; d++) if (cid[d] == a) { d0 = d; break; }
+                    vector<int> seq; { int d = d0; do { int v = d >> 2; seq.push_back(cid[4 * v] == a ? cid[4 * v + 1] : cid[4 * v]); d = opp(T.tw[d]); } while (d != d0); }
+                    int m = seq.size(); bool can = false;                                      // positions 2i: vertex i, 2i+1: gap after vertex i
+                    for (int y1 = 0; y1 < 2 * m && !can; y1++) for (int y2 = y1; y2 < 2 * m && !can; y2++) {
+                        bool ok = true; vector<int> cnt1(N, 0), cnt2(N, 0), onl(N, 0);
+                        for (int i = 0; i < m; i++) { int p = 2 * i;
+                            if (p == y1 || p == y2) onl[seq[i]] = 1; else if (p > y1 && p < y2) cnt1[seq[i]]++; else cnt2[seq[i]]++; }
+                        for (int b = 0; b < N && ok; b++) if (cnt1[b] + cnt2[b] + onl[b] > 0 && !onl[b] && !(cnt1[b] == 1 && cnt2[b] == 1)) ok = false;
+                        if (ok) can = true; }
+                    if (!can) sure = true; }
+                if (sure) {
+                    vector<int> dig, tri;
+                    for (int f = 0; f < F; f++) { if (fs[f] == 2) dig.push_back(f); else if (fs[f] == 3 && kr(fcirc[f][0], fcirc[f][1], fcirc[f][2])) tri.push_back(f); }
+                    int nd = dig.size();
+                    auto common = [&](int x, int y, int z) { for (int c : fcirc[dig[x]]) if (find(fcirc[dig[y]].begin(), fcirc[dig[y]].end(), c) != fcirc[dig[y]].end() && find(fcirc[dig[z]].begin(), fcirc[dig[z]].end(), c) != fcirc[dig[z]].end()) return true; return false; };
+                    auto emit = [&](int x, int y, int z) { vector<Succ> L; for (int f : tri) L.push_back(fsucc[f]);
+                        for (int i = 0; i < nd; i++) if (i != x && i != y && i != z) L.push_back(fsucc[dig[i]]);
+                        shr[ui].push_back(L); nflat3++; if (L.empty()) nflat30++; };
+                    if (nd <= 2) emit(0, 1, 2);
+                    else for (int x = 0; x < nd; x++) for (int y = x + 1; y < nd; y++) for (int z = y + 1; z < nd; z++) if (!common(x, y, z)) emit(x, y, z);
+                }
+            }
+        }
         if (inter && allK) { great[ui] = 1; continue; }
         vector<char> seenf(F, 0);
         for (int d = 0; d < 4 * T.V; d++) {
@@ -658,5 +729,7 @@ int main(int argc, char** argv) {
     }
     long g = 0; for (auto x : great) g += x;
     if (getenv("CAPTRIG")) fprintf(stderr, "pencil instances admitted by the cap trigger only: %ld\n", ncap);
+    if (getenv("FLAT")) fprintf(stderr, "flattening-rule instances: %ld, with an empty list: %ld\n", nflat, nflat0);
+    if (getenv("FLAT3")) fprintf(stderr, "three-digon flattening instances: %ld, with an empty list: %ld\n", nflat3, nflat30);
     fprintf(stderr, "great-pseudocircle arrangements among undecided: %ld\n", g);
 }
