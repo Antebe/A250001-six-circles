@@ -663,6 +663,15 @@ int main(int argc, char** argv) {
         }
         if (ui % 1000 == 0) fprintf(stderr, "  successors computed %zu/%zu\n", ui, und.size());
     }
+    // DUMPLISTS=file: every successor list of every undecided arrangement, one line "T kind st:id ..." (kind O outward, I inward, S any other
+    // rule; st 1 drawn, 2 not drawable, 0 undecided; id -1: fewer than six circles).  T is settled once every entry of one line is not drawable.
+    if (getenv("DUMPLISTS") && !test) {
+        FILE* dl = fopen(getenv("DUMPLISTS"), "w");
+        for (size_t ui = 0; ui < und.size(); ui++) { if (great[ui]) continue;
+            auto wr = [&](const char* kind, const vector<Succ>& L) { fprintf(dl, "%d %s", und[ui], kind); for (auto& q : L) fprintf(dl, " %d:%d", q.st, q.id); fprintf(dl, "\n"); };
+            wr("O", outs[ui]); wr("I", ins[ui]); for (auto& L : shr[ui]) wr("S", L); }
+        fclose(dl);
+    }
     // fixed point
     vector<int> pos(codes.size(), -1); for (size_t i = 0; i < und.size(); i++) pos[und[i]] = i;
     FILE* out = fopen(test ? "/dev/null" : "data/flow_nonreal_6.txt", "w");
