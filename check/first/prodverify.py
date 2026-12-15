@@ -18,6 +18,9 @@ key and lies, in every gauge, in a case with that key.  A file may therefore ref
 key of the first gauge is, in some gauge of the file, either absent from the enumeration or has all its cases certified.
 Toric charts.  A case may be certified, instead of by cones, by boxes in the charts of the chamber given by rooted trees on the gaps ('trees', see
 boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.
+Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', row, term] = a linear row of the case times a term of the list above
+(Terms).  At a realization in the open box the row and the term are positive (R, S: non-negative), so the same argument applies to the identity
+    sum c y^beta (1 - y)^(k - beta) row(q) term(q; g(x(y))) = 0   identically in (q, y),   now a polynomial of degree three in q.
 Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. (splitbig.sh):
 the file is the concatenation of the pieces.
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
@@ -31,6 +34,8 @@ sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi
 CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs_prod')
 PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]                 # the 10 coefficients q_ab of Q(x, y) = sum q_ab (x_a y_b + x_b y_a) [a < b] + sum q_aa x_a y_a
 QQ = [(i, j) for i in range(10) for j in range(i, 10)]                  # the 55 monomials q_i q_j
+CC = [(i, j, k) for i in range(10) for j in range(i, 10) for k in range(j, 10)]      # the 220 monomials q_i q_j q_k (cubic terms)
+CI = {m: n for n, m in enumerate(CC)}
 
 
 # ---- polynomials in u_0..u_3 with integer coefficients: {exponent tuple: int}
@@ -73,6 +78,16 @@ def qrow(x, y):
 def form(A, B):
     """the 55 coefficient polynomials of the quadratic form (A.q)(B.q)"""
     return [pmul(A[i], B[i]) if i == j else padd(pmul(A[i], B[j]), pmul(A[j], B[i])) for i, j in QQ]
+
+
+def form3(A, F):
+    """the 220 coefficient polynomials of the cubic form (A.q) F(q): A the 10 coefficients of a linear form, F the 55 coefficients of a quadratic form"""
+    out = [{} for _ in CC]
+    for a in range(10):
+        if not A[a]: continue
+        for n, (i, j) in enumerate(QQ):
+            if F[n]: m = CI[tuple(sorted((a, i, j)))]; out[m] = padd(out[m], pmul(A[a], F[n]))
+    return out
 
 
 def planes(order, M):
@@ -178,7 +193,10 @@ class Terms:
     (the reversed Cauchy-Schwarz inequality; D of two inside points is the case Z = another inside point).  R is only non-negative, so an identity
     must contain at least one term of the other kinds (strictly positive at a realization): checked in box_identity and for the cones.
     Square terms  ['S', [z_0, .., z_9]]:  z a nonzero integer vector, the form (z . q)^2 of the coefficient vector q of the quadric: a real square, >= 0 for every
-    quadric (no geometry used); like R it is only non-negative."""
+    quadric (no geometry used); like R it is only non-negative.
+    Cubic terms  ['C', row, term]:  row = [s, a, b] is a linear row of the case (s Q(X_a, X_b) > 0 at a realization) and term is a valid term of one of the kinds
+    above; the cubic form  row(q) * term(q),  220 coefficient polynomials (monomials q_i q_j q_k, CC).  Positive at a realization when the term is (L, D, N, A),
+    non-negative for R and S.  An identity has terms of one degree only (box_identity); cubic terms are not accepted in cone certificates."""
     def __init__(s, order, M, lin, inside, cross, non, arcs=()): s.H = planes(order, M); s.X = {}; s.L = {}; s.F = {}; s.lin, s.inside, s.cross, s.non = lin, inside, cross, non; s.arcs = set(arcs)
     def pt(s, tri):
         if tri not in s.X: s.X[tri] = cofactor([s.H[t] for t in tri])
@@ -221,6 +239,13 @@ class Terms:
                 except (TypeError, IndexError): return 'bad square term', None
                 if len(term) != 2 or len(Z) != 10 or any(type(z) is not int for z in Z) or not any(Z): return 'S term is not valid', None
                 Zr = [{(0, 0, 0, 0): z} if z else {} for z in Z]; s.F[key] = form(Zr, Zr)
+            elif term[0] == 'C':
+                try: r = (term[1][0], tuple(term[1][1]), tuple(term[1][2])); t2 = term[2]
+                except (TypeError, IndexError): return 'bad cubic term', None
+                if len(term) != 3 or r not in s.lin or type(t2) is not list or not t2 or t2[0] not in ('L', 'D', 'N', 'A', 'R', 'S'): return 'C term is not valid', None
+                err, F2 = s.get(t2)
+                if err: return err, None
+                s.F[key] = form3(s.lrow(r), F2)
             else: return 'unknown term', None
         return None, s.F[key]
 
@@ -294,13 +319,15 @@ def cmul(A, u, axis):
 def box_terms(TM, E, lo, hi, terms):
     """the given terms on the box as dense polynomials in y, x = lo + (hi - lo) y, all multiplied by the same positive integer;
     before that every term is divided by the largest monomial of x that divides all its coefficients (a positive number at every point of the open cube).
-    returns (error, None, None) or (None, the degree bound of the x-polynomials on each axis, {term as json: nested lists [q][i][j][k]})"""
+    returns (error, None, None) or (None, the degree bound of the x-polynomials on each axis, {term as json: nested lists [q][i][j][k]});  q runs over the 55
+    monomials of degree two, or, when the terms are cubic, over the 220 monomials of degree three (all terms of one call have the same degree)"""
     den = [lcm(l.denominator, h.denominator) for l, h in zip(lo, hi)]; a = [int(l * d) for l, d in zip(lo, den)]; b = [int((h - l) * d) for l, h, d in zip(lo, hi, den)]
     XP = {}; deg = [0, 0, 0]                                             # terms as polynomials in x: 55 dicts {exponents of x: integer}
     for term in terms:
         err, F = TM.get(term)
         if err: return err, None, None
         if len({sum(k) for poly in F for k in poly}) > 1: return 'term is not homogeneous in the gaps', None, None
+        if len(F) != len(TM.get(terms[0])[1]): return 'terms of different degree in the quadric', None, None
         XP[json.dumps(term)] = P = []
         for poly in F:
             px = {}
@@ -314,7 +341,7 @@ def box_terms(TM, E, lo, hi, terms):
     # x_j^e = (a_j + b_j y_j)^e / den_j^e:  every term is multiplied by the same positive number prod_j den_j^deg_j
     U = [[[c * den[j] ** (deg[j] - e) for c in upoly(a[j], b[j], e)] for e in range(deg[j] + 1)] for j in range(3)]; out = {}
     for key, P in XP.items():
-        out[key] = G = [[[[0] * (deg[2] + 1) for _ in range(deg[1] + 1)] for _ in range(deg[0] + 1)] for _ in range(55)]
+        out[key] = G = [[[[0] * (deg[2] + 1) for _ in range(deg[1] + 1)] for _ in range(deg[0] + 1)] for _ in range(len(P))]
         for q, px in enumerate(P):
             Gq = G[q]
             for ex, v in px.items():
@@ -553,6 +580,11 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
         if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
         ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
     if not ent: return 'identity fails'
+    cub = [term[0] == 'C' for term, _ in ent.values()]; NQ = 220 if any(cub) else 55
+    if any(cub):                                                         # cubic identity: every term is a row of the case times a valid term; plain identities only
+        if not all(cub): return 'terms of degree two and three in one identity'
+        if psd or lift is not None: return 'cubic identity with slack'
+        if all(term[2][0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'
     if all(term[0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'      # R, S >= 0 only: one strictly positive term is needed
     err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
     if err: return err
@@ -561,10 +593,10 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
     if np is not None and not os.environ.get('PVPY') and grp == '1':
         # the same expansion grouped by term: P_t = sum over the entries of the term of c y^beta (1 - y)^(k - beta) (an integer polynomial in y, exact), then
         # sum_t G_t P_t (products of integer polynomials, exact Python integers in object arrays)
-        T = np.zeros((55, *size), dtype=object)
+        T = np.zeros((NQ, *size), dtype=object)
         for key, (term, es) in ent.items():
             Gn = np.array(G[key], dtype=object)
-            if Gn.shape != (55, deg[0] + 1, deg[1] + 1, deg[2] + 1): return 'bad term array'
+            if Gn.shape != (NQ, deg[0] + 1, deg[1] + 1, deg[2] + 1): return 'bad term array'
             P = np.zeros((mk[0] + 1, mk[1] + 1, mk[2] + 1), dtype=object)
             for beta, k, c in es:
                 us = [np.array([0] * beta[j] + upoly(1, -1, k[j] - beta[j]), dtype=object) for j in range(3)]
@@ -577,11 +609,11 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
     if np is not None and not os.environ.get('PVPY'):
         # the same expansion with arrays: machine integers only where no entry can leave them (every entry of G y^beta (1 - y)^(k - beta), and every
         # partial sum on the way, is at most max|G| 2^(k_1 + k_2 + k_3) in absolute value), Python integers otherwise; the sum itself in Python integers
-        tot = [0] * (55 * size[0] * size[1] * size[2])
+        tot = [0] * (NQ * size[0] * size[1] * size[2])
         for key, (term, es) in ent.items():
             mx = max(abs(v) for Gq in G[key] for Gi in Gq for Gij in Gi for v in Gij); kmax = max(sum(k) for _, k, _ in es)
             Gn = np.array(G[key], dtype=np.int64 if (mx << kmax) < 2 ** 62 else object)
-            if Gn.shape != (55, deg[0] + 1, deg[1] + 1, deg[2] + 1): return 'bad term array'
+            if Gn.shape != (NQ, deg[0] + 1, deg[1] + 1, deg[2] + 1): return 'bad term array'
             for beta, k, c in es:
                 R = Gn
                 for j in range(3):
@@ -593,17 +625,17 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
                 for f, v in zip(flat.tolist(), R[nz].tolist()): tot[f] += ci * v
         if psd: return slack_err(tot, size)
         return 'identity fails' if any(tot) else None
-    tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(55)]
+    tot = [[[[0] * size[2] for _ in range(size[1])] for _ in range(size[0])] for _ in range(NQ)]
     for key, (term, es) in ent.items():
         for beta, k, c in es:
             R = bern(G[key], beta, k); ci = int(c * cl)
-            for q in range(55):
+            for q in range(NQ):
                 for i, Ri in enumerate(R[q]):
                     for j, Rij in enumerate(Ri):
                         row = tot[q][i][j]
                         for k_, v in enumerate(Rij):
                             if v: row[k_] += ci * v
-    if psd: return slack_err([tot[q][i][j][k] for q in range(55) for i in range(size[0]) for j in range(size[1]) for k in range(size[2])], size)
+    if psd: return slack_err([tot[q][i][j][k] for q in range(NQ) for i in range(size[0]) for j in range(size[1]) for k in range(size[2])], size)
     if any(v for T in tot for Ti in T for Tij in Ti for v in Tij): return 'identity fails'
     return None
 
@@ -776,6 +808,7 @@ def verify_part(A0, p, chiflag, D):
             for term, mu, c in cone['cert']:
                 c = Fraction(c); mu = tuple(mu)
                 if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
+                if not term or term[0] == 'C': return 'cubic term in a cone certificate', None
                 err, F = TM.get(term)
                 if err: return err, None
                 npos += term[0] not in ('R', 'S')                         # R, S >= 0 only: one strictly positive term is needed
