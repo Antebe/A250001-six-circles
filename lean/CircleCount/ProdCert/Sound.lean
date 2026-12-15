@@ -14,15 +14,21 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import ProdCheck.Check
 
-set_option linter.style.longLine false
 
 /-!
-# Soundness of the certificate checker
+# Soundness of the certificate checker (cases by cones)
 
-`checkCone_sound`: if `checkCone order c = true`, then there are no `q : Fin 10 → ℝ`, `u : Fin 4 → ℝ` with all
-`u j > 0` at which every term of the certificate is positive (`≥ 0` for the terms `R`, `S`), the terms being
-evaluated by the real-valued definitions `termR` below (planes, triple points, the quadric, as in prodverify.py).
+The real-valued semantics of the terms (`termG`, `termR`: planes, triple points, the quadric, as in
+prodverify.py) and the soundness of `ProdCheck/Check.lean`:
+
+* `checkCone_sound`: if `checkCone order c = true`, there are no `q : ℕ → ℝ`, `u : Fin 4 → ℝ` with
+  all `u j > 0` at which every term of the certificate of the cone is positive (`≥ 0` for `R`, `S`);
+* `checkCase_sound`: a case by cones is refuted (`CaseRefuted`): every cone, and every open set of
+  gap vectors at which all terms of all cones are positive is empty;
+* `checkStr_sound`: the corollary for the string of a data module.
 -/
+
+set_option linter.style.longLine false
 
 namespace ProdCert
 
@@ -236,7 +242,7 @@ theorem xCache_eq (order : List Nat) (M : Array Int) (t : Tri) : xCache order M 
   split_ifs with h
   · obtain ⟨ha, hb, hc⟩ := h
     rw [getD_ofFn _ _ _ (by omega)]
-    show XP order M _ = XP order M _
+    change XP order M _ = XP order M _
     congr 1
     simp only [Tri.mk.injEq]
     omega
@@ -430,7 +436,7 @@ theorem lt_mul_of_digit (a b r s : Nat) (ha : a < r) (hb : b < s) : a + r * b < 
   omega
 
 theorem idx_lt (r n : Nat) (m : UMono) (hn : n < 55) (h : m.lt r = true) : idx r n m < 55 * r ^ 4 := by
-  simp [UMono.lt] at h
+  simp only [UMono.lt, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := h
   have a2 := lt_mul_of_digit _ _ _ _ h2 h3
   have a1 := lt_mul_of_digit _ _ _ _ h1 a2
@@ -481,7 +487,7 @@ theorem denseSum_accum (q : Nat → R) (u : Fin 4 → R) (r : Nat) (w : Int) (mu
     have h1 : idx r x.1 (x.2.1.mul mu) < A.size := h x (List.mem_cons_self ..)
     have ih := denseSum_accum q u r w mu l (A.modify (idx r x.1 (x.2.1.mul mu)) (· + w * x.2.2))
       (fun y hy => by rw [Array.size_modify]; exact h y (List.mem_cons_of_mem _ hy))
-    show denseSum q u r (accum r w mu (A.modify (idx r x.1 (x.2.1.mul mu)) (· + w * x.2.2)) l) = _
+    change denseSum q u r (accum r w mu (A.modify (idx r x.1 (x.2.1.mul mu)) (· + w * x.2.2)) l) = _
     rw [ih, denseSum_modify q u r A _ _ h1]
     simp only [List.map_cons, List.sum_cons]
     push_cast; ring

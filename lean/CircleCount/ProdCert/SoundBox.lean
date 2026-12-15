@@ -4,15 +4,21 @@ import Mathlib.Data.List.Permutation
 import Mathlib.Tactic.FunProp
 import Mathlib.Topology.Algebra.Monoid
 
-set_option linter.style.longLine false
 
 /-!
-# Soundness of the box checker (toric charts)
+# Soundness of the box checker (cases by toric charts)
 
-`checkBox_sound`: if `checkBox order E bx = true`, then for no quadric `q` and no `y ∈ (0,1)³` are all terms of the box
-certificate positive (non-negative for `R`, `S`) at the gaps `g = chartU E x`, `x = boxX bx y` (the point of the box at
-`y`), the terms being the real-valued `termR order I4` of `CircleCount.ProdCert.Sound`.
+* `checkBox_sound`: if `checkBox order E bx = true`, then for no quadric `q` and no `y ∈ (0,1)³` are
+  all terms of the box certificate positive (`≥ 0` for `R`, `S`) at the gaps `g = chartU E x` of the
+  point `x = boxX bx y` of the box (terms `termR order I4` of `CircleCount.ProdCert.Sound`);
+* `coversCube_sound`, `chartsCover_sound`, `chartU_chartX`: the closed boxes of a chart cover the
+  unit cube, some chart has every gap below its parent, the chart coordinates give back the gaps;
+* `checkBCase_open`: an open set of gap vectors, closed under positive scaling, at which all terms
+  of all boxes of a case are positive is empty;
+* `checkBStr_sound`: the corollary for the string of a data module.
 -/
+
+set_option linter.style.longLine false
 
 namespace ProdCert
 
