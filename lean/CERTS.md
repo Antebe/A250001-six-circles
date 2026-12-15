@@ -143,6 +143,9 @@ with `nice -n 15`, one or two at a time):
 * **119 of the 122 certificate files in `certs/prod` are checked completely: 495 of their 500 cases.**  The five
   cases left are those with PSD/frame box certificates (442903: 1 case, 442904: 2, 442909: 2); every other case
   of these three files is checked.
+* Later on 15 December, the certificates proved that day were added with `src/lean_new.sh`: 71000 (charts only,
+  `B71000` 80 s), 81973 (`C81973` 8 s, `B81973` 101 s), 84473 (`C84473` 6 s, `B84473` 65 s), all complete, and
+  `Data/All.lean` rebuilt.  So **122 of 125** files are checked completely.
 * 75 files have cases by cones, 254 cases (180 in 52 files certified by cones only, 74 in 23 mixed files;
   every such case has the single cone `M = I4`): 75 modules `C<id>`, 27 MB of data, 0.3 to 2.1 s each
   (Lake's time for the module: parsing the literal, elaboration, both `native_decide` runs), 45 s in all,
