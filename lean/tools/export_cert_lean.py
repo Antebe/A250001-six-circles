@@ -1,13 +1,15 @@
 """export_cert_lean: convert product-relaxation certificates (certs/prod/<id>.json.gz, format of work_qlp/prodverify.py) into Lean data
-modules checked by lean/CircleCount/ProdCert (ProdCert.checkStr, soundness theorem ProdCert.certOK_of_checkStr).
+modules, checked by the Lean library ProdCheck (lean/ProdCheck/{Check,Box}.lean) with soundness proved in lean/CircleCount/ProdCert
+(theorems ProdCert.checkStr_sound, ProdCert.checkBStr_sound; see lean/CERTS.md).
 
-The JSON file is read as a stream (certificates reach several hundred MB of JSON), so memory stays bounded by one cone.
-Output: a Lean module whose only content is the certificate as a string literal of integer tokens, separated by blanks,
-followed by the native_decide check and the soundness corollary.  Token grammar (lists are '1 item' repeated, closed by '0'):
+The JSON file is read as a stream (the largest certificates are well over 1 GB of JSON); a case by charts is buffered in a file.
+Output: Lean modules whose only data is a string literal of integer tokens separated by blanks, followed by native_decide theorems.
+Lists are written as '1 item' repeated and closed by '0'.
 
+C<id>.lean (cases by cones; ProdCert.checkStr):
     cert  := 20251215 id  parts                                  (20251215: format tag)
     part  := perm[6]  cases
-    case  := order[5] tau[6] nbits bits[nbits]  kind  body        kind 1: cones, 2: toric charts (not checked: body omitted)
+    case  := order[5] tau[6] nbits bits[nbits]  kind  body        kind 1: cones;  2: toric charts (body omitted: see B<id>.lean)
     cones := (1 cone)* 0  tree
     cone  := M[16] (row-major, M[t][j] = gap t in generator j)  entries  terms
     entry := 1 termindex mu[4] num den              (coefficient num/den; '0' closes the list)
@@ -20,15 +22,19 @@ followed by the native_decide check and the soundness corollary.  Token grammar 
            | 5 z[10]                                S: square term
     tree  := 1 k  (leaf: cone k of the case)  |  2 a b tree tree  (split of the edge a, b as subdiv.split; children: column a, resp. b,
              replaced by the midpoint)
-
 The cone tree reproduces prodverify.covered (edge bisection rooted at the identity); Lean re-checks every split and every leaf.
-Cases certified by toric charts ('trees') and cubic terms ('C') are not exported (kind 2: Lean reports them as unchecked).
 
-usage (run directory src/):  python3 export_cert_lean.py OUTDIR ID [ID ..]       env CERTDIR (default ../certs/prod)
-prints one line per id: id, status (ok / partial / charts-only / skipped), counts, output size.  A certificate without a case by
-cones ('charts-only') gets no module.
-python3 export_cert_lean.py --index OUTDIR: writes OUTDIR/All.lean, importing every module OUTDIR/C<id>.lean and stating the
-soundness corollary ProdCert.checkStr_sound for it.  OUTDIR is lean/CircleCount/ProdCert/Data (generated, not in git)."""
+B<id>.lean (cases by boxes in toric charts; ProdCert.checkBStr), grammar at export_boxes below.
+
+Cubic terms ('C') are not supported (none occur in the stored certificates); boxes with a slack/frame certificate make their case
+'status 2' (not checked).
+
+usage (run directory src/):
+python3 export_cert_lean.py OUTDIR ID [ID ..]            cases by cones -> OUTDIR/C<id>.lean (none for a file with no such case)
+python3 export_cert_lean.py --boxes OUTDIR MAXMB ID ..   cases by charts -> OUTDIR/B<id>.lean (skipped above MAXMB MB of data)
+python3 export_cert_lean.py --index OUTDIR               OUTDIR/All.lean: imports every module, one soundness corollary each
+env CERTDIR (default ../certs/prod).  OUTDIR is lean/CircleCount/ProdCert/Data (generated, not in git); see src/lean_certs.sh.
+Prints one line per id: id, status (ok / partial / charts-only / boxes / no-boxes / skipped), counts, output size, time."""
 import sys, os, json, gzip, glob, io, itertools, time
 from fractions import Fraction
 from math import lcm
@@ -268,7 +274,8 @@ def export(i, outdir, modprefix):
                 o.w([0], nl=True)
             elif key == 'cases':                         # one-part file: perm precedes cases in every stored file (checked)
                 assert 'perm' in top, 'perm after cases'
-                o.w([1]); o.w(top['perm'] if top['perm'] else list(range(6)), nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
+                cur['perm'] = top['perm'] if top['perm'] else list(range(6))
+                o.w([1]); o.w(cur['perm'], nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
             else:
                 top[key] = st.value()
                 if key == 'vsplit': vsplit = int(top[key])
@@ -306,10 +313,33 @@ def export(i, outdir, modprefix):
 BTAG = 20251216
 
 
-def export_boxes(i, outdir, modprefix, maxbytes=None):
+def write_bmodule(path, i, sfx, modprefix, comment, chunks, summary):
+    """a module B<id><sfx>.lean: the string bdata<id><sfx> (the token stream: the strings and files of chunks) and its two theorems"""
+    with open(path, 'w') as f:
+        f.write(f'import ProdCheck.Box\n\n/-! Certificate {i} (certs/prod/{i}.json.gz), {comment}, exported by src/export_cert_lean.py. -/\n\n'
+                f'namespace {modprefix}\n\n/-- {comment} of certificate {i} as integer tokens (grammar: src/export_cert_lean.py) -/\n'
+                f'def bdata{i}{sfx} : String := "{BTAG} {i} ')
+        for c in chunks:
+            if c.startswith('@'):
+                with open(c[1:]) as b:
+                    while True:
+                        chunk = b.read(1 << 22)
+                        if not chunk: break
+                        f.write(chunk)
+            else: f.write(c)
+        f.write('"\n\n')
+        f.write(f'/-- the summary (id, parts, cases by charts, cases checked, charts, boxes, entries) read back by the Lean parser -/\n'
+                f'theorem bsummary{i}{sfx} : ProdCert.bsummaryStr bdata{i}{sfx} = {summary} := by\n  native_decide\n\n'
+                f'/-- the identities of all boxes, the charts of every case -/\n'
+                f'theorem bcheck{i}{sfx} : ProdCert.checkBStr bdata{i}{sfx} = true := by\n  native_decide\n\nend {modprefix}\n')
+
+
+def export_boxes(i, outdir, modprefix, maxbytes=None, split=False):
+    """split: one module B<id>_<n>.lean per case by charts (n counts the cases by charts of the file), each with the part structure
+    of a one-case file (perm of its gauge); the size limit applies to one case"""
     st = Stream(open_cert(i)); stats = {'parts': 0, 'cases': 0, 'cases_ok': 0, 'cases_other': 0, 'charts': 0, 'boxes': 0, 'entries': 0,
-                                        'terms': 0, 'kinds': {}, 'maxk': 0, 'maxdigits': 0}
-    body = os.path.join(outdir, f'.B{i}.body'); tmp = os.path.join(outdir, f'.B{i}.case')
+                                        'terms': 0, 'kinds': {}, 'maxk': 0, 'maxdigits': 0, 'modules': []}
+    body = os.path.join(outdir, f'.B{i}.body'); tmp = os.path.join(outdir, f'.B{i}.case'); cur = {'perm': None}
     with open(body, 'w') as f:
         o = Out(f)
         def box_entries(g, terms):
@@ -352,6 +382,7 @@ def export_boxes(i, outdir, modprefix, maxbytes=None):
                                                 terms = {}; counts['entries'] += box_entries(g, terms)
                                                 for _, (k_, toks) in sorted(terms.items(), key=lambda kv: kv[1][0]): g.w([1, *toks], nl=True)
                                                 g.w([0], nl=True); counts['boxes'] += 1; counts['terms'] += len(terms); done = True
+                                                if maxbytes and tf.tell() + (0 if split else o.f.tell()) > maxbytes: raise ValueError('above the size limit')
                                             else: st.value()
                                         if status == 1 and not done: raise ValueError('box without certificate')
                                     g.w([0], nl=True)
@@ -361,6 +392,20 @@ def export_boxes(i, outdir, modprefix, maxbytes=None):
                 elif key == 'cones': st.skip(); status = -1
                 else: hdr[key] = st.value()
             if status <= 0: return False
+            if split:
+                n = stats['cases']; stats['cases'] += 1
+                if status == 1:
+                    stats['cases_ok'] += 1
+                    for kk in counts: stats[kk] += counts[kk]
+                else: stats['cases_other'] += 1
+                hdrtok = ' '.join(map(str, [1, *hdr['order'], *hdr['tau'], len(hdr['bits']), *hdr['bits'], status])) + '\n'
+                path_n = os.path.join(outdir, f'B{i}_{n}.lean')
+                write_bmodule(path_n, i, f'_{n}', modprefix, f'case {n} by toric charts (gauge {cur["perm"]})',
+                              ['1 ' + ' '.join(map(str, cur['perm'])) + '\n', hdrtok] + ([f'@{tmp}'] if status == 1 else []) + ['0\n0\n'],
+                              [i, 1, 1, int(status == 1), counts['charts'] if status == 1 else 0, counts['boxes'] if status == 1 else 0,
+                               counts['entries'] if status == 1 else 0])
+                stats['modules'].append(path_n)
+                return True
             o.w([1, *hdr['order'], *hdr['tau'], len(hdr['bits']), *hdr['bits'], status], nl=True)
             stats['cases'] += 1
             if status == 1:
@@ -382,7 +427,8 @@ def export_boxes(i, outdir, modprefix, maxbytes=None):
                 for _ in st.arr():
                     o.w([1]); perm = None
                     for pk in st.obj():
-                        if pk == 'perm': perm = st.value(); o.w(perm if perm else list(range(6)), nl=True)
+                        if pk == 'perm':
+                            perm = st.value(); o.w(perm if perm else list(range(6)), nl=True); cur['perm'] = perm if perm else list(range(6))
                         elif pk == 'cases':
                             if perm is None: raise ValueError('perm after cases')
                             part_cases()
@@ -391,65 +437,65 @@ def export_boxes(i, outdir, modprefix, maxbytes=None):
                 o.w([0], nl=True)
             elif key == 'cases':
                 assert 'perm' in top, 'perm after cases'
-                o.w([1]); o.w(top['perm'] if top['perm'] else list(range(6)), nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
+                cur['perm'] = top['perm'] if top['perm'] else list(range(6))
+                o.w([1]); o.w(cur['perm'], nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
             else: top[key] = st.value()
-            if maxbytes and os.path.getsize(body) > maxbytes: raise ValueError('above the size limit')
+            if maxbytes and not split and os.path.getsize(body) > maxbytes: raise ValueError('above the size limit')
     if os.path.exists(tmp): os.remove(tmp)
+    if split:
+        os.remove(body)
+        if top.get('class') != 'prod' or top.get('id') != i: raise ValueError('id / class mismatch')
+        return stats, (stats['modules'][0] if stats['modules'] else None)
     if top.get('class') != 'prod' or top.get('id') != i: raise ValueError('id / class mismatch')
     if stats['cases_ok'] == 0:
         os.remove(body); return stats, None
-    mod = f'B{i}'; path = os.path.join(outdir, mod + '.lean')
-    with open(path, 'w') as f:
-        f.write(f'import ProdCheck.Box\n\n/-! Certificate {i} (certs/prod/{i}.json.gz), cases by toric charts, exported by src/export_cert_lean.py.\n'
-                f'parts {stats["parts"]}, cases by charts {stats["cases"]} (plain box identities {stats["cases_ok"]}, other {stats["cases_other"]}), '
-                f'charts {stats["charts"]}, boxes {stats["boxes"]}, entries {stats["entries"]}, terms {stats["terms"]} -/\n\n'
-                f'namespace {modprefix}\n\n/-- the cases by charts of certificate {i} as integer tokens (grammar: src/export_cert_lean.py) -/\n'
-                f'def bdata{i} : String := "{BTAG} {i} ')
-        with open(body) as b:
-            while True:
-                chunk = b.read(1 << 22)
-                if not chunk: break
-                f.write(chunk)
-        f.write('"\n\n')
-        f.write(f'/-- the summary (id, parts, cases by charts, cases checked, charts, boxes, entries) read back by the Lean parser -/\n'
-                f'theorem bsummary{i} : ProdCert.bsummaryStr bdata{i} = [{i}, {stats["parts"]}, {stats["cases"]}, {stats["cases_ok"]}, '
-                f'{stats["charts"]}, {stats["boxes"]}, {stats["entries"]}] := by\n  native_decide\n\n'
-                f'/-- the identities of all boxes, the charts of every case -/\n'
-                f'theorem bcheck{i} : ProdCert.checkBStr bdata{i} = true := by\n  native_decide\n\nend {modprefix}\n')
+    path = os.path.join(outdir, f'B{i}.lean')
+    write_bmodule(path, i, '', modprefix, 'cases by toric charts', [f'@{body}'],
+                  [i, stats['parts'], stats['cases'], stats['cases_ok'], stats['charts'], stats['boxes'], stats['entries']])
     os.remove(body)
     return stats, path
 
 
 def write_index(outdir):
-    """CircleCount/ProdCert/Data/All.lean: imports the data modules, one soundness corollary per certificate"""
-    ids = sorted(int(f[1:-5]) for f in os.listdir(outdir) if f.startswith('C') and f.endswith('.lean'))
+    """CircleCount/ProdCert/Data/All.lean: imports the data modules, one soundness corollary per module
+    (C<id>: cases by cones, ProdCert.checkStr_sound;  B<id>: cases by toric charts, ProdCert.checkBStr_sound)"""
+    mods = sorted(f[:-5] for f in os.listdir(outdir) if f[0] in 'CB' and f.endswith('.lean') and f[1:-5].replace('_', '').isdigit())
+    key = lambda m: tuple(int(x) for x in m[1:].split('_'))
+    cids = sorted(m[1:] for m in mods if m[0] == 'C'); bids = sorted((m[1:] for m in mods if m[0] == 'B'), key=lambda x: tuple(map(int, x.split('_'))))
     with open(os.path.join(outdir, 'All.lean'), 'w') as f:
-        f.write('import CircleCount.ProdCert.Sound\n')
-        for i in ids: f.write(f'import CircleCount.ProdCert.Data.C{i}\n')
+        f.write('import CircleCount.ProdCert.Sound\nimport CircleCount.ProdCert.SoundBox\n')
+        for m in sorted(mods, key=lambda m: (m[0], key(m))): f.write(f'import CircleCount.ProdCert.Data.{m}\n')
         f.write('\n/-! The product-relaxation certificates checked in Lean (generated by src/export_cert_lean.py --index).\n'
-                'For every certificate: the string `data<id>` parses to a certificate all of whose cases certified by cones are\n'
-                'refuted (`ProdCert.CertRefuted`); cases certified by toric charts are not covered (see lean/CERTS.md). -/\n\n'
+                'C<id>: the string `data<id>` parses to a certificate all of whose cases certified by cones are refuted\n'
+                '(`ProdCert.CertRefuted`).  B<id>: the string `bdata<id>` parses to box data all of whose cases by toric charts\n'
+                'with plain box identities are refuted (`ProdCert.BCertRefuted`).  See lean/CERTS.md. -/\n\n'
                 'namespace ProdCert.Data\n\n')
-        f.write(f'/-- the ids of the certificates checked here -/\ndef checkedIds : List Nat := {ids}\n\n')
-        for i in ids:
+        cids = sorted(cids, key=int)
+        f.write(f'/-- the ids of the certificates whose cases by cones are checked here -/\ndef checkedConeIds : List Nat := [{", ".join(cids)}]\n\n')
+        f.write(f'/-- the box modules (certificate id, or id_case for a file split by cases) -/\ndef checkedChartModules : List String := '
+                f'[{", ".join(chr(34) + b + chr(34) for b in bids)}]\n\n')
+        for i in cids:
             f.write(f'theorem refuted{i} : ∃ c, ProdCert.parse data{i} = some c ∧ ProdCert.CertRefuted c :=\n'
                     f'  ProdCert.checkStr_sound _ check{i}\n\n')
+        for i in bids:
+            f.write(f'theorem brefuted{i} : ∃ c, ProdCert.bparse bdata{i} = some c ∧ ProdCert.BCertRefuted c :=\n'
+                    f'  ProdCert.checkBStr_sound _ bcheck{i}\n\n')
         f.write('end ProdCert.Data\n')
-    return ids
-
+    return mods
 
 if __name__ == '__main__':
     if sys.argv[1] == '--index': print(len(write_index(sys.argv[2])), 'certificates indexed'); sys.exit(0)
-    if sys.argv[1] == '--boxes':                      # python3 export_cert_lean.py --boxes OUTDIR MAXMB ID [ID ..]
+    if sys.argv[1] in ('--boxes', '--boxes-split'):   # python3 export_cert_lean.py --boxes OUTDIR MAXMB ID [ID ..]
         outdir = sys.argv[2]; maxb = int(float(sys.argv[3]) * 1e6); os.makedirs(outdir, exist_ok=True)
         for i in [int(x) for x in sys.argv[4:]]:
             t0 = time.time()
             try:
-                stats, path = export_boxes(i, outdir, 'ProdCert.Data', maxb)
+                stats, path = export_boxes(i, outdir, 'ProdCert.Data', maxb, split=sys.argv[1] == '--boxes-split')
+                stats['modules'] = len(stats['modules'])
                 print(i, 'boxes' if path else 'no-boxes', json.dumps(stats, sort_keys=True), os.path.getsize(path) if path else 0, f'{time.time() - t0:.1f}s', flush=True)
             except Exception as e:
                 print(i, 'skipped', type(e).__name__, str(e)[:200], flush=True)
-                for p in glob.glob(os.path.join(outdir, f'.B{i}.*')): os.remove(p)
+                for p in glob.glob(os.path.join(outdir, f'.B{i}.*')) + glob.glob(os.path.join(outdir, f'B{i}_*.lean')): os.remove(p)
         sys.exit(0)
     outdir = sys.argv[1]; ids = [int(x) for x in sys.argv[2:]]; os.makedirs(outdir, exist_ok=True)
     for i in ids:

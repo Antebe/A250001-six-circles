@@ -14,6 +14,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import ProdCheck.Check
 
+set_option linter.style.longLine false
+
 /-!
 # Soundness of the certificate checker
 
@@ -678,7 +680,7 @@ theorem checkCone_sound (order : List Nat) (c : Cone) (h : checkCone order c = t
       have hm := UMono.eval_pos u hu e.mu
       have ht := hall e he
       unfold TermPos at ht
-      rw [if_pos hs] at ht
+      simp only [hs, ↓reduceIte] at ht
       positivity
   linarith
 
@@ -914,7 +916,8 @@ theorem checkCase_sound (cs : Case) (h : checkCase cs = true) : CaseRefuted cs :
     checkTree_sound cs.cones cs.tree I4 htree g (inCone_I4 g (fun t => (hpos g hg t).le))
   set c := cs.cones.getD k default with hc
   have hcmem : c ∈ cs.cones := by
-    rw [hc, Array.getD, dif_pos hk]; exact Array.getElem_mem hk
+    have e : cs.cones.getD k default = cs.cones[k] := by simp [Array.getD, hk]
+    rw [hc, e]; exact Array.getElem_mem hk
   have hchk := hcones c hcmem
   have hM : c.M.size = 16 := by
     unfold checkCone at hchk; simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk; exact hchk.1.1.1

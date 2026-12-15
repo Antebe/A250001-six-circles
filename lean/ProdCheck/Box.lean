@@ -46,15 +46,49 @@ def chartE (par : Array Int) : Option (Array (Array Nat)) :=
     if rows.all Option.isSome then some (rows.map fun r => r.getD #[]).toArray else none
   | _ => none
 
-/-- every strict order of the four gaps has, in some chart, every non-root gap below its parent (`charts_cover`) -/
-def chartsCover (pars : List (Array Int)) : Bool :=
+/-- the 24 orders of the four gaps -/
+def perms4 : List (List Nat) :=
   [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1],
    [1, 0, 2, 3], [1, 0, 3, 2], [1, 2, 0, 3], [1, 2, 3, 0], [1, 3, 0, 2], [1, 3, 2, 0],
    [2, 0, 1, 3], [2, 0, 3, 1], [2, 1, 0, 3], [2, 1, 3, 0], [2, 3, 0, 1], [2, 3, 1, 0],
-   [3, 0, 1, 2], [3, 0, 2, 1], [3, 1, 0, 2], [3, 1, 2, 0], [3, 2, 0, 1], [3, 2, 1, 0]].all fun perm =>
-    -- `perm` lists the gaps in increasing order: rank a = position of a in perm
+   [3, 0, 1, 2], [3, 0, 2, 1], [3, 1, 0, 2], [3, 1, 2, 0], [3, 2, 0, 1], [3, 2, 1, 0]]
+
+/-- every strict order of the four gaps has, in some chart, every non-root gap below its parent (`charts_cover`);
+`perm` lists the gaps in increasing order, the rank of a gap is its position in `perm` -/
+def chartsCover (pars : List (Array Int)) : Bool :=
+  perms4.all fun perm =>
     pars.any fun par => (List.range 4).all fun a =>
       par.getD a 0 = -1 || decide (posOf perm a < posOf perm (par.getD a 0).toNat)
+
+/-- the parent array has four entries, exactly one `-1` (the root), the others in `0..3` -/
+def parOk (par : Array Int) : Bool :=
+  par.size = 4 && ((List.range 4).filter fun a => par.getD a 0 = -1).length = 1 &&
+    (List.range 4).all fun a => par.getD a 0 = -1 || (decide (0 ≤ par.getD a 0) && decide (par.getD a 0 < 4))
+
+/-- the root of a chart -/
+def chartRoot (par : Array Int) : Nat := ((List.range 4).filter fun a => par.getD a 0 = -1).headD 0
+
+/-- the non-root gaps in increasing order: the chart coordinates are `x_j = g_(n_j) / g_(par n_j)` -/
+def chartNodes (par : Array Int) : List Nat := (List.range 4).filter fun a => par.getD a 0 ≠ -1
+
+/-- the parent of the non-root gap number `j` -/
+def chartParent (par : Array Int) (j : Nat) : Nat := (par.getD ((chartNodes par).getD j 0) 0).toNat
+
+/-- `k`-th power of a monomial -/
+def UMono.pow (m : UMono) (k : Nat) : UMono := ⟨k * m.e0, k * m.e1, k * m.e2, k * m.e3⟩
+
+/-- the exponent matrix telescopes: for every gap `a`,
+`Π_j g_(n_j)^(E a j) · g_root = g_a · Π_j g_(par n_j)^(E a j)` (as monomials in the gaps), so that at
+`x_j = g_(n_j) / g_(par n_j)` the gaps of the chart point are `g_a / g_root` -/
+def telescopeOk (par : Array Int) (E : Array (Array Nat)) : Bool :=
+  (chartNodes par).length = 3 && (List.range 4).all fun a =>
+    let row := E.getD a #[]
+    let num := (((UMono.var ((chartNodes par).getD 0 0)).pow (row.getD 0 0)).mul
+      ((UMono.var ((chartNodes par).getD 1 0)).pow (row.getD 1 0))).mul
+      ((UMono.var ((chartNodes par).getD 2 0)).pow (row.getD 2 0))
+    let den := (((UMono.var (chartParent par 0)).pow (row.getD 0 0)).mul
+      ((UMono.var (chartParent par 1)).pow (row.getD 1 0))).mul ((UMono.var (chartParent par 2)).pow (row.getD 2 0))
+    decide (num.mul (UMono.var (chartRoot par)) = (UMono.var a).mul den)
 
 /-! ### Boxes -/
 
@@ -185,6 +219,47 @@ def checkBox (order : List Nat) (E : Array (Array Nat)) (bx : Box) : Bool :=
     bx.entries.all (bentryOk bx L) && bx.entries.any (fun e => (bx.term e).strict) && boxBounds Ps G r &&
     (boxArray Ps G r).all (· == 0)
 
+
+/-! ### The boxes of a chart cover the unit cube -/
+
+/-- the lower corner coordinate `a_j / d_j` of a box, as (numerator, denominator) -/
+def Box.loQ (bx : Box) (j : Nat) : Int × Int := (bx.a.getD j 0, bx.d.getD j 1)
+
+/-- the upper corner coordinate `(a_j + b_j) / d_j` -/
+def Box.hiQ (bx : Box) (j : Nat) : Int × Int := (bx.a.getD j 0 + bx.b.getD j 0, bx.d.getD j 1)
+
+/-- `p ≤ p'` for fractions with positive denominators -/
+def qle (p p' : Int × Int) : Bool := p.1 * p'.2 ≤ p'.1 * p.2
+
+/-- drop neighbouring equal fractions -/
+def dedupQ : List (Int × Int) → List (Int × Int)
+  | a :: b :: rest => if qle a b && qle b a then dedupQ (b :: rest) else a :: dedupQ (b :: rest)
+  | l => l
+
+/-- the grid of axis `j`: `0`, `1` and the corner coordinates of all boxes, sorted -/
+def gridQ (boxes : Array Box) (j : Nat) : List (Int × Int) :=
+  dedupQ ((([(0, 1), (1, 1)] ++ boxes.toList.flatMap fun (bx : Box) => [bx.loQ j, bx.hiQ j])).mergeSort qle)
+
+/-- consecutive pairs of a list (the cells of a grid) -/
+def cellsQ : List (Int × Int) → List ((Int × Int) × (Int × Int))
+  | a :: b :: rest => (a, b) :: cellsQ (b :: rest)
+  | _ => []
+
+/-- a grid starts at or below `0`, ends at or above `1`, has positive denominators and at least two points -/
+def gridOk : List (Int × Int) → Bool
+  | a :: b :: rest => (a :: b :: rest).all (fun p => decide (0 < p.2)) && qle a (0, 1) &&
+      qle (1, 1) ((b :: rest).getLast (by simp))
+  | _ => false
+
+/-- every cell of the product grid lies in a box of the chart: the closed boxes cover the unit cube
+(implied by prodverify.tiles: boxes in the cube, disjoint interiors, total volume 1) -/
+def coversCube (boxes : Array Box) : Bool :=
+  gridOk (gridQ boxes 0) && gridOk (gridQ boxes 1) && gridOk (gridQ boxes 2) &&
+    boxes.all (fun bx => bx.d.size = 3 && bx.d.all (0 < ·)) &&
+    (cellsQ (gridQ boxes 0)).all fun c0 => (cellsQ (gridQ boxes 1)).all fun c1 => (cellsQ (gridQ boxes 2)).all fun c2 =>
+      boxes.any fun bx => qle (bx.loQ 0) c0.1 && qle c0.2 (bx.hiQ 0) && qle (bx.loQ 1) c1.1 && qle c1.2 (bx.hiQ 1) &&
+        qle (bx.loQ 2) c2.1 && qle c2.2 (bx.hiQ 2)
+
 /-! ### Certificates by charts -/
 
 /-- a case certified by boxes in charts; `status = 1`: every box has a plain identity (checked here), otherwise some box
@@ -209,11 +284,12 @@ structure BCert where
   parts : Array BPart
   deriving Inhabited
 
-/-- the check of a case by charts: every chart is a rooted tree, the charts cover the chamber, every box is checked -/
+/-- the check of a case by charts: every chart is a rooted tree, the charts cover the chamber, the boxes of every chart
+cover the unit cube, every box is checked -/
 def checkBCase (cs : BCase) : Bool :=
   isPerm5 cs.order && chartsCover (cs.charts.toList.map (·.par)) &&
-    cs.charts.all fun ch => match chartE ch.par with
-      | some E => ch.boxes.all (checkBox cs.order E)
+    cs.charts.all fun ch => parOk ch.par && coversCube ch.boxes && match chartE ch.par with
+      | some E => telescopeOk ch.par E && ch.boxes.all (checkBox cs.order E)
       | none => false
 
 /-- the check of all cases by charts with plain identities (`status = 1`) -/
