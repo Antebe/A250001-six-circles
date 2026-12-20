@@ -26,7 +26,7 @@ Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', 
 Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. (splitbig.sh):
 the file is the concatenation of the pieces.
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
-import sys, os, json, gzip, itertools, glob
+import sys, os, json, gzip, itertools, glob, gc
 from fractions import Fraction
 from math import lcm, comb
 import hyp_lp
@@ -861,6 +861,7 @@ def verify_part(A0, p, chiflag, D):
 def verify(i, A):
     """the arrangement is refuted when every key of the first gauge is refuted in some gauge of the certificate (all its cases there certified, or the
     key does not occur there).  One-gauge files ('perm', 'cases') are the special case of a single part."""
+    gc.disable()                              # a certificate is a tree of lists and dicts (no cycles); collections during and after the load walk all of it (100854: 20 GB, hours)
     try:
         fn = f'{CERTDIR}/{i}.json.gz'; pieces = sorted(glob.glob(fn + '.part[0-9][0-9]'))
         if os.path.exists(fn) or not pieces:
@@ -868,6 +869,7 @@ def verify(i, A):
         else:                                 # a file above the size limit of the repository is stored in pieces <id>.json.gz.part00, .part01, ..: the file is their concatenation
             raw = b''.join(open(p, 'rb').read() for p in pieces); C = json.loads(gzip.decompress(raw)); del raw
     except OSError: return 'no certificate file'
+    finally: gc.freeze(); gc.enable()
     if C.get('id') != i or C.get('class') != 'prod': return 'id / class mismatch'
     chiflag = int(C.get('chi', 0)); subdiv.VSPLIT = int(C.get('vsplit', 0))
     if chiflag not in (0, 1, 2): return 'bad chi flag'
