@@ -115,7 +115,10 @@ rooted trees covering the 24 orders of the gaps (`charts_cover`), that the boxes
   toolchain for the precompiled `ProdCheck` library.
 
 Not supported (cases left unchecked, reported in the table): cubic terms `['C', row, term]` (none occur in the stored
-certificates) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  The box
+certificates) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  Boxes whose
+certificate is a tree (`{'tree': ...}`: cuts, corner splits, the divisor splits `hsplit` with terms `['H', h, sigma, p, term]`,
+the polynomial charts `pchart` of `prodverify.pchart_refute`) are not exported either (status 2): those cases are checked by
+prodverify.py only.  The box
 data of the four largest files (93296, 323978, 332091, 333958: above 200 MB) is split into one module per case.
 
 ## Regenerate and rebuild

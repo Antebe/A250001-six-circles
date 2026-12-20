@@ -17,7 +17,9 @@ Several gauges.  A case has a gauge-independent key (case_key: the chirotope of 
 key and lies, in every gauge, in a case with that key.  A file may therefore refute different keys in different gauges ('parts'): accepted when every
 key of the first gauge is, in some gauge of the file, either absent from the enumeration or has all its cases certified.
 Toric charts.  A case may be certified, instead of by cones, by boxes in the charts of the chamber given by rooted trees on the gaps ('trees', see
-boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.
+boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.  Inside a box, a tree (tree_refute)
+may cut it, split it by the sign of a divisor h(g) ('hsplit', divisor terms ['H', ..]), or refute a region by a polynomial chart ('pchart': boxes in
+coordinates w with gaps G(w), G(phi(x)) = m(x) g(x), m > 0; see the comment block at the end of the file).
 Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', row, term] = a linear row of the case times a term of the list above
 (Terms).  At a realization in the open box the row and the term are positive (R, S: non-negative), so the same argument applies to the identity
     sum c y^beta (1 - y)^(k - beta) row(q) term(q; g(x(y))) = 0   identically in (q, y),   now a polynomial of degree three in q.
@@ -327,7 +329,7 @@ def cmul(A, u, axis):
     return R
 
 
-def box_terms(TM, E, lo, hi, terms):
+def _box_terms_mono(TM, E, lo, hi, terms):
     """the given terms on the box as dense polynomials in y, x = lo + (hi - lo) y, all multiplied by the same positive integer;
     before that every term is divided by the largest monomial of x that divides all its coefficients (a positive number at every point of the open cube).
     returns (error, None, None) or (None, the degree bound of the x-polynomials on each axis, {term as json: nested lists [q][i][j][k]});  q runs over the 55
@@ -766,6 +768,9 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0, hs=()):
             err = tree_refute(TM, E, list(rlo), list(rhi), c_, A, depth + 1, tuple(hs) + (json.dumps([h, sg]),))
             if err: return err
         return None
+    if 'pchart' in node:
+        if A != [[int(j == k) for k in range(3)] for j in range(3)] or hs: return 'tree: polynomial chart below a monomial chart or a divisor split'
+        return pchart_refute(TM, E, list(rlo), list(rhi), node)
     if 'boxes' in node:
         try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in node['boxes']]
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'tree: bad box'
@@ -877,6 +882,188 @@ def verify(i, A):
     for k in res[0]:
         if not any(keys.get(k, True) for keys in res): return 'a case key is not refuted in any gauge'
     return None
+
+
+# ---- polynomial charts (tree node 'pchart'; producer explore/fresh/divisor, 19 Dec 2026) ----------------------------------------------------------------
+# Node {'pchart': {'G': [g0, g1, g2, g3], 'phi': [p0, p1, p2], 'content': [axes]}, 'region': [lo, hi], 'tree': wnode}  on a region R = [rlo, rhi] of a
+# tree chart (gaps g(x) = x^E, root gap 1).  G_a are polynomials in w = (w0, w1, w2) with integer coefficients, phi_j polynomials in x with rational
+# coefficients (json [[exponents, "p/q"], ...]).  Checked exactly:
+#   (1) G_a(phi(x)) = m(x) x^(E_a) for every gap a, as polynomials in x, with m = G_root(phi(x));
+#   (2) m has nonnegative Bernstein coefficients on R, not all 0 (so m > 0 on the open R);
+#   (3) every phi_j has its Bernstein coefficients on R in [lo_j, hi_j] of 'region' (so phi(R) lies in the closed w-box);
+#   (4) the Jacobian determinant of phi is a nonzero polynomial;
+#   (5) wnode ('cut' / 'boxes' nodes in w) tiles the w-box; every box has lo_j >= 0 on the content axes and its identity holds (box_identity with the
+#       terms written in w: g = G(w), each term divided by the largest monomial of the content axes dividing all its coefficients).
+# Why this excludes R: the realizations with chart point in the open R form a nonempty open set U if any; the Jacobian is nonzero on a dense open part of U,
+# so phi(U) contains an open set, which meets the interior of a leaf w-box B.  At w = phi(x) in int B the gap vector is G(w) = m(x) g(x), m(x) > 0, so every
+# term at (q, G(w)) is m(x)^deg times its value at (q, g(x)): positive (R, S: >= 0); the content monomials are positive on int B; so the identity of B, a sum
+# of positive multipliers times these terms, would be > 0 at a realization -- it is 0.
+
+
+class PolyChart:
+    def __init__(s, G, content):
+        s.G = G; s.content = tuple(content); s.cache = {}
+    def mono(s, al):
+        al = tuple(al)
+        if al not in s.cache:
+            r = {(0, 0, 0): 1}
+            for a, k in enumerate(al):
+                for _ in range(k): r = _pm(r, s.G[a])
+            s.cache[al] = r
+        return s.cache[al]
+
+
+def _pm(p, q):
+    r = {}
+    for a, x in p.items():
+        for b, y in q.items():
+            e = tuple(i + j for i, j in zip(a, b)); r[e] = r.get(e, 0) + x * y
+    return {e: c for e, c in r.items() if c}
+
+
+def box_terms(TM, E, lo, hi, terms):
+    """prodverify.box_terms, and the same for a PolyChart E (terms written in w, content division only along E.content)"""
+    if not isinstance(E, PolyChart): return _box_terms_mono(TM, E, lo, hi, terms)
+    if any(lo[j] < 0 for j in E.content): return 'content division along an axis with lo < 0', None, None
+    return _pbox_fast(TM, E.mono, E.content, lo, hi, terms, upoly)
+
+
+def _pbox_fast(TM, Gm, content, lo, hi, terms, upoly):
+    """exact terms in the polynomial chart as dense integer arrays [q][i][j][k] (same result as the loop version): power-basis arrays in w per term,
+    content division along the content axes, then the box substitution w_j = (a_j + b_j y_j) / den_j by one integer matrix per axis (numpy object arrays)"""
+    import numpy as np
+    den = [lcm(l.denominator, h.denominator) for l, h in zip(lo, hi)]; a = [int(l * d) for l, d in zip(lo, den)]; b = [int((h - l) * d) for l, h, d in zip(lo, hi, den)]
+    XP = {}; deg = [0, 0, 0]
+    for term in terms:
+        err, F = TM.get(term)
+        if err: return err, None, None
+        if len({sum(k) for poly in F for k in poly}) > 1: return 'term is not homogeneous in the gaps', None, None
+        if len(F) != len(TM.get(terms[0])[1]): return 'terms of different degree in the quadric', None, None
+        P = []
+        for poly in F:
+            px = {}
+            for k, v in poly.items():
+                for e, c in Gm(k).items(): px[e] = px.get(e, 0) + v * c
+            P.append({e: c for e, c in px.items() if c})
+        if not any(P): return 'term vanishes identically', None, None
+        low = [min(e[j] for px in P for e in px) if j in content else 0 for j in range(3)]
+        P = [{tuple(e_ - l for e_, l in zip(e, low)): v for e, v in px.items()} for px in P]; XP[json.dumps(term)] = P
+        deg = [max([deg[j]] + [e[j] for px in P for e in px]) for j in range(3)]
+    U = []
+    for j in range(3):                                                         # U[j][e, i] = coefficient of y^i in (a + b y)^e den^(deg - e)
+        M = np.zeros((deg[j] + 1, deg[j] + 1), dtype=object)
+        for e in range(deg[j] + 1):
+            for i, c in enumerate(upoly(a[j], b[j], e)): M[e, i] = c * den[j] ** (deg[j] - e)
+        U.append(M)
+    out = {}
+    for key, P in XP.items():
+        A = np.zeros((len(P), deg[0] + 1, deg[1] + 1, deg[2] + 1), dtype=object)
+        for q, px in enumerate(P):
+            for e, v in px.items(): A[(q,) + e] = v
+        A = np.tensordot(A, U[0], axes=([1], [0]))                              # (q, e1, e2, i)
+        A = np.tensordot(A, U[1], axes=([1], [0]))                              # (q, e2, i, j)
+        A = np.tensordot(A, U[2], axes=([1], [0]))                              # (q, i, j, k)
+        out[key] = [[[[int(v) for v in row] for row in Ai] for Ai in Aq] for Aq in A]
+    return None, deg, out
+
+
+def _parse_poly(P, n, rational):
+    """json [[exponents, coefficient], ...] -> dict, or None"""
+    try:
+        out = {}
+        for e, c in P:
+            e = tuple(int(v) for v in e); c = Fraction(c) if rational else int(c)
+            if len(e) != n or min(e) < 0: return None
+            out[e] = out.get(e, 0) + c
+        return {e: c for e, c in out.items() if c}
+    except (TypeError, ValueError, ZeroDivisionError): return None
+
+
+def _compose(G, phi):
+    """G(phi(x)) for G a dict in w, phi three dicts in x"""
+    r = {}
+    for e, c in G.items():
+        t = {(0, 0, 0): Fraction(c)}
+        for j, k in enumerate(e):
+            for _ in range(k): t = _pm(t, phi[j])
+        for f, v in t.items(): r[f] = r.get(f, 0) + v
+    return {f: v for f, v in r.items() if v}
+
+
+def _bernstein(p, lo, hi):
+    """Bernstein coefficients (list) of the polynomial p (dict in x) on the box [lo, hi] (per axis degree = degree of p)"""
+    n = [max([e[j] for e in p] + [0]) for j in range(3)]; Y = {}
+    for e, c in p.items():                                                     # x_j = lo_j + (hi_j - lo_j) y_j
+        t = {(0, 0, 0): c}
+        for j in range(3):
+            lin = {}
+            if lo[j]: lin[tuple(int(k == j) * 0 for k in range(3))] = lo[j]
+            lin[tuple(int(k == j) for k in range(3))] = hi[j] - lo[j]
+            for _ in range(e[j]): t = _pm(t, lin)
+        for f, v in t.items(): Y[f] = Y.get(f, 0) + v
+    import itertools as it
+    out = []
+    for k in it.product(*[range(n[j] + 1) for j in range(3)]):               # b_k = sum_{i <= k} prod_j C(k_j, i_j) / C(n_j, i_j) a_i
+        v = Fraction(0)
+        for i, a in Y.items():
+            if all(i[j] <= k[j] for j in range(3)): v += a * Fraction(comb(k[0], i[0]) * comb(k[1], i[1]) * comb(k[2], i[2]), comb(n[0], i[0]) * comb(n[1], i[1]) * comb(n[2], i[2]))
+        out.append(v)
+    return out
+
+
+def _deriv(p, j):
+    return {tuple(e[k] - (k == j) for k in range(3)): c * e[j] for e, c in p.items() if e[j]}
+
+
+def pchart_refute(TM, E, rlo, rhi, node):
+    """error or None (see the comment block above)"""
+    try:
+        pc = node['pchart']; Gs = [_parse_poly(g, 3, False) for g in pc['G']]; phi = [_parse_poly(f, 3, True) for f in pc['phi']]; content = [int(v) for v in pc.get('content', [])]
+        wlo = [Fraction(v) for v in node['region'][0]]; whi = [Fraction(v) for v in node['region'][1]]; wn = node['tree']
+    except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError): return 'pchart: bad node'
+    if len(Gs) != 4 or len(phi) != 3 or any(g is None or not g for g in Gs) or any(f is None for f in phi) or len(wlo) != 3 or len(whi) != 3 or any(c not in (0, 1, 2) for c in content):
+        return 'pchart: bad node'
+    if not all(l < h for l, h in zip(wlo, whi)): return 'pchart: bad region'
+    root = [a for a in range(4) if not any(E[a])]
+    if len(root) != 1: return 'pchart: chart without a unique root gap'
+    m = _compose(Gs[root[0]], phi)
+    for a in range(4):                                                       # (1)
+        lhs = _compose(Gs[a], phi); rhs = {tuple(e[j] + E[a][j] for j in range(3)): c for e, c in m.items()}
+        if lhs != rhs: return 'pchart: G(phi(x)) is not m(x) g(x)'
+    bm = _bernstein(m, rlo, rhi)                                             # (2)
+    if min(bm) < 0 or max(bm) <= 0: return 'pchart: the factor m is not positive on the region'
+    for j in range(3):                                                       # (3)
+        bj = _bernstein(phi[j] or {(0, 0, 0): Fraction(0)}, rlo, rhi)
+        if min(bj) < wlo[j] or max(bj) > whi[j]: return 'pchart: phi(region) is not inside the w-box'
+    J = [[_deriv(phi[j], k) for k in range(3)] for j in range(3)]             # (4)
+    det = {}
+    for perm, sg in (((0, 1, 2), 1), ((1, 2, 0), 1), ((2, 0, 1), 1), ((0, 2, 1), -1), ((2, 1, 0), -1), ((1, 0, 2), -1)):
+        t = _pm(_pm(J[0][perm[0]], J[1][perm[1]]), J[2][perm[2]])
+        for e, c in t.items(): det[e] = det.get(e, 0) + sg * c
+    if not any(det.values()): return 'pchart: the Jacobian of phi vanishes identically'
+    PC = PolyChart(Gs, content)
+    return _wtree(TM, PC, wlo, whi, wn, 0)
+
+
+def _wtree(TM, PC, rlo, rhi, node, depth):
+    if depth > 24 or type(node) is not dict: return 'pchart: bad w-node'
+    if 'cut' in node:
+        try: a = int(node['cut'][0]); c = Fraction(node['cut'][1]); ch = node['children']
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError): return 'pchart: bad cut'
+        if a not in (0, 1, 2) or not rlo[a] < c < rhi[a] or type(ch) is not list or len(ch) != 2: return 'pchart: bad cut'
+        h0 = list(rhi); h0[a] = c; l1 = list(rlo); l1[a] = c
+        return _wtree(TM, PC, list(rlo), h0, ch[0], depth + 1) or _wtree(TM, PC, l1, list(rhi), ch[1], depth + 1)
+    if 'boxes' in node:
+        try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in node['boxes']]
+        except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'pchart: bad box'
+        if not tiles_region(bx, rlo, rhi): return 'pchart: the boxes do not tile the w-region'
+        for (l2, h2), q in zip(bx, node['boxes']):
+            if type(q.get('cert')) is not list: return 'pchart: bad certificate'
+            if any(e and type(e[0]) is list and e[0] and e[0][0] == 'H' for e in q['cert']): return 'pchart: divisor terms are not allowed in a polynomial chart'
+            err = box_identity(TM, PC, l2, h2, q['cert'])
+            if err: return err
+        return None
+    return 'pchart: bad w-node'
 
 
 if __name__ == '__main__':
