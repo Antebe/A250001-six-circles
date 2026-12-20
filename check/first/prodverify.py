@@ -246,6 +246,17 @@ class Terms:
                 err, F2 = s.get(t2)
                 if err: return err, None
                 s.F[key] = form3(s.lrow(r), F2)
+            elif term[0] == 'H':                                        # divisor term (sigma h)^p * term: valid only inside a divisor split of a tree (box_identity, hs)
+                try: h = {tuple(int(v) for v in e): int(c) for e, c in term[1]}; sg, p, t2 = term[2], term[3], term[4]
+                except (TypeError, ValueError, IndexError): return 'bad divisor term', None
+                h = {e: c for e, c in h.items() if c}
+                if len(term) != 5 or sg not in (1, -1) or type(p) is not int or not 1 <= p <= 8 or type(t2) is not list or not t2 or t2[0] not in ('L', 'D', 'N', 'A', 'R', 'S'): return 'H term is not valid', None
+                if not h or any(len(e) != 4 or min(e) < 0 for e in h) or len({sum(e) for e in h}) != 1: return 'H term is not valid', None
+                err, F2 = s.get(t2)
+                if err: return err, None
+                f = {e: sg * c for e, c in h.items()}; m = {(0, 0, 0, 0): 1}
+                for _ in range(p): m = pmul(m, f)
+                s.F[key] = [pmul(m, x) for x in F2]
             else: return 'unknown term', None
         return None, s.F[key]
 
@@ -559,8 +570,10 @@ def frame_tot(tot, size, fr, lo=None, hi=None):
     return None, out, size2
 
 
-def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
+def box_identity(TM, E, lo, hi, cert, psd=False, lift=None, hs=()):
     """error or None: the identity of the box, expanded exactly as a polynomial in (q, y) with integer coefficients.
+    hs: the divisor splits (json [h, sigma]) on the path of the box in its tree (tree_refute); a divisor term ['H', h, sigma, p, term] is accepted only
+    for one of them, and at a realization in the open box where sigma h > 0 holds for all of them it is positive (R, S: non-negative) like its term.
     psd=True (certificate with slack): instead of  sum = 0  the sum must be  -(a polynomial with positive semidefinite Bernstein coefficient forms)  (psd_slack):
     then the sum is <= 0 at every q and every point of the box, while at a realization in the open box every term is positive (R, S: non-negative) and
     every multiplier y^beta (1 - y)^(k - beta) is positive, so the sum is > 0.
@@ -578,6 +591,7 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
         if len(e) != 4: return 'bad certificate entry'
         term, beta, k, c = e; c = Fraction(c)
         if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
+        if type(term) is list and term and term[0] == 'H' and (len(term) != 5 or json.dumps([term[1], term[2]]) not in hs): return 'divisor term outside its split'
         ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
     if not ent: return 'identity fails'
     cub = [term[0] == 'C' for term, _ in ent.values()]; NQ = 220 if any(cub) else 55
@@ -585,7 +599,7 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None):
         if not all(cub): return 'terms of degree two and three in one identity'
         if psd or lift is not None: return 'cubic identity with slack'
         if all(term[2][0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'
-    if all(term[0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'      # R, S >= 0 only: one strictly positive term is needed
+    if all((term[4] if term[0] == 'H' else term)[0] in ('R', 'S') for term, _ in ent.values()): return 'identity of signature and square terms only'      # R, S >= 0 only: one strictly positive term is needed
     err, deg, G = box_terms(TM, E, lo, hi, [term for term, _ in ent.values()])
     if err: return err
     mk = [max(k[j] for _, es in ent.values() for _, k, _ in es) for j in range(3)]; size = [deg[j] + mk[j] + 1 for j in range(3)]
@@ -715,13 +729,16 @@ def tiles_region(boxes, rlo, rhi):
     return vol == (rhi[0] - rlo[0]) * (rhi[1] - rlo[1]) * (rhi[2] - rlo[2])
 
 
-def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0):
+def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0, hs=()):
     """error or None: the region [rlo, rhi] of a chart, in coordinates y with x = y^A (A = identity at the box of the chart), refuted through a tree.
     {'split': [a, b], 'children': [n0, n1]}: needs rlo_a = rlo_b = 0 and rhi_a = rhi_b.  For y in the region with y_a, y_b > 0: if y_a <= y_b, then
     w_a = y_a / y_b in (0, 1], w_b = y_b, other w = y (y = w^split_A(a, b)): n0 covers the region with rhi_a replaced by 1 in the chart x = w^(A split_A(a, b));
     if y_b <= y_a, n1 likewise with a and b exchanged.  {'cut': [a, c]}: rlo_a < c < rhi_a, children = the two parts.  {'boxes': [...]}: boxes tiling the
     region, each refuted with the gap exponents E A (u = x^E = y^(E A)) by box_identity (an identity, or {'psd': ..., 'frame': ...}).
-    A realization is an open set of points with every x_j > 0, so some of it lies in the open interior of a leaf box, where the box certificate excludes it."""
+    {'hsplit': h, 'children': [n0, n1]}: h = [[e, c], ...] a nonzero homogeneous polynomial in the gaps (integer coefficients); n0 refutes the region where h > 0,
+    n1 where h < 0: below n0 (n1) the box identities may contain divisor terms ['H', h, 1 (-1), p, term] (box_identity, hs = the splits on the path).
+    A realization is an open set of points with every x_j > 0, so some of it lies in the open interior of a leaf box, where the box certificate excludes it
+    (below divisor splits: an open set inside {h = 0} is empty, so some of it also has sigma h > 0 for every split on the path of that leaf)."""
     if depth > 24 or type(node) is not dict: return 'tree: bad node'
     A = A or [[int(j == k) for k in range(3)] for j in range(3)]
     if 'split' in node:
@@ -731,7 +748,7 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0):
         if not (rlo[a] == 0 and rlo[b] == 0 and rhi[a] == rhi[b]): return 'tree: split of a region that is not square at the corner'
         for (s_, l_), c_ in zip(((a, b), (b, a)), ch):
             S_ = split_A(s_, l_); A2 = [[sum(A[j][k] * S_[k][m] for k in range(3)) for m in range(3)] for j in range(3)]; h2 = list(rhi); h2[s_] = Fraction(1)
-            err = tree_refute(TM, E, list(rlo), h2, c_, A2, depth + 1)
+            err = tree_refute(TM, E, list(rlo), h2, c_, A2, depth + 1, hs)
             if err: return err
         return None
     if 'cut' in node:
@@ -739,7 +756,16 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0):
         except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError): return 'tree: bad cut'
         if a not in (0, 1, 2) or not rlo[a] < c < rhi[a] or type(ch) is not list or len(ch) != 2: return 'tree: bad cut'
         h0 = list(rhi); h0[a] = c; l1 = list(rlo); l1[a] = c
-        return tree_refute(TM, E, list(rlo), h0, ch[0], A, depth + 1) or tree_refute(TM, E, l1, list(rhi), ch[1], A, depth + 1)
+        return tree_refute(TM, E, list(rlo), h0, ch[0], A, depth + 1, hs) or tree_refute(TM, E, l1, list(rhi), ch[1], A, depth + 1, hs)
+    if 'hsplit' in node:
+        try: h = node['hsplit']; ch = node['children']; hp = {tuple(int(v) for v in e): int(c) for e, c in h}
+        except (KeyError, TypeError, ValueError): return 'tree: bad divisor split'
+        hp = {e: c for e, c in hp.items() if c}
+        if type(ch) is not list or len(ch) != 2 or not hp or any(len(e) != 4 or min(e) < 0 for e in hp) or len({sum(e) for e in hp}) != 1: return 'tree: bad divisor split'
+        for sg, c_ in zip((1, -1), ch):
+            err = tree_refute(TM, E, list(rlo), list(rhi), c_, A, depth + 1, tuple(hs) + (json.dumps([h, sg]),))
+            if err: return err
+        return None
     if 'boxes' in node:
         try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in node['boxes']]
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'tree: bad box'
@@ -747,8 +773,8 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0):
         E2 = [[sum(E[g][j] * A[j][k] for j in range(3)) for k in range(3)] for g in range(4)]
         for (l2, h2), q in zip(bx, node['boxes']):
             c_ = q.get('cert')
-            if type(c_) is list: err = box_identity(TM, E2, l2, h2, c_)
-            elif type(c_) is dict and type(c_.get('psd')) is list and ('frame' not in c_ or type(c_['frame']) is dict) and ('lift' not in c_ or type(c_['lift']) is dict): err = box_identity(TM, E2, l2, h2, c_['psd'], c_['frame'] if 'frame' in c_ else True, c_.get('lift'))
+            if type(c_) is list: err = box_identity(TM, E2, l2, h2, c_, hs=hs)
+            elif type(c_) is dict and type(c_.get('psd')) is list and ('frame' not in c_ or type(c_['frame']) is dict) and ('lift' not in c_ or type(c_['lift']) is dict): err = box_identity(TM, E2, l2, h2, c_['psd'], c_['frame'] if 'frame' in c_ else True, c_.get('lift'), hs)
             else: return 'tree: bad certificate'
             if err: return err
         return None
