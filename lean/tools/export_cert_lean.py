@@ -176,6 +176,13 @@ def cone_tree(Ms, vsplit):
     return out if rec(I4, 0) else None
 
 
+NUMS = []                                     # the list 'nums' of the file (numpack.py): the coefficient '#j' is its entry j; it precedes the parts
+
+
+def coef(c):
+    c = str(c); return str(NUMS[int(c[1:])]) if c[:1] == '#' else c
+
+
 def tri(t):
     t = list(t)
     if len(t) != 3 or any(type(x) is not int for x in t): raise ValueError('bad triple')
@@ -207,7 +214,7 @@ class Out:
 
 
 def export(i, outdir, modprefix):
-    st = Stream(open_cert(i)); stats = {'parts': 0, 'cases': 0, 'cases_cones': 0, 'cases_trees': 0, 'cones': 0, 'entries': 0, 'terms': 0,
+    NUMS[:] = []; st = Stream(open_cert(i)); stats = {'parts': 0, 'cases': 0, 'cases_cones': 0, 'cases_trees': 0, 'cones': 0, 'entries': 0, 'terms': 0,
                                         'kinds': {}, 'maxmu': 0, 'maxdigits': 0, 'den1': True, 'skipped_cubic': 0}
     body = os.path.join(outdir, f'.C{i}.body')
     vsplit = 0
@@ -233,7 +240,7 @@ def export(i, outdir, modprefix):
                                         if term[0] == 'C': raise ValueError('cubic term in a cone')
                                         terms[key_] = (len(terms), term_tokens(term))
                                         stats['kinds'][term[0]] = stats['kinds'].get(term[0], 0) + 1
-                                    c = str(c)
+                                    c = coef(c)
                                     num, den = (c.split('/') + ['1'])[:2]
                                     num = int(num); den = int(den)
                                     stats['den1'] &= den == 1; stats['maxdigits'] = max(stats['maxdigits'], len(str(abs(num))), len(str(den)))
@@ -278,6 +285,7 @@ def export(i, outdir, modprefix):
                 o.w([1]); o.w(cur['perm'], nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
             else:
                 top[key] = st.value()
+                if key == 'nums': NUMS[:] = top.pop(key)
                 if key == 'vsplit': vsplit = int(top[key])
                 if key == 'id' and top[key] != i: raise ValueError('id mismatch')
     if top.get('class') != 'prod': raise ValueError('class mismatch')
@@ -337,7 +345,7 @@ def write_bmodule(path, i, sfx, modprefix, comment, chunks, summary):
 def export_boxes(i, outdir, modprefix, maxbytes=None, split=False):
     """split: one module B<id>_<n>.lean per case by charts (n counts the cases by charts of the file), each with the part structure
     of a one-case file (perm of its gauge); the size limit applies to one case"""
-    st = Stream(open_cert(i)); stats = {'parts': 0, 'cases': 0, 'cases_ok': 0, 'cases_other': 0, 'charts': 0, 'boxes': 0, 'entries': 0,
+    NUMS[:] = []; st = Stream(open_cert(i)); stats = {'parts': 0, 'cases': 0, 'cases_ok': 0, 'cases_other': 0, 'charts': 0, 'boxes': 0, 'entries': 0,
                                         'terms': 0, 'kinds': {}, 'maxk': 0, 'maxdigits': 0, 'modules': []}
     body = os.path.join(outdir, f'.B{i}.body'); tmp = os.path.join(outdir, f'.B{i}.case'); cur = {'perm': None}
     with open(body, 'w') as f:
@@ -350,7 +358,7 @@ def export_boxes(i, outdir, modprefix, maxbytes=None, split=False):
                 if key_ not in terms:
                     if term[0] == 'C': raise ValueError('cubic term')
                     terms[key_] = (len(terms), term_tokens(term)); stats['kinds'][term[0]] = stats['kinds'].get(term[0], 0) + 1
-                c = str(c); num, den = (c.split('/') + ['1'])[:2]
+                c = coef(c); num, den = (c.split('/') + ['1'])[:2]
                 stats['maxdigits'] = max(stats['maxdigits'], len(num), len(den)); stats['maxk'] = max([stats['maxk']] + list(k))
                 g.w([1, terms[key_][0], *beta, *k, int(num), int(den)], nl=True); ne += 1
             g.w([0], nl=True)
@@ -439,6 +447,7 @@ def export_boxes(i, outdir, modprefix, maxbytes=None, split=False):
                 assert 'perm' in top, 'perm after cases'
                 cur['perm'] = top['perm'] if top['perm'] else list(range(6))
                 o.w([1]); o.w(cur['perm'], nl=True); part_cases(); o.w([0], nl=True); stats['parts'] += 1
+            elif key == 'nums': NUMS[:] = st.value()
             else: top[key] = st.value()
             if maxbytes and not split and os.path.getsize(body) > maxbytes: raise ValueError('above the size limit')
     if os.path.exists(tmp): os.remove(tmp)

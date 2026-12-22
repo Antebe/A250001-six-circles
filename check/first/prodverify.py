@@ -24,7 +24,8 @@ Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', 
 (Terms).  At a realization in the open box the row and the term are positive (R, S: non-negative), so the same argument applies to the identity
     sum c y^beta (1 - y)^(k - beta) row(q) term(q; g(x(y))) = 0   identically in (q, y),   now a polynomial of degree three in q.
 Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. (splitbig.sh):
-the file is the concatenation of the pieces.
+the file is the concatenation of the pieces.  Numbers used more than once may be stored in a list 'nums' of the file: the coefficient '#j' stands for its
+entry j (numpack.py; the identities are checked on the numbers themselves).
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
 import sys, os, json, gzip, itertools, glob, gc
 from fractions import Fraction
@@ -34,6 +35,14 @@ try: import numpy as np                   # only for the fast expansion in box_i
 except ImportError: np = None
 sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi
 CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs_prod')
+NUMS = []                                                               # the list 'nums' of the file under verification
+
+
+def num(c):
+    """a coefficient of a certificate: an integer or fraction (string), or '#j' = entry j of the list 'nums' of the file"""
+    return Fraction(NUMS[int(c[1:])] if type(c) is str and c[:1] == '#' else c)
+
+
 PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]                 # the 10 coefficients q_ab of Q(x, y) = sum q_ab (x_a y_b + x_b y_a) [a < b] + sum q_aa x_a y_a
 QQ = [(i, j) for i in range(10) for j in range(i, 10)]                  # the 55 monomials q_i q_j
 CC = [(i, j, k) for i in range(10) for j in range(i, 10) for k in range(j, 10)]      # the 220 monomials q_i q_j q_k (cubic terms)
@@ -591,7 +600,7 @@ def box_identity(TM, E, lo, hi, cert, psd=False, lift=None, hs=()):
     ent = {}; cl = 1
     for e in cert:
         if len(e) != 4: return 'bad certificate entry'
-        term, beta, k, c = e; c = Fraction(c)
+        term, beta, k, c = e; c = num(c)
         if c <= 0 or len(beta) != 3 or len(k) != 3 or any(type(x) is not int for x in list(beta) + list(k)) or any(not 0 <= x <= y for x, y in zip(beta, k)): return 'bad multiplier'
         if type(term) is list and term and term[0] == 'H' and (len(term) != 5 or json.dumps([term[1], term[2]]) not in hs): return 'divisor term outside its split'
         ent.setdefault(json.dumps(term), [term, []])[1].append((tuple(beta), tuple(k), c)); cl = lcm(cl, c.denominator)
@@ -837,7 +846,7 @@ def verify_part(A0, p, chiflag, D):
             if len(M) != 4 or any(len(r) != 4 or any(type(x) is not int or x < 0 for x in r) for r in M): return 'bad cone', None
             TM = Terms(order, M, lin, inside, cross, non, arc_rows(rows)); tot = {}; npos = 0
             for term, mu, c in cone['cert']:
-                c = Fraction(c); mu = tuple(mu)
+                c = num(c); mu = tuple(mu)
                 if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
                 if not term or term[0] == 'C': return 'cubic term in a cone certificate', None
                 err, F = TM.get(term)
@@ -871,6 +880,7 @@ def verify(i, A):
     except OSError: return 'no certificate file'
     finally: gc.freeze(); gc.enable()
     if C.get('id') != i or C.get('class') != 'prod': return 'id / class mismatch'
+    NUMS[:] = C.get('nums') or []
     chiflag = int(C.get('chi', 0)); subdiv.VSPLIT = int(C.get('vsplit', 0))
     if chiflag not in (0, 1, 2): return 'bad chi flag'
     parts = C['parts'] if 'parts' in C else [{'perm': C.get('perm'), 'cases': C['cases']}]
