@@ -12,13 +12,16 @@ formally checked, what is still trusted, how to regenerate and rebuild, and how 
 | `ProdCheck/Box.lean` | executable checker for cases certified by **boxes in toric charts**: charts, chart substitution `g = x^E`, division by `x^low`, box substitution `x = (a + b y)/d`, Bernstein multipliers, cube cover, chart cover |
 | `CircleCount/ProdCert/Sound.lean` | real-valued semantics of the terms and soundness of the cone checker |
 | `CircleCount/ProdCert/SoundBox.lean` | soundness of the box checker and of the chart-level argument |
-| `CircleCount/ProdCert/Data/` | **generated, git-ignored**: `C<id>.lean` (cases by cones), `B<id>.lean` (cases by charts; `B<id>_<n>.lean`, one module per case, for the four largest files), `All.lean` (index + corollaries) |
-| `src/export_cert_lean.py` | streaming exporter JSON → integer-token string literal (and the index) |
+| `ProdCheck/Split.lean` | executable checker for chart boxes certified by **trees** (`split`, `cut`, `flip`, `boxes` of `tree_refute` / `flip_refute`): regions, the exponent matrix after a split, polynomial charts `x = X(w)` below a reflection, region cover, the case check `checkSCase`, parser of the tree data |
+| `CircleCount/ProdCert/SoundSplit.lean` | soundness of the tree checker and the case-level statement for cases with trees |
+| `CircleCount/ProdCert/Data/` | **generated, git-ignored**: `C<id>.lean` (cases by cones), `B<id>.lean` (cases by charts; `B<id>_<n>.lean`, one module per case, for the four largest files), `S<id>.lean` (cases by charts whose boxes carry trees; `S<id>_<n>.lean` per case above the size cap), `All.lean` (index + corollaries) |
+| `src/export_cert_lean.py` | streaming exporter JSON → integer-token string literal (and the index); `--trees` for the tree data |
 | `src/lean_certs.sh` | regenerate all data and check every module, one Lean process at a time |
 
 `ProdCheck` is a separate Lake library with `precompileModules = true` (`lakefile.toml`): its code is compiled to a
 shared library, so `native_decide` in the data modules runs the checker natively (certificate 324020: 1.9 s instead
 of 12.6 s in the IR interpreter).  It imports nothing beyond Lean core.  `CircleCount.lean` imports the two soundness
+modules `Sound`, `SoundBox`; `SoundSplit` is built by `lean_certs.sh` and imported by `Data/All.lean` when there are `S`
 modules; the data modules are not part of the default build.
 
 ## What is formally checked
@@ -75,6 +78,50 @@ theorem ProdCert.checkStr_sound (s : String) (h : checkStr s = true) : ∃ c, pa
 theorem ProdCert.checkBStr_sound (s : String) (h : checkBStr s = true) : ∃ c, bparse s = some c ∧ BCertRefuted c
 ```
 
+**Trees** (`SoundSplit.lean`).  A box of a chart may carry a tree instead of an identity: `split [a, b]` (on a region with
+`lo_a = lo_b = 0`, `hi_a = hi_b`: where `w_a ≤ w_b` the coordinates `v` with `w_a = v_a v_b`, `w_b = v_b`, region `hi_a := 1`,
+and the same with `a`, `b` exchanged), `cut [a, c]` (`lo_a < c < hi_a`), `boxes` (closed boxes covering the region, each
+with a plain identity), `flip b` (`hi_b ≤ 1`, region in `[0, ∞)³`: `w_b = 1 - v_b`).  Above the first `flip` the gaps are
+`g = w^M` (`M` 4 × 3; a split replaces `M` by `M S`, column `l` plus column `s`), and a leaf box is checked by `checkBox`
+with the matrix `M`.  Below a `flip` the old coordinates are three integer polynomials `x = X(w)` (`Xeval X w`), the gaps
+`g = x^E` (`E` the matrix at the flip), and a leaf box is checked by `checkPBox`: the term written in `x`, divided by its
+largest monomial of `x`, `x = X(w)` substituted, divided by its largest monomial of `w`, then the identity as for a box
+(prodverify `_pbox_fast` with `PolyChart(X, (0, 1, 2), E)`).  `inReg lo hi w`: the open region `lo < w < hi`;
+`SBox.leaves`, `SChart.leaves`: the boxes with an identity (a chart box with a plain identity, or the leaf boxes of its
+tree).
+
+```lean
+-- one box of the polynomial chart x = X(w), gaps g = x^E
+theorem ProdCert.checkPBox_sound (order : List ℕ) (E : Array (Array ℕ)) (X : Array UPoly) (bx : Box)
+    (h : checkPBox order E X bx = true) (q : ℕ → ℝ) (y : Fin 3 → ℝ) (hy : ∀ j, 0 < y j ∧ y j < 1)
+    (hX : ∀ j, 0 < Xeval X (boxX bx y) j) :
+    ¬ ∀ e ∈ bx.entries, TermPos (bx.term e) (termR order I4 (chartU E (Xeval X (boxX bx y))) q (bx.term e))
+
+-- a tree on the region [lo, hi] of a monomial chart (gaps w^M): no open set W of points w at which all terms of all
+-- leaves are positive meets the open region (checkPNode_sound: the same below a flip, gaps X(w)^E, X(w) > 0 on W)
+theorem ProdCert.checkMNode_sound (order : List ℕ) (q : ℕ → ℝ) :
+    ∀ (nd : SNode) (M : Array (Array ℕ)) (lo hi : Array (ℤ × ℤ)), checkMNode order nd M lo hi = true →
+    ∀ W : Set (Fin 3 → ℝ), IsOpen W → (∀ w ∈ W, BoxesPos order q nd.leaves (chartU M w)) → ∀ w ∈ W, ¬ inReg lo hi w
+
+-- a case by charts whose boxes may carry trees: the statement of checkBCase_open, over all boxes with an identity
+theorem ProdCert.checkSCase_open (cs : SCase) (h : checkSCase cs = true) (q : ℕ → ℝ) (U : Set (Fin 4 → ℝ))
+    (hU : IsOpen U) (hpos : ∀ g ∈ U, ∀ t, 0 < g t) (hscale : ∀ g ∈ U, ∀ s : ℝ, 0 < s → (fun t => s * g t) ∈ U)
+    (hterms : ∀ g ∈ U, ∀ ch ∈ cs.charts, ∀ bx ∈ ch.leaves, ∀ e ∈ bx.entries,
+      TermPos (bx.term e) (termR cs.order I4 g q (bx.term e))) : U = ∅
+
+theorem ProdCert.checkSStr_sound (s : String) (h : checkSStr s = true) : ∃ c, sparse s = some c ∧ SCertRefuted c
+-- one chart box (test format, a record of the box prover)
+theorem ProdCert.checkSTreeStr_sound (s : String) (h : checkSTreeStr s = true) :
+    ∃ tr, stparse s = some tr ∧ ∃ E, chartE tr.par = some E ∧ SBoxRefuted tr.order E tr.box
+```
+
+The argument for a tree: an open set `W` of points at which all leaf terms are positive, and `w ∈ W` in the open region.
+A `split` moves `w` (inside `W` and the region) so that `w_a ≠ w_b`; if `w_s < w_l`, the point `v` with `v_s = w_s / w_l`
+lies in the open region of child `s` and is mapped to `w`.  A `cut` moves `w` off the cut plane.  A `flip` maps the open
+region onto the reflected one.  At the leaves the closed boxes cover the region, `w` is moved into an open box inside `W`,
+and the identity of that box excludes it.  At the chart level the point of the chart is moved into the open chart box as
+for `checkBCase_open`.
+
 For every certificate, the generated module proves by `native_decide`
 
 ```lean
@@ -82,10 +129,16 @@ theorem ProdCert.Data.check<id>  : ProdCert.checkStr data<id> = true            
 theorem ProdCert.Data.summary<id> : ProdCert.summaryStr data<id> = [id, parts, cases, cases by cones, cones, entries]
 theorem ProdCert.Data.bcheck<id> : ProdCert.checkBStr bdata<id> = true          -- B<id>.lean, cases by charts
 theorem ProdCert.Data.bsummary<id> : ProdCert.bsummaryStr bdata<id> = [id, parts, chart cases, checked, charts, boxes, entries]
+theorem ProdCert.Data.scheck<id> : ProdCert.checkSStr sdata<id> = true          -- S<id>.lean, cases by charts with trees
+theorem ProdCert.Data.ssummary<id> : ProdCert.ssummaryStr sdata<id> =
+  [id, parts, chart cases, checked, charts, chart boxes, chart boxes with a tree, tree nodes, boxes with an identity, entries]
 ```
 
-and `Data/All.lean` states `refuted<id> : ∃ c, parse data<id> = some c ∧ CertRefuted c` and
-`brefuted<id> : ∃ c, bparse bdata<id> = some c ∧ BCertRefuted c`.  The summaries (counts computed by the exporter,
+and `Data/All.lean` states `refuted<id> : ∃ c, parse data<id> = some c ∧ CertRefuted c`,
+`brefuted<id> : ∃ c, bparse bdata<id> = some c ∧ BCertRefuted c` and
+`srefuted<id> : ∃ c, sparse sdata<id> = some c ∧ SCertRefuted c`.  A case by charts is in `B<id>` with status 1 when
+all its boxes have plain identities, and in `S<id>` with status 1 when some box has a tree and every certificate of the
+case is supported; `SCaseRefuted` has the form of `BCaseRefuted` (the open-set statement over all boxes with an identity).  The summaries (counts computed by the exporter,
 read back by the Lean parser) guard against parser/exporter mismatches.
 
 What the checker verifies, case by case, is what prodverify.py verifies about the certificate itself: the exact
@@ -93,7 +146,10 @@ polynomial identity of every cone (`Σ c u^μ term = 0` in `(q, u)`) and of ever
 in `(q, y)`), positive weights, `0 ≤ β ≤ k`, at least one strictly positive term; for cones, that the cones are the
 leaves of a bisection tree of the chamber (each split re-derived as in `subdiv.split`); for charts, that the charts are
 rooted trees covering the 24 orders of the gaps (`charts_cover`), that the boxes of each chart cover the unit cube
-(grid-cell check, implied by prodverify's tiling check), and that the chart exponents telescope.
+(grid-cell check, implied by prodverify's tiling check), and that the chart exponents telescope; for trees, the
+conditions of every node (`split`: two distinct axes, `lo_a = lo_b = 0`, `hi_a = hi_b`; `cut`: strictly inside;
+`flip`: `hi_b ≤ 1` and the region in `[0, ∞)³`, also checked at every node below it as in `flip_refute`), that the leaf boxes
+cover their region (the same grid check, implied by `tiles_region`), and the identity of every leaf box in its chart.
 
 ## What is still trusted (checked by Python only, or by hand)
 
@@ -109,16 +165,19 @@ rooted trees covering the 24 orders of the gaps (`charts_cover`), that the boxes
   open set, closed under positive scaling, at which all valid terms are positive (`R`, `S` non-negative).  These are the
   hypotheses of `CaseRefuted` / `checkBCase_open`.
 * **The exporter** `src/export_cert_lean.py` (a transcription JSON → tokens; the term table of a cone/box is
-  re-indexed, rationals `n/d` are kept as given).  The Lean summaries re-count parts, cases, cones, boxes and entries.
+  re-indexed, rationals `n/d` are kept as given; trees are written in prefix order).  The Lean summaries re-count parts,
+  cases, cones, boxes, tree nodes and entries.
 * Lean's compiler and `native_decide`, as in the rest of this project (in Lean 4.34 every use adds its own axiom,
   `<theorem>._native.native_decide.ax_1_1`, recording the result of the compiled evaluation), and the C compiler of the
   toolchain for the precompiled `ProdCheck` library.
 
 Not supported (cases left unchecked, reported in the table): cubic terms `['C', row, term]` (they occur in 100854,
-which is therefore not exported at all) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  Boxes whose
-certificate is a tree (`{'tree': ...}`: cuts, corner splits, the divisor splits `hsplit` with terms `['H', h, sigma, p, term]`,
-the polynomial charts `pchart` of `prodverify.pchart_refute`) are not exported either (status 2): those cases are checked by
-prodverify.py only (2 of the 8 cases of 426822, 4 of the 6 of 324806, 2 of the 4 of 289440 and of 107588, all 4 of 112372).  The box
+which is therefore not exported at all) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909, 2 of 324806,
+2 of 112372).  Boxes whose certificate is a tree (`{'tree': ...}`) have status 2 in `B<id>`; their cases are exported to
+`S<id>` and checked there when the trees use only `split`, `cut`, `flip` and `boxes` with plain identities (2 cases each of
+107588, 289440, 324806, 112372).  Still unchecked (status 2 in `S<id>` as well): trees with the divisor splits `hsplit`
+(terms `['H', h, sigma, p, term]`) or the polynomial charts `pchart` of `prodverify.pchart_refute` (2 of the 8 cases of 426822),
+and the sector / corner-split certificates of chart boxes.  The box
 data of the four largest files (93296, 323978, 332091, 333958: above 200 MB) is split into one module per case.
 
 ## Regenerate and rebuild
@@ -130,8 +189,9 @@ bash lean_certs.sh            # export all certificates, check every module one 
 python3 export_cert_lean.py ../lean/CircleCount/ProdCert/Data 207192 228357          # cases by cones -> C<id>.lean
 python3 export_cert_lean.py --boxes ../lean/CircleCount/ProdCert/Data 200 323005      # cases by charts -> B<id>.lean
 python3 export_cert_lean.py --boxes-split ../lean/CircleCount/ProdCert/Data 200 93296 # one module per case -> B<id>_<n>.lean
+python3 export_cert_lean.py --trees ../lean/CircleCount/ProdCert/Data 200 107588      # cases with trees -> S<id>.lean (--trees-split: per case)
 python3 export_cert_lean.py --index ../lean/CircleCount/ProdCert/Data                # All.lean
-cd ../lean && lake build CircleCount.ProdCert.Data.C207192 CircleCount.ProdCert.Data.B323005
+cd ../lean && lake build CircleCount.ProdCert.Data.C207192 CircleCount.ProdCert.Data.B323005 CircleCount.ProdCert.Data.S107588
 ```
 
 Build modules one at a time on a loaded machine (`lake build CircleCount.ProdCert.Data.All` builds them in parallel).
@@ -149,8 +209,10 @@ with `nice -n 15`, one or two at a time):
 * Later on 15 December, the certificates proved that day were added with `src/lean_new.sh`: 71000 (charts only,
   `B71000` 80 s), 81973 (`C81973` 8 s, `B81973` 101 s), 84473 (`C84473` 6 s, `B84473` 65 s), all complete, and
   `Data/All.lean` rebuilt.  So **122 of 125** files are checked completely.
-* 22 December: **136 of 145** files are checked completely.  Not complete: 442903, 442904, 442909 (slack certificates),
-  426822 (6 of 8 cases), 107588 and 289440 (2 of 4), 324806 (2 of 6), 112372 (0 of 4), 100854 (not exported).
+* 22 December, with the checker for trees (`ProdCheck/Split.lean`): **138 of 145** files are checked completely.  Not
+  complete: 442903 (5 of 6 cases), 442904 (4 of 6), 442909 (2 of 4), 324806 (4 of 6) and 112372 (2 of 4), whose other
+  cases have slack certificates; 426822 (6 of 8; the trees of the other two contain polynomial charts); 100854 (cubic
+  terms, not exported).  `python3 germ/leancount.py` (from `src/`) counts this again from the generated modules.
 * 75 files have cases by cones, 254 cases (180 in 52 files certified by cones only, 74 in 23 mixed files;
   every such case has the single cone `M = I4`): 75 modules `C<id>`, 27 MB of data, 0.3 to 2.1 s each
   (Lake's time for the module: parsing the literal, elaboration, both `native_decide` runs), 45 s in all,
@@ -163,6 +225,33 @@ with `nice -n 15`, one or two at a time):
   polynomials compared with prodverify's own functions are identical (above).
 * The per-module theorems depend on `propext`, `Classical.choice`, `Quot.sound` and the module's own
   `native_decide` axiom (`<name>._native.native_decide.ax_1_1`: the compiled evaluation of the check).
+
+**Cases with trees** (22 December; `ProdCheck/Split.lean`, `SoundSplit.lean`; Lean 4.34.1, load about 60 on 12 cores,
+`nice -n 15`, one or two Lean processes at a time).  `S<id>` holds the cases whose chart boxes carry trees; the other
+cases by charts of these files are in `B<id>` (plain identities) or unchecked (PSD).  In all four files each tree is a
+`split [0, 2]` (or `[2, 0]`) of the whole cube of chart 2 or 11 with one box `[0, 1]³` per child.
+
+| id | cases | by charts in B | in S | unchecked | entries in S | data MB (S) | time S (s) | max RSS (MB) | complete |
+|---|---|---|---|---|---|---|---|---|---|
+| 107588 | 4 | 2 | 2 | 0 | 984578 | 30.4 | 42 | 671 | yes |
+| 289440 | 4 | 2 | 2 | 0 | 852636 | 26.9 | 33 | 728 | yes |
+| 324806 | 6 | 2 | 2 | 2 (PSD) | 549068 | 39.2 | 37 | 686 | no |
+| 112372 | 4 | 0 | 2 | 2 (PSD) | 572846 | 86.5 | 60 | 759 | no |
+
+`flip` (no stored certificate uses it yet): the record of tree 12, case 0 of 544684 key 0 in gauge 3
+(`src/explore/fresh/sym/rec/544684_0_3.jsonl`: flip 1, split [0, 1], two boxes of 48242 and 48254 entries) and its mirror
+image (case 1, tree 1) are accepted by `checkSTreeStr` (5 s each).  Negative tests (each a theorem `checkSTreeStr s = false`
+or `checkSStr s = false` by `native_decide`): on the split box of 107588 (case 2, chart 11) one coefficient + 1, one
+coefficient negated, one β changed, one k changed, β > k, last entry dropped, a missing child, split axes swapped,
+children swapped, the first child's certificate used for both, a region with a gap (chart box `[0,1]×[0,2]×[0,1]`,
+leaves `[0,1]³`), a leaf box shortened, a cut with an empty part, another chart, another chamber; on the flip record the
+corresponding ones plus another axis reflected, a reflection of axis 5, the reflection left out, regions `[0,0,0]-[1/2,1,1]`
+and `[0,0,0]-[2,2,1]`; on the whole data of `S107588` one coefficient + 1 and the split axes swapped: all refused.
+`cut` (in the four files no tree has one): three nested cuts on `[1/2,1/2,0]-[3/4,7/8,1/2]` of chart 7 of 426822 (case 0),
+assembled from four leaf boxes of its tree (55 and 3 × 28173 entries), are accepted; a cut value moved (a gap), a cut on
+another axis, children swapped, one coefficient + 1, a missing child and a larger region are refused.
+`#print axioms` of `checkSCase_open`, `checkSStr_sound`, `checkSTreeStr_sound`: `propext`, `Classical.choice`, `Quot.sound`
+(as `checkBCase_open`, `checkBStr_sound`); `scheck<id>` adds its own `native_decide` axiom.
 
 Columns: cases of the file (by cones / by charts), cases checked in Lean, entries of all certificates, size of the
 Lean data, Lake's time for the module(s) of the cases by cones (C) and by charts (B), largest memory (RSS).
