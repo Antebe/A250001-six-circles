@@ -118,7 +118,7 @@ Not supported (cases left unchecked, reported in the table): cubic terms `['C', 
 certificates) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  Boxes whose
 certificate is a tree (`{'tree': ...}`: cuts, corner splits, the divisor splits `hsplit` with terms `['H', h, sigma, p, term]`,
 the polynomial charts `pchart` of `prodverify.pchart_refute`) are not exported either (status 2): those cases are checked by
-prodverify.py only.  The box
+prodverify.py only (2 of the 8 cases of 426822, 4 of the 6 of 324806, all 4 of 112372).  The box
 data of the four largest files (93296, 323978, 332091, 333958: above 200 MB) is split into one module per case.
 
 ## Regenerate and rebuild
