@@ -18,8 +18,9 @@ key and lies, in every gauge, in a case with that key.  A file may therefore ref
 key of the first gauge is, in some gauge of the file, either absent from the enumeration or has all its cases certified.
 Toric charts.  A case may be certified, instead of by cones, by boxes in the charts of the chamber given by rooted trees on the gaps ('trees', see
 boxes_refute): Bernstein multipliers y^beta (1 - y)^(k - beta) on every box of a tiling of the unit cube of every chart.  Inside a box, a tree (tree_refute)
-may cut it, split it by the sign of a divisor h(g) ('hsplit', divisor terms ['H', ..]), or refute a region by a polynomial chart ('pchart': boxes in
-coordinates w with gaps G(w), G(phi(x)) = m(x) g(x), m > 0; see the comment block at the end of the file).
+may cut it, split it by the sign of a divisor h(g) ('hsplit', divisor terms ['H', ..]), refute a region by a polynomial chart ('pchart': boxes in
+coordinates w with gaps G(w), G(phi(x)) = m(x) g(x), m > 0), or reflect a coordinate (['flip': x_b = 1 - y_b], so that the edge {x_a = 0, x_b = 1} can be
+split like a corner; see the comment blocks at the end of the file for both).
 Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', row, term] = a linear row of the case times a term of the list above
 (Terms).  At a realization in the open box the row and the term are positive (R, S: non-negative), so the same argument applies to the identity
     sum c y^beta (1 - y)^(k - beta) row(q) term(q; g(x(y))) = 0   identically in (q, y),   now a polynomial of degree three in q.
@@ -747,6 +748,7 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0, hs=()):
     w_a = y_a / y_b in (0, 1], w_b = y_b, other w = y (y = w^split_A(a, b)): n0 covers the region with rhi_a replaced by 1 in the chart x = w^(A split_A(a, b));
     if y_b <= y_a, n1 likewise with a and b exchanged.  {'cut': [a, c]}: rlo_a < c < rhi_a, children = the two parts.  {'boxes': [...]}: boxes tiling the
     region, each refuted with the gap exponents E A (u = x^E = y^(E A)) by box_identity (an identity, or {'psd': ..., 'frame': ...}).
+    {'flip': b, 'children': [n0]}: n0 refutes the region in the coordinates w with y_b = 1 - w_b (flip_refute, at the end of the file).
     {'hsplit': h, 'children': [n0, n1]}: h = [[e, c], ...] a nonzero homogeneous polynomial in the gaps (integer coefficients); n0 refutes the region where h > 0,
     n1 where h < 0: below n0 (n1) the box identities may contain divisor terms ['H', h, 1 (-1), p, term] (box_identity, hs = the splits on the path).
     A realization is an open set of points with every x_j > 0, so some of it lies in the open interior of a leaf box, where the box certificate excludes it
@@ -781,6 +783,9 @@ def tree_refute(TM, E, rlo, rhi, node, A=None, depth=0, hs=()):
     if 'pchart' in node:
         if A != [[int(j == k) for k in range(3)] for j in range(3)] or hs: return 'tree: polynomial chart below a monomial chart or a divisor split'
         return pchart_refute(TM, E, list(rlo), list(rhi), node)
+    if 'flip' in node:
+        if hs: return 'tree: reflection below a divisor split'
+        return flip_refute(TM, [[sum(E[g][j] * A[j][k] for j in range(3)) for k in range(3)] for g in range(4)], [{_unit(j): 1} for j in range(3)], list(rlo), list(rhi), node, depth)
     if 'boxes' in node:
         try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in node['boxes']]
         except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'tree: bad box'
@@ -914,8 +919,8 @@ def verify(i, A):
 
 
 class PolyChart:
-    def __init__(s, G, content):
-        s.G = G; s.content = tuple(content); s.cache = {}
+    def __init__(s, G, content, E=None):
+        s.G = G; s.content = tuple(content); s.cache = {}; s.E = E           # E: G holds the three coordinates x of the chart with the gap exponents E instead of the four gaps (flip_refute)
     def mono(s, al):
         al = tuple(al)
         if al not in s.cache:
@@ -938,12 +943,13 @@ def box_terms(TM, E, lo, hi, terms):
     """prodverify.box_terms, and the same for a PolyChart E (terms written in w, content division only along E.content)"""
     if not isinstance(E, PolyChart): return _box_terms_mono(TM, E, lo, hi, terms)
     if any(lo[j] < 0 for j in E.content): return 'content division along an axis with lo < 0', None, None
-    return _pbox_fast(TM, E.mono, E.content, lo, hi, terms, upoly)
+    return _pbox_fast(TM, E.mono, E.content, lo, hi, terms, upoly, E.E)
 
 
-def _pbox_fast(TM, Gm, content, lo, hi, terms, upoly):
+def _pbox_fast(TM, Gm, content, lo, hi, terms, upoly, E=None):
     """exact terms in the polynomial chart as dense integer arrays [q][i][j][k] (same result as the loop version): power-basis arrays in w per term,
-    content division along the content axes, then the box substitution w_j = (a_j + b_j y_j) / den_j by one integer matrix per axis (numpy object arrays)"""
+    content division along the content axes, then the box substitution w_j = (a_j + b_j y_j) / den_j by one integer matrix per axis (numpy object arrays).
+    E given (flip_refute): the term is first written in the coordinates x of the chart with the gap exponents E and divided by its largest monomial of x"""
     import numpy as np
     den = [lcm(l.denominator, h.denominator) for l, h in zip(lo, hi)]; a = [int(l * d) for l, d in zip(lo, den)]; b = [int((h - l) * d) for l, h, d in zip(lo, hi, den)]
     XP = {}; deg = [0, 0, 0]
@@ -952,6 +958,7 @@ def _pbox_fast(TM, Gm, content, lo, hi, terms, upoly):
         if err: return err, None, None
         if len({sum(k) for poly in F for k in poly}) > 1: return 'term is not homogeneous in the gaps', None, None
         if len(F) != len(TM.get(terms[0])[1]): return 'terms of different degree in the quadric', None, None
+        if E is not None: F = _in_x(F, E)
         P = []
         for poly in F:
             px = {}
@@ -978,6 +985,18 @@ def _pbox_fast(TM, Gm, content, lo, hi, terms, upoly):
         A = np.tensordot(A, U[2], axes=([1], [0]))                              # (q, i, j, k)
         out[key] = [[[[int(v) for v in row] for row in Ai] for Ai in Aq] for Aq in A]
     return None, deg, out
+
+
+def _in_x(F, E):
+    """the polynomials F (in the gaps) of a term in the coordinates x of the chart g = x^E, divided by the largest monomial of x dividing all of them"""
+    P = []
+    for poly in F:
+        px = {}
+        for k, v in poly.items(): ex = tuple(sum(k[g] * E[g][j] for g in range(4)) for j in range(3)); px[ex] = px.get(ex, 0) + v
+        P.append({ex: v for ex, v in px.items() if v})
+    if not any(P): return P
+    low = [min(ex[j] for px in P for ex in px) for j in range(3)]
+    return [{tuple(e - l for e, l in zip(ex, low)): v for ex, v in px.items()} for px in P]
 
 
 def _parse_poly(P, n, rational):
@@ -1077,6 +1096,66 @@ def _wtree(TM, PC, rlo, rhi, node, depth):
             if err: return err
         return None
     return 'pchart: bad w-node'
+
+
+# ---- reflected charts (tree node 'flip'; producer explore/fresh/flip, 22 Dec 2026) --------------------------------------------------------------------
+# Node {'flip': b, 'children': [n0]} on a region R = [rlo, rhi] of a monomial chart with coordinates x (gaps g = x^E), 0 <= rlo_b, rhi_b <= 1: new coordinates
+# w with x_b = 1 - w_b, the other ones unchanged; n0 refutes the region [1 - rhi_b, 1 - rlo_b] of w_b.  Below it the old coordinates are three polynomials
+# x = X(w) with integer coefficients, and the nodes 'flip', 'split', 'cut', 'boxes' have the same meaning as in tree_refute, in the coordinates w
+# ('split' [a, b]: w_s = v_s v_l, w_l = v_l).  E.g. flip b, split [a, b] is the blow-up of the edge {x_a = 0, x_b = 1}: x_a <= 1 - x_b in the first child
+# (x_b = 1 - v_b, x_a = v_a v_b), x_a >= 1 - x_b in the second one (x_a = v_a, x_b = 1 - v_a v_b).
+# Terms on a leaf box (box_terms with PolyChart(X, (0, 1, 2), E)): the term is written in x, divided by its largest monomial of x, then x = X(w) is
+# substituted and the result is divided by its largest monomial of w.
+# Why this excludes R: every substitution maps the open region of the new coordinates diffeomorphically onto an open subset of the open region of the old
+# ones; the images of the open leaf boxes are disjoint from each other and leave out only finitely many surfaces.  A realization gives a nonempty open set of
+# points of the open R (q moves in an open set as well), so one of them is the image of a point w of an open leaf box.  There w_j > 0 (all regions lie in
+# [0, inf)^3) and x_j = X_j(w) > 0, so both monomials are positive and every term keeps its sign: positive (R, S: >= 0).  The identity of the box, a sum
+# of positive multipliers times these terms, would be > 0 -- it is 0.
+
+
+def _unit(j): return tuple(int(k == j) for k in range(3))
+
+
+def flip_refute(TM, E, X, rlo, rhi, node, depth):
+    """error or None: the region [rlo, rhi] of the coordinates w, x = X(w) (three integer polynomials), g = x^E (see the comment block above)"""
+    if depth > 24 or type(node) is not dict: return 'flip: bad node'
+    if min(rlo) < 0: return 'flip: region outside the positive octant'
+    def sub(Y): return [{e: int(c) for e, c in _compose(p, Y).items()} for p in X]
+    Y = [{_unit(j): 1} for j in range(3)]
+    if 'flip' in node:
+        try: b = int(node['flip']); ch = node['children']
+        except (KeyError, TypeError, ValueError): return 'flip: bad reflection'
+        if b not in (0, 1, 2) or type(ch) is not list or len(ch) != 1: return 'flip: bad reflection'
+        if rhi[b] > 1: return 'flip: reflection of a region beyond 1'
+        Y[b] = {(0, 0, 0): 1, _unit(b): -1}; l2 = list(rlo); h2 = list(rhi); l2[b] = 1 - rhi[b]; h2[b] = 1 - rlo[b]
+        return flip_refute(TM, E, sub(Y), l2, h2, ch[0], depth + 1)
+    if 'split' in node:
+        try: a, b = [int(v) for v in node['split']]; ch = node['children']
+        except (KeyError, TypeError, ValueError): return 'flip: bad split'
+        if not (a in (0, 1, 2) and b in (0, 1, 2) and a != b) or type(ch) is not list or len(ch) != 2: return 'flip: bad split'
+        if not (rlo[a] == 0 and rlo[b] == 0 and rhi[a] == rhi[b]): return 'flip: split of a region that is not square at the corner'
+        for (s_, l_), c_ in zip(((a, b), (b, a)), ch):
+            Z = list(Y); Z[s_] = {tuple(p + q for p, q in zip(_unit(s_), _unit(l_))): 1}; h2 = list(rhi); h2[s_] = Fraction(1)
+            err = flip_refute(TM, E, sub(Z), list(rlo), h2, c_, depth + 1)
+            if err: return err
+        return None
+    if 'cut' in node:
+        try: a = int(node['cut'][0]); c = Fraction(node['cut'][1]); ch = node['children']
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError): return 'flip: bad cut'
+        if a not in (0, 1, 2) or not rlo[a] < c < rhi[a] or type(ch) is not list or len(ch) != 2: return 'flip: bad cut'
+        h0 = list(rhi); h0[a] = c; l1 = list(rlo); l1[a] = c
+        return flip_refute(TM, E, X, list(rlo), h0, ch[0], depth + 1) or flip_refute(TM, E, X, l1, list(rhi), ch[1], depth + 1)
+    if 'boxes' in node:
+        try: bx = [([Fraction(x) for x in q['lo']], [Fraction(x) for x in q['hi']]) for q in node['boxes']]
+        except (ValueError, ZeroDivisionError, KeyError, TypeError): return 'flip: bad box'
+        if not tiles_region(bx, rlo, rhi): return 'flip: the boxes do not tile the region'
+        PC = PolyChart(X, (0, 1, 2), E)
+        for (l2, h2), q in zip(bx, node['boxes']):
+            if type(q.get('cert')) is not list: return 'flip: bad certificate'
+            err = box_identity(TM, PC, l2, h2, q['cert'])                    # hs = (): divisor terms are refused
+            if err: return err
+        return None
+    return 'flip: bad node'
 
 
 if __name__ == '__main__':
