@@ -31,6 +31,7 @@ import sys, os, json, gzip, itertools, glob, gc
 from fractions import Fraction
 from math import lcm, comb
 import hyp_lp
+sys.set_int_max_str_digits(0)                         # coefficients may have more than 4300 digits (Python's default limit for int(str))
 try: import numpy as np                   # only for the fast expansion in box_identity; PVPY=1 uses the plain one
 except ImportError: np = None
 sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi

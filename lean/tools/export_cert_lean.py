@@ -38,6 +38,7 @@ Prints one line per id: id, status (ok / partial / charts-only / boxes / no-boxe
 import sys, os, json, gzip, glob, io, itertools, time
 from fractions import Fraction
 from math import lcm
+sys.set_int_max_str_digits(0)                         # as prodverify.py: long coefficients
 
 CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'certs', 'prod'))
 TAG = 20251215
