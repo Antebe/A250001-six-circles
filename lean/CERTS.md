@@ -114,11 +114,11 @@ rooted trees covering the 24 orders of the gaps (`charts_cover`), that the boxes
   `<theorem>._native.native_decide.ax_1_1`, recording the result of the compiled evaluation), and the C compiler of the
   toolchain for the precompiled `ProdCheck` library.
 
-Not supported (cases left unchecked, reported in the table): cubic terms `['C', row, term]` (none occur in the stored
-certificates) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  Boxes whose
+Not supported (cases left unchecked, reported in the table): cubic terms `['C', row, term]` (they occur in 100854,
+which is therefore not exported at all) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909).  Boxes whose
 certificate is a tree (`{'tree': ...}`: cuts, corner splits, the divisor splits `hsplit` with terms `['H', h, sigma, p, term]`,
 the polynomial charts `pchart` of `prodverify.pchart_refute`) are not exported either (status 2): those cases are checked by
-prodverify.py only (2 of the 8 cases of 426822, 4 of the 6 of 324806, all 4 of 112372).  The box
+prodverify.py only (2 of the 8 cases of 426822, 4 of the 6 of 324806, 2 of the 4 of 289440 and of 107588, all 4 of 112372).  The box
 data of the four largest files (93296, 323978, 332091, 333958: above 200 MB) is split into one module per case.
 
 ## Regenerate and rebuild
@@ -149,6 +149,8 @@ with `nice -n 15`, one or two at a time):
 * Later on 15 December, the certificates proved that day were added with `src/lean_new.sh`: 71000 (charts only,
   `B71000` 80 s), 81973 (`C81973` 8 s, `B81973` 101 s), 84473 (`C84473` 6 s, `B84473` 65 s), all complete, and
   `Data/All.lean` rebuilt.  So **122 of 125** files are checked completely.
+* 22 December: **136 of 145** files are checked completely.  Not complete: 442903, 442904, 442909 (slack certificates),
+  426822 (6 of 8 cases), 107588 and 289440 (2 of 4), 324806 (2 of 6), 112372 (0 of 4), 100854 (not exported).
 * 75 files have cases by cones, 254 cases (180 in 52 files certified by cones only, 74 in 23 mixed files;
   every such case has the single cone `M = I4`): 75 modules `C<id>`, 27 MB of data, 0.3 to 2.1 s each
   (Lake's time for the module: parsing the literal, elaboration, both `native_decide` runs), 45 s in all,
