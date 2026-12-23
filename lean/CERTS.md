@@ -175,7 +175,7 @@ Not supported (cases left unchecked, reported in the table): cubic terms `['C', 
 which is therefore not exported at all) and boxes with a PSD slack / frame / lift certificate (1 case of 442903, 2 of 442904, 2 of 442909, 2 of 324806,
 2 of 112372).  Boxes whose certificate is a tree (`{'tree': ...}`) have status 2 in `B<id>`; their cases are exported to
 `S<id>` and checked there when the trees use only `split`, `cut`, `flip` and `boxes` with plain identities (2 cases each of
-107588, 289440, 324806, 112372, 544684, and all 4 cases of 90430).  Still unchecked (status 2 in `S<id>` as well): trees with the divisor splits `hsplit`
+107588, 289440, 324806, 112372, 544684, 110947, 84737, 206592 and 324190, all 4 cases of 90430, and 4 of the 6 cases of 206468).  Still unchecked (status 2 in `S<id>` as well): trees with the divisor splits `hsplit`
 (terms `['H', h, sigma, p, term]`) or the polynomial charts `pchart` of `prodverify.pchart_refute` (2 of the 8 cases of 426822),
 and the sector / corner-split certificates of chart boxes.  The box
 data of the four largest files (93296, 323978, 332091, 333958: above 200 MB) is split into one module per case.
@@ -209,7 +209,7 @@ with `nice -n 15`, one or two at a time):
 * Later on 15 December, the certificates proved that day were added with `src/lean_new.sh`: 71000 (charts only,
   `B71000` 80 s), 81973 (`C81973` 8 s, `B81973` 101 s), 84473 (`C84473` 6 s, `B84473` 65 s), all complete, and
   `Data/All.lean` rebuilt.  So **122 of 125** files are checked completely.
-* 22 December, with the checker for trees (`ProdCheck/Split.lean`): **140 of 147** files are checked completely.  Not
+* 23 December, with the checker for trees (`ProdCheck/Split.lean`): **147 of 154** files are checked completely.  Not
   complete: 442903 (5 of 6 cases), 442904 (4 of 6), 442909 (2 of 4), 324806 (4 of 6) and 112372 (2 of 4), whose other
   cases have slack certificates; 426822 (6 of 8; the trees of the other two contain polynomial charts); 100854 (cubic
   terms, not exported).  `python3 germ/leancount.py` (from `src/`) counts this again from the generated modules.
@@ -231,6 +231,10 @@ with `nice -n 15`, one or two at a time):
 cases by charts of these files are in `B<id>` (plain identities) or unchecked (PSD).  In the first four files each tree is a
 `split [0, 2]` (or `[2, 0]`) of the whole cube of chart 2 or 11 with one box `[0, 1]³` per child.  544684 has trees `flip 1`, `split`, `boxes` for
 charts 7 and 12 (one and four, one and one boxes) and their mirror images.  90430 has one `split` per case, with one box per child for one key and five and one for the other.
+110947, 84737 and 206592 have one `split` in two of their cases, with one box per child (110947: one and ten).  206468 has a `split` with three and one boxes in two
+cases and trees `flip`, `split`, `boxes` (one and one, one and three boxes) in two others; 324190 has `flip`, `split`, `boxes` with three and five boxes in two of its
+ten cases.  The other cases of these files are in `B<id>`; two of the eight cases of 84737 have cones (`C84737`, 7 s).  544092 and 85009 consist of whole cubes only
+(`B544092` 39 s, `B85009` 25 s).
 
 | id | cases | by charts in B | in S | unchecked | entries in S | data MB (S) | time S (s) | max RSS (MB) | complete |
 |---|---|---|---|---|---|---|---|---|---|
@@ -240,6 +244,11 @@ charts 7 and 12 (one and four, one and one boxes) and their mirror images.  9043
 | 112372 | 4 | 0 | 2 | 2 (PSD) | 572846 | 86.5 | 60 | 759 | no |
 | 544684 | 2 | 0 | 2 | 0 | 1330110 | 52.4 | 67 | | yes |
 | 90430 | 4 | 0 | 4 | 0 | 1543562 | 73.4 | 69 | | yes |
+| 110947 | 4 | 2 | 2 | 0 | 1843384 | 64.0 | 100 | | yes |
+| 84737 | 8 | 4 | 2 | 0 | 823116 | 25.4 | 30 | | yes |
+| 206592 | 4 | 2 | 2 | 0 | 940742 | 29.3 | 43 | | yes |
+| 206468 | 6 | 2 | 4 | 0 | 1824998 | 63.2 | 85 | | yes |
+| 324190 | 10 | 8 | 2 | 0 | 1121678 | 45.8 | 82 | | yes |
 
 `flip` (used by the stored certificate 544684).  Tests made before that file existed: the record of tree 12, case 0 of 544684 key 0 in gauge 3
 (`src/explore/fresh/sym/rec/544684_0_3.jsonl`: flip 1, split [0, 1], two boxes of 48242 and 48254 entries) and its mirror
