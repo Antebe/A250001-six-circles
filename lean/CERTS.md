@@ -210,7 +210,7 @@ with `nice -n 15`, one or two at a time):
 * Later on 15 December, the certificates proved that day were added with `src/lean_new.sh`: 71000 (charts only,
   `B71000` 80 s), 81973 (`C81973` 8 s, `B81973` 101 s), 84473 (`C84473` 6 s, `B84473` 65 s), all complete, and
   `Data/All.lean` rebuilt.  So **122 of 125** files are checked completely.
-* 23 December, with the checker for trees (`ProdCheck/Split.lean`): **157 of 164** files are checked completely.  Not
+* 23 December, with the checker for trees (`ProdCheck/Split.lean`): **158 of 165** files are checked completely.  Not
   complete: 442903 (5 of 6 cases), 442904 (4 of 6), 442909 (2 of 4), 324806 (4 of 6) and 112372 (2 of 4), whose other
   cases have slack certificates; 426822 (6 of 8; the trees of the other two contain polynomial charts); 100854 (cubic
   terms, not exported).  `python3 germ/leancount.py` (from `src/`) counts this again from the generated modules.
@@ -239,6 +239,7 @@ ten cases.  The other cases of these files are in `B<id>`; two of the eight case
 97310 in four of its twelve (one and one, three and one boxes; two more cases have cones, `C97310` 4 s).  84410 has `flip`, `split`, `boxes` with one box per child in two
 of its four cases, 108597 in all four (two and one, three and one boxes).  90190, 431096 and 414184 have whole cubes only (`B90190` 59 s, `B431096` 81 s, `B414184` 103 s;
 two cases of 414184 have cones, `C414184` 8 s).  89068 has one `split` with one box per child in two of its eight cases (`B89068` 70 s).
+86914 has whole cubes only (`B86914` 107 s; two of its eight cases have cones, `C86914` 4 s).
 
 | id | cases | by charts in B | in S | unchecked | entries in S | data MB (S) | time S (s) | max RSS (MB) | complete |
 |---|---|---|---|---|---|---|---|---|---|
