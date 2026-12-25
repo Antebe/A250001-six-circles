@@ -27,6 +27,9 @@ Rows in the 55 products of the ten coefficients of Q (unknowns of their own, T_X
                  For z in the open future cone Q(p z, p z) = Q(z, z) - Q(z, X)^2 / T_X < 0; the images of this convex cone are a convex set without 0 in the cone Q < 0 of X', so they lie in one nappe.  s Y = +-m X + z gives p(s Y) = p(z), and
                  +-X = m s Y + z gives p(-s Y) = p(z) / m.  Two vectors of one open nappe have Q(p u, p v) < 0, and Q(p u, p v) = Q(u, v) - Q(u, X) Q(X, v) / T_X.
   V U X Y s      Q(U, v)^2 - T_U Q(v, v) >= 0  with v = X + s Y (any vector), U inside:  clear for Q(v, v) >= 0, else the reversed Cauchy-Schwarz inequality.  Not strict: a certificate needs a row of another kind.
+Rows with squares, written in the coordinates h of a leaf (see below; h = g without a subdivision).  They are not strict either:
+  Q2 U [[a, m, c], ...]        Q(U, v)^2 - T_U Q(v, v) >= 0  as in V for any vector v of R^4 whose coordinates are polynomials:  v_a = sum c h^m, integers c
+  T2 [X_0, X_1, ...] [[k, m, c], ...]      (sum c h^m t_X_k)^2 >= 0  for points X_k on the same side, multiplied out with y_XY = t_X t_Y and t_X^2 = w Q(X, X)
 Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY, the 55 products and g.  At a drawing the left side is > 0: the case has no drawing.
 Subdivision: instead of one identity a case can have a binary tree.  A node is a cone g = M h, h > 0 (root: M = 1; columns of M: the rays v_1 .. v_4); the split (i, j) replaces v_j or v_i by v_i + v_j.  g = sum h_k v_k lies in the first half when h_i > h_j, in the
 second when h_i < h_j; h_i = h_j can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
@@ -167,6 +170,11 @@ class Rows:
         if s.side.get(u) != -1 or not unit(sg): raise Bad('bad row')
         fu, fx, fy = f(u, u), f(u, x), f(u, y); return s.sym((1, fx, fx), (1, fy, fy), (2 * sg, fx, fy), (-1, fu, f(x, x)), (-1, fu, f(y, y)), (-2 * sg, fu, f(x, y)))
 
+    def bilinear(s, u, a, b):
+        """Q(X_u, e_a) Q(X_u, e_b) - Q(X_u, X_u) Q(e_a, e_b) for the unit vectors e_a, e_b"""
+        E = [tuple(C1 if i == j else {} for i in range(4)) for j in range(4)]; f = lambda x, y: {n: p for n, p in enumerate(PV.qrow(x, y)) if p}
+        return s.sym((1, f(s.X[u], E[a]), f(s.X[u], E[b])), (-1, f(s.X[u], s.X[u]), f(E[a], E[b])))
+
     def linear(s, f):
         """a linear inequality in the t: ({point: polynomial}, side)"""
         if f[0] == 't':
@@ -224,6 +232,9 @@ class Rows:
 def unit(v): return type(v) is int and v in (1, -1)
 
 
+STRICT = frozenset('slcnoipPCNF')                                                                       # the kinds of rows that are > 0; the others (V, Q2, T2, …) count as only >= 0
+
+
 def name(r):
     """a row name of the file (nested lists, a triple point as '025') as tuples"""
     T = lambda x: tuple(int(c) for c in x); k = r[0]
@@ -231,12 +242,16 @@ def name(r):
     if k in ('C', 'N'): return (k, T(r[1]), T(r[2]))
     if k == 'F': return (k, T(r[1]), T(r[2]), r[3], T(r[4]), r[5])
     if k == 'V': return (k, T(r[1]), T(r[2]), T(r[3]), r[4])
+    if k in ('Q2', 'T2'):
+        P = (T(r[1]),) if k == 'Q2' else tuple(T(x) for x in r[1]); L = tuple((a, tuple(m), c) for a, m, c in r[2]); n = 4 if k == 'Q2' else len(P)
+        if len(r) != 3 or not L or not P or any(type(a) is not int or not 0 <= a < n or len(m) != 4 or any(type(v) is not int or v < 0 for v in m) or type(c) is not int for a, m, c in L): raise Bad('bad row with squares')
+        return (k, P, L)
     if k in ('d', 'r'): return (k, T(r[1]), T(r[2]), T(r[3]), T(r[4]))
     return (k, T(r[1])) if k in ('s', 't') else (k, T(r[1]), T(r[2]), r[3])
 
 
 def flip(r):
-    """the row of the mirror case: a triple point of plane 5 changes its sign"""
+    """the row of the mirror case: a triple point of plane 5 changes its sign  (Q2: U occurs twice; T2: t_X does not depend on the sign; the coordinates and h stay)"""
     if r[0] in ('l', 'c', 'n', 'o', 'i'): return (*r[:3], r[3] * (-1) ** ((5 in r[1]) + (5 in r[2])))
     if r[0] == 'P': return ('P', flip(r[1]), flip(r[2]))
     if r[0] == 'F': return (*r[:3], r[3] * (-1) ** (5 in r[2]), r[4], r[5] * (-1) ** (5 in r[4]))
@@ -260,29 +275,44 @@ def leaves(D):
         if 'split' in t:
             i, j = t['split']; return type(i) is type(j) is int and 0 <= i < j <= 3 and len(t['parts']) == 2 and all(walk(p, half(M, i, j, x), depth + 1) for x, p in enumerate(t['parts']))
         C = [(name(r), tuple(m)) for r, L in t['rows'] for m in L]; out.append((M, C))
-        return bool(C) and len(set(C)) == len(C) and all(len(m) == 4 and all(type(v) is int and v >= 0 for v in m) for _, m in C) and any(r[0] != 'V' for r, _ in C)
+        return bool(C) and len(set(C)) == len(C) and all(len(m) == 4 and all(type(v) is int and v >= 0 for v in m) for _, m in C) and any(r[0] in STRICT for r, _ in C)
     return out if walk(D.get('tree', D), ONE, 0) else None
 
 
 class Pull:
     """the rows of a case with g = M h"""
-    def __init__(s, R, M): s.R, s.P, s.F = R, {}, {}; s.L = [{ONE[j]: M[i][j] for j in range(4) if M[i][j]} for i in range(4)]
+    def __init__(s, R, M): s.R, s.P, s.F, s.B = R, {}, {}, {}; s.L = [{ONE[j]: M[i][j] for j in range(4) if M[i][j]} for i in range(4)]
 
     def mono(s, e):
         if e not in s.P:
             i = next((i for i in range(4) if e[i]), None); s.P[e] = C1 if i is None else PV.pmul(s.mono(tuple(v - (n == i) for n, v in enumerate(e))), s.L[i])
         return s.P[e]
 
+    def pull(s, row):
+        out = {}
+        for k, p in row.items():
+            q = {}
+            for e, c in p.items():
+                for a, v in s.mono(e).items(): q[a] = q.get(a, 0) + c * v
+            out[k] = {a: v for a, v in q.items() if v}
+        return {k: q for k, q in out.items() if q}
+
     def get(s, r):
-        if r not in s.F:
-            out = {}
-            for k, p in s.R.get(r).items():
-                q = {}
-                for e, c in p.items():
-                    for a, v in s.mono(e).items(): q[a] = q.get(a, 0) + c * v
-                out[k] = {a: v for a, v in q.items() if v}
-            s.F[r] = {k: q for k, q in out.items() if q}
+        if r not in s.F: s.F[r] = s.squares(r) if r[0] in ('Q2', 'T2') else s.pull(s.R.get(r))
         return s.F[r]
+
+    def squares(s, r):
+        """a row Q2 or T2: sum over i, j of v_i v_j (the row of the pair i, j with g = M h)"""
+        k, P, L = r; v = {}; out = {}
+        for a, m, c in L: v.setdefault(a, {}); v[a][m] = v[a].get(m, 0) + c
+        if k == 'Q2' and s.R.side.get(P[0]) != -1: raise Bad('a square with a point that is not inside')
+        for i in v:
+            for j in v:
+                b = (k, P[0], min(i, j), max(i, j)) if k == 'Q2' else (k, *min((P[i], P[j]), (P[j], P[i])))
+                if b not in s.B: s.B[b] = s.pull(s.R.bilinear(*b[1:]) if k == 'Q2' else s.R.y(*b[1:]))
+                w = PV.pmul(v[i], v[j])
+                for n, p in s.B[b].items(): out[n] = PV.padd(out.get(n, {}), PV.pmul(w, p))
+        return {n: q for n, q in ((n, {e: c for e, c in p.items() if c}) for n, p in out.items()) if q}
 
 
 def system(R, C):
@@ -322,7 +352,9 @@ def part(A0, p, D):
     for d in D:
         n = index.get((tuple(d['order']), tuple(d['tau']), tuple(d['bits'])))
         if n is None: return 'a case that is not in the enumeration', None
-        L = leaves(d); o, t, b, _, rows = cs[n]
+        try: L = leaves(d)
+        except Bad as e: return str(e), None
+        o, t, b, _, rows = cs[n]
         if L is None: return 'bad certificate', None
         mi = index.get((tuple(o)[::-1], tuple(t)[:5] + (-t[5],), tuple(b))); m = [None] * len(L)
         for k in (n, mi):                                                                                              # the mirror case: g in reversed order, so the rows of M in reversed order, the same monomials in h
