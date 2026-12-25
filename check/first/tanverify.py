@@ -31,8 +31,8 @@ Rows with squares, written in the coordinates h of a leaf (see below; h = g with
   Q2 U [[a, m, c], ...]        Q(U, v)^2 - T_U Q(v, v) >= 0  as in V for any vector v of R^4 whose coordinates are polynomials:  v_a = sum c h^m, integers c
   T2 [X_0, X_1, ...] [[k, m, c], ...]      (sum c h^m t_X_k)^2 >= 0  for points X_k on the same side, multiplied out with y_XY = t_X t_Y and t_X^2 = w Q(X, X)
 Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY, the 55 products and g.  At a drawing the left side is > 0: the case has no drawing.
-Subdivision: instead of one identity a case can have a binary tree.  A node is a cone g = M h, h > 0 (root: M = 1; columns of M: the rays v_1 .. v_4); the split (i, j) replaces v_j or v_i by v_i + v_j.  g = sum h_k v_k lies in the first half when h_i > h_j, in the
-second when h_i < h_j; h_i = h_j can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
+Subdivision: instead of one identity a case can have a binary tree.  A node is a cone g = M h, h > 0 (root: M = 1; columns of M: the rays v_1 .. v_4); the split (i, j, p, q) with integers p, q > 0 (left out: 1, 1) replaces v_j or v_i by p v_i + q v_j.  g = sum h_k v_k lies in the first half when h_i / p > h_j / q
+(then g = (h_j / q) (p v_i + q v_j) + (h_i - p h_j / q) v_i + ...), in the second when h_i / p < h_j / q; equality can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
 The file stores the rows and monomials only; they determine the m up to a common factor, which are computed here (python-flint) and then checked with integer arithmetic.
 The mirror case (gaps in reversed order, orientation of plane 5 reversed) is checked with the mirrored certificate.  An arrangement is refuted when every key is refuted in some gauge (all cases of the key).
 Checked here from the arrangement alone: the enumeration of the cases (chi.cases, as for all certificates), that every row is one of those above, the identities.
@@ -262,18 +262,19 @@ def flip(r):
 ONE = tuple(tuple(int(i == j) for j in range(4)) for i in range(4))
 
 
-def half(M, i, j, side):
-    """the rays (columns of M) of one half: v_j -> v_i + v_j (side 0) or v_i -> v_i + v_j (side 1)"""
-    a, b = (j, i) if side == 0 else (i, j); return tuple(tuple(v + r[b] if n == a else v for n, v in enumerate(r)) for r in M)
+def half(M, i, j, side, p=1, q=1):
+    """the rays (columns of M) of one half: v_j -> p v_i + q v_j (side 0) or v_i -> p v_i + q v_j (side 1)"""
+    a = j if side == 0 else i; return tuple(tuple(p * r[i] + q * r[j] if n == a else v for n, v in enumerate(r)) for r in M)
 
 
 def leaves(D):
     """[(M, columns (row, monomial))] of the entry of a case: one identity or a tree; None when it is malformed"""
     out = []
     def walk(t, M, depth):
-        if type(t) is not dict or depth > 60: return False
+        if type(t) is not dict or depth > 200: return False
         if 'split' in t:
-            i, j = t['split']; return type(i) is type(j) is int and 0 <= i < j <= 3 and len(t['parts']) == 2 and all(walk(p, half(M, i, j, x), depth + 1) for x, p in enumerate(t['parts']))
+            i, j, *w = t['split']; p, q = w or (1, 1); ok = all(type(v) is int for v in (i, j, p, q)) and 0 <= i < j <= 3 and p > 0 and q > 0 and len(t['parts']) == 2
+            return ok and all(walk(y, half(M, i, j, x, p, q), depth + 1) for x, y in enumerate(t['parts']))
         C = [(name(r), tuple(m)) for r, L in t['rows'] for m in L]; out.append((M, C))
         return bool(C) and len(set(C)) == len(C) and all(len(m) == 4 and all(type(v) is int and v >= 0 for v in m) for _, m in C) and any(r[0] in STRICT for r, _ in C)
     return out if walk(D.get('tree', D), ONE, 0) else None
