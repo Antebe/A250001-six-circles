@@ -19,7 +19,17 @@ two of them, so all of them lie in one nappe, called the future.  For vectors x,
 positive (concave, positive at both ends), and two vectors with Q > 0 in the plane of y and b, where Q has the signature (1, 1), satisfy |Q(x, y)| >= t_x t_y, with > when they are independent (x and m y differ by b, Q(b, b) < 0, so x is no multiple of y).  ">" is transitive (the cone is convex),
 and x > y gives -y > -x.  Start: an inner point u = a X + b Y on a crossing line, X, Y outside, a, b != 0 with constant signs:  sign(a) X = (u + |b| (-sign(b) Y)) / |a|  >  -sign(b) Y.  The rows o use the transitive closure.
 The minors are polynomials in g whose coefficients have one sign (checked), so their absolute values are polynomials with coefficients > 0.
-Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY and g.  At a drawing the left side is > 0: the case has no drawing.
+Rows in the 55 products of the ten coefficients of Q (unknowns of their own, T_X = Q(X, X); no tangent lengths):
+  P f g          the product of two linear rows;  f, g = s X | l X Y s, the sign of Q(X, Y) as in s and l, or from a row o (Q(X, Y) has the sign s when s Q(X, Y) > t_X t_Y)
+  C X Y          Q(X, Y)^2 - T_X T_Y,  X != Y, when the plane of X and Y contains a vector with Q < 0 (so Q has the signature (1, 1) on it): X or Y inside, or X, Y on the line of a crossing pair, or compared by the order (it contains b)
+  N X Y          T_X T_Y - Q(X, Y)^2,  X, Y on the line of a pair that does not cross:  Q is positive definite there
+  F X U a V b    Q(a U, X) Q(X, b V) - T_X Q(a U, b V),  X outside, a U and b V, or -a U and -b V, in the set F(X): future lifts of inside points; s Y with s Y > X or s Y > -X; -s Y with X > s Y or -X > s Y.  Let p be the projection to the Q-orthogonal complement X' of X, of signature (2, 1).
+                 For z in the open future cone Q(p z, p z) = Q(z, z) - Q(z, X)^2 / T_X < 0; the images of this convex cone are a convex set without 0 in the cone Q < 0 of X', so they lie in one nappe.  s Y = +-m X + z gives p(s Y) = p(z), and
+                 +-X = m s Y + z gives p(-s Y) = p(z) / m.  Two vectors of one open nappe have Q(p u, p v) < 0, and Q(p u, p v) = Q(u, v) - Q(u, X) Q(X, v) / T_X.
+  V U X Y s      Q(U, v)^2 - T_U Q(v, v) >= 0  with v = X + s Y (any vector), U inside:  clear for Q(v, v) >= 0, else the reversed Cauchy-Schwarz inequality.  Not strict: a certificate needs a row of another kind.
+Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY, the 55 products and g.  At a drawing the left side is > 0: the case has no drawing.
+Subdivision: instead of one identity a case can have a binary tree.  A node is a cone g = M h, h > 0 (root: M = 1; columns of M: the rays v_1 .. v_4); the split (i, j) replaces v_j or v_i by v_i + v_j.  g = sum h_k v_k lies in the first half when h_i > h_j, in the
+second when h_i < h_j; h_i = h_j can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
 The file stores the rows and monomials only; they determine the m up to a common factor, which are computed here (python-flint) and then checked with integer arithmetic.
 The mirror case (gaps in reversed order, orientation of plane 5 reversed) is checked with the mirrored certificate.  An arrangement is refuted when every key is refuted in some gauge (all cases of the key).
 Checked here from the arrangement alone: the enumeration of the cases (chi.cases, as for all certificates), that every row is one of those above, the identities.
@@ -102,8 +112,60 @@ class Rows:
                 N = {(x, a, z, c) for x, a, y, b in R for y2, b2, z, c in R if (y, b) == (y2, b2)} - R
                 if not N: break
                 R |= N
-            s.rel = R
+            s.rel, s.inner = R, I
         return s.rel
+
+    def known(s, a, b, sg):
+        """the sign of Q(X_a, X_b) is sg at every drawing of the case (a row l, o or i)"""
+        if a == b or a not in s.X or b not in s.X or not unit(sg): raise Bad('bad row')
+        return (sg, *min((a, b), (b, a))) in s.lin or s.sgn(a, b, True) == sg or s.compared(a, b, sg)
+
+    def compared(s, a, b, sg=0):
+        """two outside points that the order compares (sg = 0: with any signs)"""
+        return s.side.get(a) == s.side.get(b) == 1 and any((a, x, b, x * z) in s.front() or (b, x, a, x * z) in s.front() for x in (1, -1) for z in ((sg,) if sg else (1, -1)))
+
+    def lin1(s, f):
+        """a linear row in Q alone: {number of the coefficient: polynomial}"""
+        if f[0] == 's':
+            if f[1] not in s.side: raise Bad('point without side')
+            a, b, sg = f[1], f[1], s.side[f[1]]
+        elif f[0] == 'l':
+            _, a, b, sg = f
+            if not s.known(a, b, sg): raise Bad('sign of Q(X, Y)')
+        else: raise Bad('no linear row')
+        return {n[1]: p for n, p in s.q(a, b, sg).items()}
+
+    def sym(s, *L):
+        """sum c F G over the triples (c, F, G) of linear forms in the coefficients of Q"""
+        out = {}
+        for c, F, G in L:
+            for m, u in F.items():
+                for n, v in G.items(): k = ('QQ', min(m, n), max(m, n)); out[k] = PV.padd(out.get(k, {}), PV.pmul(u, v), c)
+        return out
+
+    def future(s):
+        """{inside triple point X: c}: the lift c X lies in the future"""
+        s.front(); return {tuple(v[0][1]): v[0][2] for v in s.inner if len(v) == 1}
+
+    def quad(s, r):
+        """the rows in the products of the coefficients of Q"""
+        k = r[0]; f = lambda a, b: {n[1]: p for n, p in s.q(a, b).items()}
+        if any(t not in s.X for t in (r[1:] if k in 'CN' else (r[1], r[2], r[4]) if k == 'F' else r[1:4] if k == 'V' else ())): raise Bad('bad row')
+        if k == 'P': return s.sym((1, s.lin1(r[1]), s.lin1(r[2])))
+        if k in 'CN':
+            _, a, b = r; e = set(a) & set(b); on = len(e) == 2 and tuple(sorted(e)) in s.cross
+            if a == b: raise Bad('bad row')
+            if k == 'C' and not (on or -1 in (s.side.get(a), s.side.get(b)) or s.compared(a, b)): raise Bad('a plane without a known vector inside the sphere')
+            if k == 'N' and (len(e) != 2 or on): raise Bad('no common line of a pair that does not cross')
+            z = 1 if k == 'C' else -1; return s.sym((z, f(a, b), f(a, b)), (-z, f(a, a), f(b, b)))
+        if k == 'F':
+            _, x, u, a, v, b = r; F = s.future(); R = s.front()
+            ok = lambda t, c: F.get(t) == c or any((t, c, x, z) in R or (x, z, t, -c) in R for z in (1, -1))               # c t in F(x)
+            if s.side.get(x) != 1 or not unit(a) or not unit(b) or x in (u, v) or not any(ok(u, z * a) and ok(v, z * b) for z in (1, -1)): raise Bad('two vectors whose projections along X are not known to lie in one nappe')
+            return s.sym((a * b, f(u, x), f(x, v)), (-a * b, f(x, x), f(u, v)))
+        _, u, x, y, sg = r
+        if s.side.get(u) != -1 or not unit(sg): raise Bad('bad row')
+        fu, fx, fy = f(u, u), f(u, x), f(u, y); return s.sym((1, fx, fx), (1, fy, fy), (2 * sg, fx, fy), (-1, fu, f(x, x)), (-1, fu, f(y, y)), (-2 * sg, fu, f(x, y)))
 
     def linear(s, f):
         """a linear inequality in the t: ({point: polynomial}, side)"""
@@ -127,6 +189,7 @@ class Rows:
         if r in s.F: return s.F[r]
         k = r[0]
         if k == 's': out = s.y(r[1], r[1])
+        elif k in ('P', 'C', 'N', 'F', 'V'): out = s.quad(r)
         elif k == 'p':
             (f, x), (g, y) = s.linear(r[1]), s.linear(r[2]); out = {}
             if x != y: raise Bad('product of inequalities of different sides')
@@ -136,7 +199,7 @@ class Rows:
                     for n, z in s.y(a, b).items(): out[n] = PV.padd(out.get(n, {}), PV.pmul(PV.pmul(u, v), z))
         else:
             _, a, b, sg = r
-            if a == b or a not in s.X or b not in s.X or sg not in (1, -1): raise Bad('bad row')
+            if a == b or a not in s.X or b not in s.X or not unit(sg): raise Bad('bad row')
             if k == 'l':
                 if (sg, *min((a, b), (b, a))) not in s.lin and s.sgn(a, b, True) != sg: raise Bad('sign of Q(X, Y)')
                 out = s.q(a, b, sg)
@@ -158,10 +221,16 @@ class Rows:
         s.F[r] = {n: z for n, z in out.items() if z}; return s.F[r]
 
 
+def unit(v): return type(v) is int and v in (1, -1)
+
+
 def name(r):
     """a row name of the file (nested lists, a triple point as '025') as tuples"""
     T = lambda x: tuple(int(c) for c in x); k = r[0]
-    if k == 'p': return ('p', name(r[1]), name(r[2]))
+    if k in ('p', 'P'): return (k, name(r[1]), name(r[2]))
+    if k in ('C', 'N'): return (k, T(r[1]), T(r[2]))
+    if k == 'F': return (k, T(r[1]), T(r[2]), r[3], T(r[4]), r[5])
+    if k == 'V': return (k, T(r[1]), T(r[2]), T(r[3]), r[4])
     if k in ('d', 'r'): return (k, T(r[1]), T(r[2]), T(r[3]), T(r[4]))
     return (k, T(r[1])) if k in ('s', 't') else (k, T(r[1]), T(r[2]), r[3])
 
@@ -169,7 +238,51 @@ def name(r):
 def flip(r):
     """the row of the mirror case: a triple point of plane 5 changes its sign"""
     if r[0] in ('l', 'c', 'n', 'o', 'i'): return (*r[:3], r[3] * (-1) ** ((5 in r[1]) + (5 in r[2])))
+    if r[0] == 'P': return ('P', flip(r[1]), flip(r[2]))
+    if r[0] == 'F': return (*r[:3], r[3] * (-1) ** (5 in r[2]), r[4], r[5] * (-1) ** (5 in r[4]))
+    if r[0] == 'V': return (*r[:4], r[4] * (-1) ** ((5 in r[2]) + (5 in r[3])))
     return r
+
+
+ONE = tuple(tuple(int(i == j) for j in range(4)) for i in range(4))
+
+
+def half(M, i, j, side):
+    """the rays (columns of M) of one half: v_j -> v_i + v_j (side 0) or v_i -> v_i + v_j (side 1)"""
+    a, b = (j, i) if side == 0 else (i, j); return tuple(tuple(v + r[b] if n == a else v for n, v in enumerate(r)) for r in M)
+
+
+def leaves(D):
+    """[(M, columns (row, monomial))] of the entry of a case: one identity or a tree; None when it is malformed"""
+    out = []
+    def walk(t, M, depth):
+        if type(t) is not dict or depth > 60: return False
+        if 'split' in t:
+            i, j = t['split']; return type(i) is type(j) is int and 0 <= i < j <= 3 and len(t['parts']) == 2 and all(walk(p, half(M, i, j, x), depth + 1) for x, p in enumerate(t['parts']))
+        C = [(name(r), tuple(m)) for r, L in t['rows'] for m in L]; out.append((M, C))
+        return bool(C) and len(set(C)) == len(C) and all(len(m) == 4 and all(type(v) is int and v >= 0 for v in m) for _, m in C) and any(r[0] != 'V' for r, _ in C)
+    return out if walk(D.get('tree', D), ONE, 0) else None
+
+
+class Pull:
+    """the rows of a case with g = M h"""
+    def __init__(s, R, M): s.R, s.P, s.F = R, {}, {}; s.L = [{ONE[j]: M[i][j] for j in range(4) if M[i][j]} for i in range(4)]
+
+    def mono(s, e):
+        if e not in s.P:
+            i = next((i for i in range(4) if e[i]), None); s.P[e] = C1 if i is None else PV.pmul(s.mono(tuple(v - (n == i) for n, v in enumerate(e))), s.L[i])
+        return s.P[e]
+
+    def get(s, r):
+        if r not in s.F:
+            out = {}
+            for k, p in s.R.get(r).items():
+                q = {}
+                for e, c in p.items():
+                    for a, v in s.mono(e).items(): q[a] = q.get(a, 0) + c * v
+                out[k] = {a: v for a, v in q.items() if v}
+            s.F[r] = {k: q for k, q in out.items() if q}
+        return s.F[r]
 
 
 def system(R, C):
@@ -209,21 +322,20 @@ def part(A0, p, D):
     for d in D:
         n = index.get((tuple(d['order']), tuple(d['tau']), tuple(d['bits'])))
         if n is None: return 'a case that is not in the enumeration', None
-        C = [(name(r), tuple(m)) for r, L in d['rows'] for m in L]; o, t, b, _, rows = cs[n]
-        if not C or len(set(C)) != len(C) or any(len(m) != 4 or any(type(v) is not int or v < 0 for v in m) for _, m in C): return 'bad certificate', None
-        mi = index.get((tuple(o)[::-1], tuple(t)[:5] + (-t[5],), tuple(b))); m = None
-        for k, C2 in ((n, C), (mi, [(flip(r), a[::-1]) for r, a in C])):
+        L = leaves(d); o, t, b, _, rows = cs[n]
+        if L is None: return 'bad certificate', None
+        mi = index.get((tuple(o)[::-1], tuple(t)[:5] + (-t[5],), tuple(b))); m = [None] * len(L)
+        for k in (n, mi):                                                                                              # the mirror case: g in reversed order, so the rows of M in reversed order, the same monomials in h
             if k is None or k in good: continue
             if not PV.frame_agrees(cs[k][0]): return 'frame convention mismatch', None
-            try: E = system(Rows(cs[k][0], cs[k][4], cross), C2)
-            except Bad as e:
-                if k == n: return f'case {n}: {e}', None
-                continue
-            if m is None: m = multipliers(E, len(C))
-            if m is None or not holds(E, m):
-                if k == n: return f'case {n}: the identity has no positive solution', None
-                continue
-            good[k] = max(len(str(v)) for v in m)
+            R = Rows(cs[k][0], cs[k][4], cross); err = None
+            for x, (M, C) in enumerate(L):
+                try: E = system(Pull(R, M if k == n else M[::-1]), C if k == n else [(flip(r), a) for r, a in C])
+                except Bad as e: err = str(e); break
+                if m[x] is None: m[x] = multipliers(E, len(C))
+                if m[x] is None or not holds(E, m[x]): err = 'the identity has no positive solution'; break
+            if err is None: good[k] = max(len(str(v)) for y in m for v in y)
+            elif k == n: return f'case {n}: {err}', None
     keys = {}
     for n, (o, t, b, _, _) in enumerate(cs): k = PV.case_key(o, t, p); keys[k] = keys.get(k, True) and n in good
     return None, keys
