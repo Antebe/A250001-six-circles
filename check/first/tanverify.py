@@ -84,8 +84,10 @@ class Rows:
         if f[0] == 't':
             if f[1] not in s.side: raise Bad('t without side')
             return {f[1]: C1}, s.side[f[1]]
-        k, e, a, b, c = f; Z, M = s.line(e)
-        if k not in 'dr' or len({a, b, c}) != 3 or not {a, b, c} <= set(Z): raise Bad('bad triangle row')
+        k, e, a, b, c = f
+        if len(e) != 2 or not 0 <= e[0] < e[1] <= 5: raise Bad('bad pair')                                              # cross holds sorted pairs
+        Z, M = s.line(e)
+        if k not in ('d', 'r') or len({a, b, c}) != 3 or not {a, b, c} <= set(Z): raise Bad('bad triangle row')
         m = lambda x, y: s.minor(tuple(sorted(set(x) | set(y)))); ab, bc, ac = m(a, b), m(b, c), m(a, c)
         u = next((u for u in itertools.product((1, -1), repeat=2) if all(val(ab) * val(z) == u[0] * val(bc) * val(x) + u[1] * val(ac) * val(y) for x, y, z in zip(s.X[a], s.X[b], s.X[c]))), None)
         if u is None or any(PV.padd(PV.padd(PV.pmul(ab, z), PV.pmul(bc, x), -u[0]), PV.pmul(ac, y), -u[1]) for x, y, z in zip(s.X[a], s.X[b], s.X[c])): raise Bad('relation of three points')
@@ -199,8 +201,8 @@ def verify(i, A):
     """error text or None"""
     try:
         with gzip.open(f'{CERTDIR}/{i}.json.gz', 'rt') as f: D = json.load(f)
-    except OSError: return 'no certificate file'
-    if D.get('id') != i or D.get('class') != 'tangent' or not D.get('parts'): return 'id / class mismatch'
+    except (OSError, EOFError, ValueError): return 'no readable certificate file'
+    if type(D) is not dict or D.get('id') != i or D.get('class') != 'tangent' or not D.get('parts'): return 'id / class mismatch'
     subdiv.VSPLIT = 0; res = []
     for q in D['parts']:
         err, keys = part(A, q['perm'], q['cases'])
@@ -214,7 +216,7 @@ if __name__ == '__main__':
     ids = [int(l) for l in sys.stdin if l.strip()]; B = hyp_lp.blocks(ids, 6); bad = 0
     for i in ids:
         try: err = verify(i, B[i])
-        except (KeyError, TypeError, ValueError, IndexError, AssertionError, ZeroDivisionError) as e: err = f'{type(e).__name__}: {e}'
+        except (AttributeError, KeyError, TypeError, ValueError, IndexError, AssertionError, ZeroDivisionError) as e: err = f'{type(e).__name__}: {e}'
         if err: bad += 1; print(i, 'NOT verified:', err, file=sys.stderr)
         else: print(6, i, 'tangent', flush=True)
     sys.exit(bad > 0)
