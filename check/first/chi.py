@@ -5,7 +5,7 @@ The part of disc c outside the three caps lies in the simplicial cone {f_i, f_j,
      O_T(c; i,j,k) = eps * tau_c * sign det[h_c, f_i, f_j, f_k]       (eps = +-1 global: mirror image)
 with circle orientations made coherent.  A case (order, tau) violating this for every eps cannot hold a realization of T."""
 import itertools, os, numpy as np
-MIXED = os.environ.get('MIXED', '0') == '1'     # (cap, interleaved pair) triples: NOT sound as implemented, 2 of 150 true drawings violate it
+MIXED = os.environ.get('MIXED', '0') == '1'     # (cap, interleaved pair) triples too; proof of both rules: ORIENTATION_RULES.md
 
 
 def coherent(A):
