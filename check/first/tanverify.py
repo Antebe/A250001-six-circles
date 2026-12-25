@@ -8,10 +8,16 @@ The rows.  Each is > 0 at every drawing of the case:
   l X Y s      s Q(X, Y),  when the case has this row; or when X, Y lie on the same side on the line of a crossing pair and every position of the two zeros of Q on this line that agrees with the case gives the sign s
   c X Y s      s Q(X, Y) - y_XY,  X, Y on the same side on the line e of a crossing pair, s the sign of Q(X, Y) as in l:  Q has the signature (1, 1) on e, so Q(X, Y)^2 > Q(X, X) Q(Y, Y)
   n X Y s      y_XY + s Q(X, Y),  X, Y on the line of a pair that does not cross:  Q is positive definite there, Cauchy-Schwarz
+  o X Y s      s Q(X, Y) - y_XY,  X, Y outside and s_X X > s_Y Y or s_Y Y > s_X X for signs with s_X s_Y = s,  ">" the order below; X, Y need not have a common line
+  i X Y s      s Q(X, Y) - y_XY,  X, Y inside and the case has the row s Q(X, Y) > 0:  two independent vectors with Q < 0 satisfy Q(X, Y)^2 > Q(X, X) Q(Y, Y); two different triple points are independent, the minors are not 0
   p f g        the product of two of the following linear inequalities, written with y_XY = t_X t_Y and t_X^2 = w Q(X, X) (all points on the same side):
      t X          t_X > 0
      d e X Y Z    |XY| t_Z < |YZ| t_X + |XZ| t_Y  on the line e of a pair that does not cross (triangle inequality of the norm sqrt Q);  |XY| Z = +-|YZ| X +- |XZ| Y, the coefficients: 4 x 4 minors of the planes
      r e X Y Z    |XY| t_Z > |YZ| t_X + |XZ| t_Y  on the line e of a crossing pair, when  Z = u X + v Y  with  u v w s > 0,  s the sign of Q(X, Y) (row c):  Q(Z, Z) = u^2 Q(X, X) + v^2 Q(Y, Y) + 2 |u v Q(X, Y)| (up to w)
+The order.  On the line of every crossing pair the case names inner points: a triple point c X inside, or the chord points P' + z R' (z > 0 a lens parameter), c = +-1 and P' = +-P, R' = +-R fixed; it has the row -Q(u, v) > 0 for any
+two of them, so all of them lie in one nappe, called the future.  For vectors x, y with Q > 0:  x > y  when  x = m y + b  with m > 0 and b in the open future cone.  Then  Q(x, y) > t_x t_y:  on the segment from m y to x the form Q is
+positive (concave, positive at both ends), and two vectors with Q > 0 in the plane of y and b, where Q has the signature (1, 1), satisfy |Q(x, y)| >= t_x t_y, with > when they are independent (x and m y differ by b, Q(b, b) < 0, so x is no multiple of y).  ">" is transitive (the cone is convex),
+and x > y gives -y > -x.  Start: an inner point u = a X + b Y on a crossing line, X, Y outside, a, b != 0 with constant signs:  sign(a) X = (u + |b| (-sign(b) Y)) / |a|  >  -sign(b) Y.  The rows o use the transitive closure.
 The minors are polynomials in g whose coefficients have one sign (checked), so their absolute values are polynomials with coefficients > 0.
 Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY and g.  At a drawing the left side is > 0: the case has no drawing.
 The file stores the rows and monomials only; they determine the m up to a common factor, which are computed here (python-flint) and then checked with integer arithmetic.
@@ -34,7 +40,7 @@ class Bad(Exception): pass
 class Rows:
     """the rows of a case, built when they are asked for"""
     def __init__(s, order, rows, cross):
-        s.H = PV.planes(order, subdiv.I4); s.X = {t: PV.cofactor([s.H[c] for c in t]) for t in TRI}; s.lin, _ = PV.valid_rows(rows); s.cross = cross; s.side = {}; s.F = {}; s.lines = {}
+        s.H = PV.planes(order, subdiv.I4); s.X = {t: PV.cofactor([s.H[c] for c in t]) for t in TRI}; s.lin, _ = PV.valid_rows(rows); s.cross = cross; s.side = {}; s.F = {}; s.lines = {}; s.raw = rows; s.rel = None
         for sg, a, b in s.lin:
             if a == b:
                 if s.side.setdefault(a, sg) != sg: raise Bad('a point on both sides')
@@ -79,6 +85,26 @@ class Rows:
             if v: return v
         return None if crossing else next((sg for sg, x, y in s.lin if (x, y) == (a, b)), None)
 
+    def front(s):
+        """the order: {(X, s_X, Y, s_Y)} with s_X X > s_Y Y"""
+        if s.rel is None:
+            for S in itertools.combinations(range(6), 4): s.minor(S)                                              # constant signs: the coefficients a, b below are quotients of minors
+            one = lambda v: len(v) in (1, 2) and v[0][0] == -1 and all(z[2] in (1, -1) for z in v) and (len(v) == 1 or type(v[1][0]) is int and v[1][0] >= 0)
+            I = [v for sg, v, w in s.raw if sg == -1 and v == w and one(v)]; have = {frozenset((v, w)) for sg, v, w in s.raw if sg == -1}; R = set(); V = {t: [val(p) for p in s.X[t]] for t in TRI}
+            if any(v != w and frozenset((v, w)) not in have for v in I for w in I): raise Bad('inner points without a common nappe')
+            for e in s.cross:
+                Z = [t for t in TRI if set(e) <= set(t)]; i, j = next((i, j) for i, j in itertools.combinations(range(4), 2) if V[Z[0]][i] * V[Z[1]][j] != V[Z[0]][j] * V[Z[1]][i]); w = lambda a, b: V[a][i] * V[b][j] - V[a][j] * V[b][i]
+                for u in (u for u in I if all(tuple(z[1]) in Z for z in u)):
+                    for x, y in itertools.combinations([t for t in Z if s.side.get(t) == 1], 2):                        # w(x, y) p = w(p, y) x + w(x, p) y  for the points p of the line
+                        a = {sign(z[2] * w(tuple(z[1]), y) * w(x, y)) for z in u} - {0}; b = {sign(z[2] * w(x, tuple(z[1])) * w(x, y)) for z in u} - {0}
+                        if len(a) == len(b) == 1: a, b = a.pop(), b.pop(); R |= {(x, a, y, -b), (y, b, x, -a)}
+            while True:
+                N = {(x, a, z, c) for x, a, y, b in R for y2, b2, z, c in R if (y, b) == (y2, b2)} - R
+                if not N: break
+                R |= N
+            s.rel = R
+        return s.rel
+
     def linear(s, f):
         """a linear inequality in the t: ({point: polynomial}, side)"""
         if f[0] == 't':
@@ -122,6 +148,12 @@ class Rows:
                 if len(e) != 2 or tuple(sorted(e)) in s.cross: raise Bad('no common line of a pair that does not cross')
                 if s.side.get(a) != 1 or s.side.get(b) != 1: raise Bad('a point of a disjoint line without the row that it is outside')
                 out = {**s.q(a, b, sg), **s.y(a, b)}
+            elif k == 'o':
+                if s.side.get(a) != 1 or s.side.get(b) != 1 or not any((a, x, b, x * sg) in s.front() or (b, x, a, x * sg) in s.front() for x in (1, -1)): raise Bad('points that the order does not compare')
+                out = {**s.q(a, b, sg), **{n: scal(z, -1) for n, z in s.y(a, b).items()}}
+            elif k == 'i':
+                if s.side.get(a) != -1 or s.side.get(b) != -1 or (sg, *min((a, b), (b, a))) not in s.lin: raise Bad('two points inside without the sign of Q(X, Y)')
+                out = {**s.q(a, b, sg), **{n: scal(z, -1) for n, z in s.y(a, b).items()}}
             else: raise Bad('unknown row')
         s.F[r] = {n: z for n, z in out.items() if z}; return s.F[r]
 
@@ -136,7 +168,7 @@ def name(r):
 
 def flip(r):
     """the row of the mirror case: a triple point of plane 5 changes its sign"""
-    if r[0] in 'lcn': return (*r[:3], r[3] * (-1) ** ((5 in r[1]) + (5 in r[2])))
+    if r[0] in ('l', 'c', 'n', 'o', 'i'): return (*r[:3], r[3] * (-1) ** ((5 in r[1]) + (5 in r[2])))
     return r
 
 
@@ -201,7 +233,7 @@ def verify(i, A):
     """error text or None"""
     try:
         with gzip.open(f'{CERTDIR}/{i}.json.gz', 'rt') as f: D = json.load(f)
-    except (OSError, EOFError, ValueError): return 'no readable certificate file'
+    except Exception: return 'no readable certificate file'                    # also zlib.error, RecursionError
     if type(D) is not dict or D.get('id') != i or D.get('class') != 'tangent' or not D.get('parts'): return 'id / class mismatch'
     subdiv.VSPLIT = 0; res = []
     for q in D['parts']:
@@ -216,7 +248,7 @@ if __name__ == '__main__':
     ids = [int(l) for l in sys.stdin if l.strip()]; B = hyp_lp.blocks(ids, 6); bad = 0
     for i in ids:
         try: err = verify(i, B[i])
-        except (AttributeError, KeyError, TypeError, ValueError, IndexError, AssertionError, ZeroDivisionError) as e: err = f'{type(e).__name__}: {e}'
+        except Exception as e: err = f'{type(e).__name__}: {e}'
         if err: bad += 1; print(i, 'NOT verified:', err, file=sys.stderr)
         else: print(6, i, 'tangent', flush=True)
     sys.exit(bad > 0)
