@@ -20,6 +20,7 @@ import sys, os, json, gzip, glob, gc, itertools
 from fractions import Fraction
 from math import lcm
 sys.path[:0] = ['.', 'work_qlp']; import hyp_lp, subdiv, prodverify as PV
+if not __debug__: raise SystemExit('colverify: python -O removes the assertions, run without it')
 CERTDIR = os.environ.get('CERTDIR', '../certs/collapse')
 
 
@@ -28,7 +29,9 @@ class Arr:
     """faces of a connected arrangement from C, X, S.  An edge is (c, frozenset of its two end vertices, its number on c); a flag is an edge with a side of its circle; two flags belong to the same corner of a
     face at a vertex of c and y when the edge of c lies on the side t of y, the edge of y on the side s of c, and the flags have the sides s and t"""
     def __init__(s, A):
-        s.C, s.X, s.S = A['C'], A['X'], A['S']; E = s.E = {c: [(c, frozenset((L[k], L[(k + 1) % len(L)])), k) for k in range(len(L))] for c, L in s.C.items()}; up = {(e, t): (e, t) for c in E for e in E[c] for t in (0, 1)}
+        s.C, s.X, s.S = A['C'], A['X'], A['S']
+        if any(len(L) < 2 for L in s.C.values()): raise ValueError('a circle without crossings')
+        E = s.E = {c: [(c, frozenset((L[k], L[(k + 1) % len(L)])), k) for k in range(len(L))] for c, L in s.C.items()}; up = {(e, t): (e, t) for c in E for e in E[c] for t in (0, 1)}
         def find(f):
             while up[f] != f: f = up[f]
             return f
@@ -39,7 +42,8 @@ class Arr:
                     for g in s.at(y, v): up[find((e, s.lies(g, c)))] = find((g, t))
         F = {}
         for f in up: F.setdefault(find(f), []).append(f)
-        s.faces = [frozenset(f) for f in F.values()]; assert len(s.X) - sum(map(len, E.values())) + len(s.faces) == 2, 'not a connected arrangement on the sphere'
+        s.faces = [frozenset(f) for f in F.values()]
+        if len(s.X) - sum(map(len, E.values())) + len(s.faces) != 2: raise ValueError('not a connected arrangement on the sphere')
         s.face = {f: g for g in s.faces for f in g}
 
     def at(s, c, v): return [e for e in s.E[c] if v in e[1]] if len(s.C[c]) > 2 else s.E[c]

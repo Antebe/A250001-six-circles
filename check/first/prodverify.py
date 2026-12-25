@@ -29,6 +29,7 @@ the file is the concatenation of the pieces.  Numbers used more than once may be
 entry j (numpack.py; the identities are checked on the numbers themselves).
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
 import sys, os, json, gzip, itertools, glob, gc
+if not __debug__: raise SystemExit('prodverify: python -O removes the assertions, run without it')
 from fractions import Fraction
 from math import lcm, comb
 import hyp_lp
@@ -854,7 +855,7 @@ def verify_part(A0, p, chiflag, D):
             for term, mu, c in cone['cert']:
                 c = num(c); mu = tuple(mu)
                 if c <= 0 or len(mu) != 4 or any(type(e) is not int or e < 0 for e in mu): return 'bad multiplier', None
-                if not term or term[0] == 'C': return 'cubic term in a cone certificate', None
+                if not term or term[0] in ('C', 'H'): return 'cubic or divisor term in a cone certificate', None      # H (sigma h > 0) is valid below a divisor split only (24 Dec 2026)
                 err, F = TM.get(term)
                 if err: return err, None
                 npos += term[0] not in ('R', 'S')                         # R, S >= 0 only: one strictly positive term is needed
