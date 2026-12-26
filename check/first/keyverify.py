@@ -23,6 +23,7 @@ File: {"id", "class": "keyflow", "nodes": [..]}, every node {"map": B, "key": "+
   "map"     B has no drawing at all (the lists data/arr_6.txt, verified_6.txt, undecided_6.txt);  not for maps with a file of this class, so the files of this class never use each other
   "none"    the key is not one of the keys of B: "perm" = the gauge without it
   "rule"    "pencil": [a, b, dir], "to": the maps after the events.   All events are computed here, and each has to lead to a node before this one.
+  "limit"   "steps", "to", "lemma": a chain of pencils that ends in a position with five triple points that does not exist (limit.py, fivept.py)
 Prints "6 <id> keyflow" for every verified id.      usage: keyverify.py < ids      env CERTDIR (../certs/keyflow)"""
 import sys, os, json, gzip, itertools, subprocess
 sys.path[:0] = ['.', 'work_qlp']
@@ -141,8 +142,8 @@ def create(A, x, y):
     N = {z: w for z, w in A.N.items() if set(z) != {c, d}}; return Arr(G, N)
 
 
-def events(A, k, p):
-    """(can the pencil end without an event, [(Arr or None: not connected, key)])"""
+def events(A, k, p, names=False):
+    """(can the pencil end without an event, [(Arr or None: not connected, key)]);  names: with (kind, circles, sides of the face) before it, for limit.py"""
     a, b, D = p; Fs = A.faces(); sides = {m for m, _ in Fs}; out = []; X = {(c, d) for c in A.G for d in A.G if c != d and A.cross(c, d)}; inner = lambda c, d, e: len({(m[c], m[d], m[e]) for m in sides}) == 8
     if D < 2:
         up = lambda m: (m[a] != m[b]) == (D == 0)                                          # the ball grows at the points of the sphere with these sides
@@ -157,13 +158,13 @@ def events(A, k, p):
         s = 1 if D == 2 else -1; between = lambda m: (m[a] != m[b]) == (D == 2); end = all([c for c, _, _ in F].count(z) == 1 for m, F in Fs if between(m) for z in (a, b))
         allowed = lambda E: b in E and a not in E; into = lambda m: m[b] != ((m[a] == 1) == (D == 2))     # b moves into the face: it is outside and the disk grows there, or inside and the disk shrinks there
         for R in itertools.combinations([c for c in range(6) if c not in (a, b)], 3):
-            if minor(k, (b,) + R) == -s * minor(k, (a,) + R): q = list(k); i = POS[tuple(sorted((b,) + R))]; q[i] = '-' if q[i] == '+' else '+'; out.append((A, norm(q)))
+            if minor(k, (b,) + R) == -s * minor(k, (a,) + R): q = list(k); i = POS[tuple(sorted((b,) + R))]; q[i] = '-' if q[i] == '+' else '+'; out.append((('minor', SUB[i], None), A, norm(q)))
     for m, F in Fs:
         c = [x[0] for x in F]; grow, shrink = (up(m), not up(m)) if D < 2 else (into(m), into(m))
-        if len(F) == 3 and allowed(c): assert len(set(c)) == 3; (shrink if inner(*c) else grow) and out.append((flip(A, F), k))
-        if len(F) == 2 and allowed(c) and shrink: out.append((collapse(A, F), k))
-        if grow: out += [(create(A, x, y), k) for x, y in itertools.combinations(F, 2) if x[0] != y[0] and (x[0], y[0]) not in X and allowed((x[0], y[0]))]
-    return end, [(B if connected(B) else None, q) for B, q in out]
+        if len(F) == 3 and allowed(c): assert len(set(c)) == 3; (shrink if inner(*c) else grow) and out.append((('flip', tuple(sorted(c)), m), flip(A, F), k))
+        if len(F) == 2 and allowed(c) and shrink: out.append((('collapse', tuple(sorted(c)), m), collapse(A, F), k))
+        if grow: out += [(('create', tuple(sorted((x[0], y[0]))), m), create(A, x, y), k) for x, y in itertools.combinations(F, 2) if x[0] != y[0] and (x[0], y[0]) not in X and allowed((x[0], y[0]))]
+    return end, [((n,) if names else ()) + (B if connected(B) else None, q) for n, B, q in out]
 
 
 # ---------------------------------------------------------------- the file
@@ -221,6 +222,14 @@ def nodes(i, ST):
                     if x: break
                 else: raise Bad(f'{B} {k} {p}: an event leads to a map that is not named')
                 if C not in gone and not any((C, carry(q, *y)) in dead for y in x): raise Bad(f'{B} {k} {p}: {C} {carry(q, *x[0])} is not dead')
+        elif w == 'limit':
+            import limit, fivept
+
+            def leads(A, q):
+                x = A and next((x for C in [B] + n['to'] for x in [[(C, *y) for y in isos(A, M[C])]] if x), None)
+                return bool(x) and (x[0][0] in gone or any((C, carry(q, P, O)) in dead for C, P, O in x))
+            try: limit.check(M[B], k, n['steps'], fivept.proved(n['lemma']), leads)
+            except limit.Bad as e: raise Bad(f'{B} {k}: {e}')
         else: raise Bad('unknown reason')
         dead.add((B, k))
     return dead, keys
