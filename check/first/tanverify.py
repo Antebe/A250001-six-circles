@@ -30,16 +30,31 @@ Rows in the 55 products of the ten coefficients of Q (unknowns of their own, T_X
 Rows with squares, written in the coordinates h of a leaf (see below; h = g without a subdivision).  They are not strict either:
   Q2 U [[a, m, c], ...]        Q(U, v)^2 - T_U Q(v, v) >= 0  as in V for any vector v of R^4 whose coordinates are polynomials:  v_a = sum c h^m, integers c
   T2 [X_0, X_1, ...] [[k, m, c], ...]      (sum c h^m t_X_k)^2 >= 0  for points X_k on the same side, multiplied out with y_XY = t_X t_Y and t_X^2 = w Q(X, X)
-Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY, the 55 products and g.  At a drawing the left side is > 0: the case has no drawing.
+Rows in the 220 products of three coefficients of Q (unknowns of their own); f a linear row s | l as in P:
+  M f r                        f times a row r of the kinds P, C, N, F:  both factors are > 0
+  C2 U f [[a, m, c], ...]      f times the row Q2 of U and v:  >= 0, not strict
+  A2 [a, b, ...] [[k, m, c], ...]      -n adj(Q) n = det [[Q, n], [n, 0]] >= 0  for n = sum c h^m n_k, a combination of the planes a, b, ... of the arrangement (n_k: the coefficients of the k-th plane of the list).  The list is a crossing pair or the three planes of an
+                               inside triple point, so all these planes contain a common vector x with Q(x, x) < 0.  Q has the signature (2, 1) on the plane n x = 0 (n != 0), its determinant there is < 0, and it is n adj(Q) n up to a positive factor.  Not strict (n = 0 is possible)
+Certificate of a case: integers m > 0 and monomials g^a with  sum m g^a row = 0  identically in the ten coefficients of Q, the y_XY, the products of two and of three coefficients and g.  At a drawing the left side is > 0: the case has no drawing.
 Subdivision: instead of one identity a case can have a binary tree.  A node is a cone g = M h, h > 0 (root: M = 1; columns of M: the rays v_1 .. v_4); the split (i, j, p, q) with integers p, q > 0 (left out: 1, 1) replaces v_j or v_i by p v_i + q v_j.  g = sum h_k v_k lies in the first half when h_i / p > h_j / q
 (then g = (h_j / q) (p v_i + q v_j) + (h_i - p h_j / q) v_i + ...), in the second when h_i / p < h_j / q; equality can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
+Boxes: instead of one tree a case can have 14 trees of boxes ("boxes").  The four gaps are the inner nodes of a binary tree in their order in which no child is larger than its parent (the largest gap is the root, the same on both sides of it); gaps that are all different, which
+can be assumed as above, belong to exactly one of the 14 binary trees.  For the three edges e of the tree let x_e = (gap of the child) / (gap of the parent), 0 < x_e < 1.  A small change of the drawing also makes every x_e different from the finitely many bounds of the boxes.  Plane 5 = H5 g is the same plane for all multiples of g, so the gap of the root can be 1:  g_i = the product of
+the x_e on the path from the root to i, and every row is a polynomial in x; common powers of the x_e are left out.  A box lo_e < x_e < hi_e (root: 0 .. 1) is halved along one edge e or has an identity:  the sum over (row, j) of  m (hi - x)^(D - n - j) (x - lo)^j row(x)  is 0,
+m > 0, the powers are products over e; n: the degree of the row in x, D: the degree of the leaf.  Rows with squares on a box, with a vector of polynomials v_a = x^(-s_a) sum c (hi - x)^(d_a - j) (x - lo)^j:
+  D r m r' m'      (m r + m' r') / x^k  for two strict rows r, r' of the kinds s, l, P, C, N, F, D, written in x without common powers of the x_e and without a common integer factor, and two polynomials m, m' in x, [[exponents, coefficient], ...],
+                   with coefficients > 0:  a sum of products of positive numbers;  x^k: the common powers of the x_e, which are divided out (at a face x_e = 0 of the cube the two products cancel when k_e > 0).  In a row P on a box the two linear rows, in a row M and in squares C2 the linear row, can be rows D of linear rows
+  Q2 U [[a, s, d, [[j, c], ...]], ...] w       (hi - x)^w1 (x - lo)^w2 (Q(U, v)^2 - T_U Q(v, v)) >= 0;     C2, A2 in the same way (hi and lo with the denominators cleared; w: [[w1, w2] for every edge])
 The file stores the rows and monomials only; they determine the m up to a common factor, which are computed here (python-flint) and then checked with integer arithmetic.
 The mirror case (gaps in reversed order, orientation of plane 5 reversed) is checked with the mirrored certificate.  An arrangement is refuted when every key is refuted in some gauge (all cases of the key).
 Checked here from the arrangement alone: the enumeration of the cases (chi.cases, as for all certificates), that every row is one of those above, the identities.
 Prints "6 <id> tangent" for every verified id (stdout), diagnostics on stderr.      usage: tanverify.py < ids      env CERTDIR"""
 import sys, os, json, gzip, itertools
-from math import lcm
+from math import gcd, lcm
+from fractions import Fraction
 sys.path[:0] = ['.', 'work_qlp']; import hyp_lp, subdiv, qlp, chi, prodverify as PV, flint
+try: import kernel
+except ImportError: kernel = None                                                          # only for the speed
 if not __debug__: raise SystemExit('tanverify: python -O removes the assertions, run without it')
 CERTDIR = os.environ.get('CERTDIR', '../certs/tangent'); TRI = list(itertools.combinations(range(6), 3)); POINT = (3, 5, 7, 11); C1 = {(0, 0, 0, 0): 1}
 val = lambda p, g=POINT: sum(c * g[0] ** e[0] * g[1] ** e[1] * g[2] ** e[2] * g[3] ** e[3] for e, c in p.items())
@@ -170,6 +185,22 @@ class Rows:
         if s.side.get(u) != -1 or not unit(sg): raise Bad('bad row')
         fu, fx, fy = f(u, u), f(u, x), f(u, y); return s.sym((1, fx, fx), (1, fy, fy), (2 * sg, fx, fy), (-1, fu, f(x, x)), (-1, fu, f(y, y)), (-2 * sg, fu, f(x, y)))
 
+    def cub(s, F, R, mul=PV.pmul):
+        """a linear form times a row in the products of two coefficients"""
+        out = {}
+        for m, u in F.items():
+            for (_, a, b), v in R.items(): k = ('QQQ', *sorted((m, a, b))); out[k] = PV.padd(out.get(k, {}), mul(u, v))
+        return out
+
+    def border(s, a, b):
+        """det [[Q, n_a], [n_b, 0]] for the planes a and b:  - sum over i, j of n_b[i] n_a[j] times the cofactor (i, j) of Q"""
+        E = [tuple(C1 if i == j else {} for i in range(4)) for j in range(4)]; q = [[next(n for n, p in enumerate(PV.qrow(x, y)) if p) for y in E] for x in E]; out = {}
+        for i, j in itertools.product(range(4), repeat=2):
+            w = PV.pmul(s.H[b][i], s.H[a][j]); I, J = ([x for x in range(4) if x != y] for y in (i, j))
+            if not w: continue
+            for p in itertools.permutations(range(3)): sg = (-1) ** (i + j + sum(p[x] > p[y] for x, y in ((0, 1), (0, 2), (1, 2)))); k = ('QQQ', *sorted(q[I[x]][J[p[x]]] for x in range(3))); out[k] = PV.padd(out.get(k, {}), w, -sg)
+        return {k: {e: c for e, c in p.items() if c} for k, p in out.items() if any(p.values())}
+
     def bilinear(s, u, a, b):
         """Q(X_u, e_a) Q(X_u, e_b) - Q(X_u, X_u) Q(e_a, e_b) for the unit vectors e_a, e_b"""
         E = [tuple(C1 if i == j else {} for i in range(4)) for j in range(4)]; f = lambda x, y: {n: p for n, p in enumerate(PV.qrow(x, y)) if p}
@@ -196,8 +227,12 @@ class Rows:
         """{unknown: polynomial} of a row"""
         if r in s.F: return s.F[r]
         k = r[0]
+        if k == 'D': raise Bad('a quotient row outside a box')
         if k == 's': out = s.y(r[1], r[1])
         elif k in ('P', 'C', 'N', 'F', 'V'): out = s.quad(r)
+        elif k == 'M':
+            if r[2][0] not in ('P', 'C', 'N', 'F'): raise Bad('bad product')
+            out = s.cub(s.lin1(r[1]), s.get(r[2]))
         elif k == 'p':
             (f, x), (g, y) = s.linear(r[1]), s.linear(r[2]); out = {}
             if x != y: raise Bad('product of inequalities of different sides')
@@ -232,28 +267,49 @@ class Rows:
 def unit(v): return type(v) is int and v in (1, -1)
 
 
-STRICT = frozenset('slcnoipPCNF')                                                                       # the kinds of rows that are > 0; the others (V, Q2, T2, …) count as only >= 0
+STRICT = frozenset('slcnoipPCNFMD')                                                                      # the kinds of rows that are > 0; the others (V, Q2, T2, C2, A2, …) count as only >= 0
 
 
 def name(r):
     """a row name of the file (nested lists, a triple point as '025') as tuples"""
     T = lambda x: tuple(int(c) for c in x); k = r[0]
-    if k in ('p', 'P'): return (k, name(r[1]), name(r[2]))
+    if k in ('p', 'P', 'M'): return (k, name(r[1]), name(r[2]))
+    if k == 'D':
+        if len(r) != 5 or any(not m or len({tuple(e) for e, _ in m}) != len(m) or any(len(e) != 3 or any(type(v) is not int or v < 0 for v in e) or type(c) is not int or c <= 0 for e, c in m) for m in (r[2], r[4])): raise Bad('bad quotient row')
+        return (k, name(r[1]), tuple((tuple(e), c) for e, c in r[2]), name(r[3]), tuple((tuple(e), c) for e, c in r[4]))
     if k in ('C', 'N'): return (k, T(r[1]), T(r[2]))
     if k == 'F': return (k, T(r[1]), T(r[2]), r[3], T(r[4]), r[5])
     if k == 'V': return (k, T(r[1]), T(r[2]), T(r[3]), r[4])
-    if k in ('Q2', 'T2'):
-        P = (T(r[1]),) if k == 'Q2' else tuple(T(x) for x in r[1]); L = tuple((a, tuple(m), c) for a, m, c in r[2]); n = 4 if k == 'Q2' else len(P)
+    if k in ('Q2', 'T2', 'A2'):
+        P = (T(r[1]),) if k == 'Q2' else tuple(T(x) for x in r[1]) if k == 'T2' else T(r[1]); L = tuple((a, tuple(m), c) for a, m, c in r[2]); n = 4 if k == 'Q2' else len(P)
         if len(r) != 3 or not L or not P or any(type(a) is not int or not 0 <= a < n or len(m) != 4 or any(type(v) is not int or v < 0 for v in m) or type(c) is not int for a, m, c in L): raise Bad('bad row with squares')
         return (k, P, L)
+    if k == 'C2':
+        if len(r) != 4: raise Bad('bad row with squares')
+        return (k, *name(['Q2', r[1], r[3]])[1:], name(r[2]))
     if k in ('d', 'r'): return (k, T(r[1]), T(r[2]), T(r[3]), T(r[4]))
     return (k, T(r[1])) if k in ('s', 't') else (k, T(r[1]), T(r[2]), r[3])
+
+
+def boxname(r):
+    """the name of a row on a box: a row with squares gets (kind, points, ((a, s, d, ((j, c), ...)), ...), w[, linear row])"""
+    k = r[0]
+    if k not in ('Q2', 'A2', 'C2'): return name(r)
+    P, V, w = r[1], r[-2], r[-1]; P = tuple(int(c) for c in P); P = (P,) if k != 'A2' else P; I3 = lambda v: len(v) == 3 and all(type(z) is int for z in v); n = len(P) if k == 'A2' else 4
+    if len(r) != 4 + (k == 'C2') or not P or len(w) != 3 or any(len(z) != 2 or any(type(y) is not int or y < 0 for y in z) for z in w) or not V or len({v[0] for v in V}) != len(V): raise Bad('bad row with squares')
+    for a, s, d, L in V:
+        if type(a) is not int or not 0 <= a < n or not I3(s) or not I3(d) or not L or any(not I3(j) or any(not 0 <= y <= z for y, z in zip(j, d)) or type(c) is not int for j, c in L): raise Bad('bad row with squares')
+    return (k, P, tuple((a, tuple(s), tuple(d), tuple((tuple(j), c) for j, c in L)) for a, s, d, L in V), tuple(map(tuple, w)), *([name(r[2])] if k == 'C2' else []))
 
 
 def flip(r):
     """the row of the mirror case: a triple point of plane 5 changes its sign  (Q2: U occurs twice; T2: t_X does not depend on the sign; the coordinates and h stay)"""
     if r[0] in ('l', 'c', 'n', 'o', 'i'): return (*r[:3], r[3] * (-1) ** ((5 in r[1]) + (5 in r[2])))
-    if r[0] == 'P': return ('P', flip(r[1]), flip(r[2]))
+    if r[0] in ('P', 'M'): return (r[0], flip(r[1]), flip(r[2]))
+    if r[0] == 'D': return (r[0], flip(r[1]), r[2], flip(r[3]), r[4])
+    if r[0] == 'C2': return (*r[:-1], flip(r[-1]))
+    if r[0] == 'A2' and len(r) == 4: return (*r[:2], tuple((a, s, d, tuple((j, -c) for j, c in L) if r[1][a] == 5 else L) for a, s, d, L in r[2]), r[3])
+    if r[0] == 'A2': return (*r[:2], tuple((k, m, -c if r[1][k] == 5 else c) for k, m, c in r[2]))
     if r[0] == 'F': return (*r[:3], r[3] * (-1) ** (5 in r[2]), r[4], r[5] * (-1) ** (5 in r[4]))
     if r[0] == 'V': return (*r[:4], r[4] * (-1) ** ((5 in r[2]) + (5 in r[3])))
     return r
@@ -299,21 +355,161 @@ class Pull:
         return {k: q for k, q in out.items() if q}
 
     def get(s, r):
-        if r not in s.F: s.F[r] = s.squares(r) if r[0] in ('Q2', 'T2') else s.pull(s.R.get(r))
+        if r not in s.F: s.F[r] = s.squares(r) if r[0] in ('Q2', 'T2', 'A2') else s.R.cub(s.pull(s.R.lin1(r[3])), s.get(('Q2', *r[1:3]))) if r[0] == 'C2' else s.pull(s.R.get(r))
         return s.F[r]
 
     def squares(s, r):
-        """a row Q2 or T2: sum over i, j of v_i v_j (the row of the pair i, j with g = M h)"""
+        """a row Q2, T2 or A2: sum over i, j of v_i v_j (the row of the pair i, j with g = M h)"""
         k, P, L = r; v = {}; out = {}
         for a, m, c in L: v.setdefault(a, {}); v[a][m] = v[a].get(m, 0) + c
         if k == 'Q2' and s.R.side.get(P[0]) != -1: raise Bad('a square with a point that is not inside')
+        if k == 'A2' and not (len(P) == 2 and P in s.R.cross or len(P) == 3 and s.R.side.get(P) == -1): raise Bad('planes without a known common point inside')
         for i in v:
             for j in v:
-                b = (k, P[0], min(i, j), max(i, j)) if k == 'Q2' else (k, *min((P[i], P[j]), (P[j], P[i])))
-                if b not in s.B: s.B[b] = s.pull(s.R.bilinear(*b[1:]) if k == 'Q2' else s.R.y(*b[1:]))
+                b = (k, P[0], min(i, j), max(i, j)) if k == 'Q2' else (k, *sorted((P[i], P[j])))
+                if b not in s.B: s.B[b] = s.pull({'Q2': s.R.bilinear, 'T2': s.R.y, 'A2': s.R.border}[k](*b[1:]))
                 w = PV.pmul(v[i], v[j])
                 for n, p in s.B[b].items(): out[n] = PV.padd(out.get(n, {}), PV.pmul(w, p))
         return {n: q for n, q in ((n, {e: c for e, c in p.items() if c}) for n, p in out.items()) if q}
+
+
+def trees(a=0, b=4):
+    """the binary trees with the inner nodes a .. b - 1 in this order: (root, left, right)"""
+    return [None] if a >= b else [(r, x, y) for r in range(a, b) for x in trees(a, r) for y in trees(r + 1, b)]
+
+
+def paths(t):
+    """for each of the four gaps the edges on its path from the root; the edges are numbered from the root, left before right"""
+    P = {}; n = itertools.count()
+    def walk(t, up):
+        P[t[0]] = up
+        for c in t[1:]:
+            if c: walk(c, up + (next(n),))
+    walk(t, ()); return [P[i] for i in range(4)]
+
+
+def boxes(L):
+    """[(paths, box, D, columns (row, j))] of the 14 trees of boxes, or None"""
+    out = []; Tr = trees()
+    def walk(t, P, B, depth):
+        if type(t) is not dict or depth > 200: return False
+        if 'split' in t:
+            e = t['split']
+            if type(e) is not int or not 0 <= e <= 2 or len(t['parts']) != 2: return False
+            (l, h), m = B[e], (B[e][0] + B[e][1]) / 2; return all(walk(y, P, B[:e] + (x,) + B[e + 1:], depth + 1) for x, y in zip(((l, m), (m, h)), t['parts']))
+        C = [(boxname(r), tuple(m)) for r, L in t['rows'] for m in L]; D = tuple(t['deg']); out.append((P, B, D, C))
+        return bool(C) and len(set(C)) == len(C) and len(D) == 3 and all(len(m) == 3 and all(type(v) is int and v >= 0 for v in m) for m in [D] + [m for _, m in C]) and any(r[0] in STRICT for r, _ in C)
+    return out if len(L) == len(Tr) == 14 and all(walk(t, paths(Tr[n]), ((Fraction(0), Fraction(1)),) * 3, 0) for n, t in enumerate(L)) else None
+
+
+class Box:
+    """the rows of a case on a box, g_i = the product of the x_e on the path P[i]"""
+    def __init__(s, R, P, B, D): s.R, s.P, s.D, s.F, s.B, s.W = R, P, D, {}, {}, {}; s.b = [(lcm(l.denominator, h.denominator), l, h) for l, h in B]
+
+    def pull(s, row):
+        out = {}
+        for k, p in row.items():
+            q = {}
+            for a, c in p.items(): e = [0, 0, 0]; [e.__setitem__(i, e[i] + v) for v, P in zip(a, s.P) for i in P]; e = tuple(e); q[e] = q.get(e, 0) + c
+            q = {a: v for a, v in q.items() if v}
+            if q: out[k] = q
+        return out
+
+    def weight(s, a, b):
+        """prod_e (q - d x_e)^a_e (d x_e - p)^b_e for the box p / d < x_e < q / d:  a polynomial that is > 0 in the box"""
+        if (a, b) not in s.W:
+            f = {(0, 0, 0): 1}
+            for e, (d, l, h) in enumerate(s.b):
+                for c0, c1, n in ((int(h * d), -d, a[e]), (-int(l * d), d, b[e])):
+                    for _ in range(n):
+                        g = {}
+                        for x, c in f.items():
+                            for y, z in ((x, c0), (x[:e] + (x[e] + 1,) + x[e + 1:], c1)):
+                                if z: g[y] = g.get(y, 0) + c * z
+                        f = {x: c for x, c in g.items() if c}
+            s.W[a, b] = f
+        return s.W[a, b]
+
+    def row(s, r):
+        """(the row r in x without common powers of the x_e and without a common integer factor, its degrees)"""
+        if r not in s.F:
+            k = r[0]; F = {}
+            if k in ('s', 'l'): F = s.pull({('Q', n): p for n, p in s.R.lin1(r).items()})
+            elif k == 'P':
+                f, g = s.row(r[1])[0], s.row(r[2])[0]
+                if any(n[0] != 'Q' for n in (*f, *g)): raise Bad('no linear row')
+                for (_, m), u in f.items():
+                    for (_, n), v in g.items(): add(F, ('QQ', min(m, n), max(m, n)), mul3(u, v))
+            elif k == 'M':
+                if r[2][0] not in ('P', 'C', 'N', 'F'): raise Bad('bad product')
+                f = s.row(r[1])[0]
+                if any(n[0] != 'Q' for n in f): raise Bad('no linear row')
+                F = s.R.cub({n: p for (_, n), p in f.items()}, s.row(r[2])[0], mul3)
+            elif k == 'D':
+                for q, m in (r[1:3], r[3:5]):
+                    if q[0] not in ('s', 'l', 'P', 'C', 'N', 'F', 'D'): raise Bad('bad quotient row')
+                    for n, p in s.row(q)[0].items(): add(F, n, mul3(p, dict(m)))
+            else: F = s.pull(s.R.get(r))
+            F = {n: q for n, p in F.items() for q in [{e: c for e, c in p.items() if c}] if q}
+            if not F: raise Bad('an empty row')
+            lo = [min(e[i] for p in F.values() for e in p) for i in range(3)]; d = gcd(*(c for p in F.values() for c in p.values())); s.F[r] = {n: {tuple(v - w for v, w in zip(e, lo)): c // d for e, c in p.items()} for n, p in F.items()}, tuple(max(e[i] for p in F.values() for e in p) - lo[i] for i in range(3))
+        return s.F[r]
+
+    def column(s, r, j):
+        """the row r times its multiplier"""
+        if r[0] in ('Q2', 'A2', 'C2'):
+            if any(j): raise Bad('a multiplier of a row with squares')
+            return s.squares(r)
+        F, n = s.row(r); a = tuple(D - m - b for D, m, b in zip(s.D, n, j))
+        if min(a) < 0: raise Bad('a multiplier of too high degree')
+        w = s.weight(a, j); return {k: mul3(p, w) for k, p in F.items()}
+
+    def squares(s, r):
+        """a row Q2, C2 or A2 with its multiplier (see above)"""
+        k, P, V, w = r[:4]; v = {}; out = {}; b = 'A2' if k == 'A2' else 'Q2'
+        for a, sh, d, L in V:
+            f = {}
+            for j, c in L:
+                for x, z in s.weight(tuple(y - i for y, i in zip(d, j)), j).items(): f[x] = f.get(x, 0) + c * z
+            v[a] = {tuple(y - i for y, i in zip(x, sh)): c for x, c in f.items() if c}
+        if b == 'Q2' and s.R.side.get(P[0]) != -1: raise Bad('a square with a point that is not inside')
+        if b == 'A2' and not (len(P) == 2 and P in s.R.cross or len(P) == 3 and s.R.side.get(P) == -1): raise Bad('planes without a known common point inside')
+        for i in v:
+            for j in v:
+                q = (b, P[0], min(i, j), max(i, j)) if b == 'Q2' else (b, *sorted((P[i], P[j])))
+                if q not in s.B: s.B[q] = s.pull({'Q2': s.R.bilinear, 'A2': s.R.border}[b](*q[1:]))
+                u = mul3(v[i], v[j])
+                for n, p in s.B[q].items():
+                    o = out.setdefault(n, {})
+                    for e, c in mul3(u, p).items(): o[e] = o.get(e, 0) + c
+        if k == 'C2':
+            f = s.row(r[4])[0]
+            if any(n[0] != 'Q' for n in f): raise Bad('no linear row')
+            out = s.R.cub({n: p for (_, n), p in f.items()}, out, mul3)
+        m = s.weight(tuple(z[0] for z in w), tuple(z[1] for z in w)); return {n: mul3(p, m) for n, p in out.items()}
+
+
+def add(F, n, p):
+    """F[n] += p"""
+    o = F.setdefault(n, {})
+    for e, c in p.items(): o[e] = o.get(e, 0) + c
+
+
+def mul3(f, g):
+    """the product of two polynomials {(a, b, c): coefficient}"""
+    out = {}
+    for (a, b, c), u in f.items():
+        for (x, y, z), v in g.items(): k = (a + x, b + y, c + z); out[k] = out.get(k, 0) + u * v
+    return {k: v for k, v in out.items() if v}
+
+
+def boxsystem(R, C):
+    """as system() for a box: the unknowns times the monomials in x"""
+    E = {}
+    for n, (r, j) in enumerate(C):
+        for k, p in R.column(r, j).items():
+            for e, c in p.items(): E.setdefault((k, e), []).append((n, c))
+    return E
 
 
 def system(R, C):
@@ -329,8 +525,15 @@ def holds(E, m): return min(m) > 0 and all(sum(c * m[n] for n, c in L) == 0 for 
 
 
 def multipliers(E, n):
-    """the positive solution of the system (unique up to a factor), or None; its properties are tested by holds()"""
-    q = 2 ** 61 - 1; L = list(E.values()); A = flint.nmod_mat(n, len(L), q); D = [[0] * n for _ in L]
+    """the positive solution of the system (unique up to a factor), or None; its properties are tested by holds(), so how it is found (kernel.py or flint) does not matter"""
+    L = list(E.values())
+    if n > 300 and kernel:
+        a, b, c = zip(*[(j, a, c) for j, l in enumerate(L) for a, c in l]); A = {}
+        for j, i, v in zip(a, b, c): A[j, i] = A.get((j, i), 0) + v
+        A = {k: v for k, v in A.items() if v}; m, why = kernel.solve(kernel.sp.csr_matrix((range(1, len(A) + 1), tuple(zip(*A))), shape=(len(L), n), dtype='int64'), values=list(A.values()))
+        if m: return m
+        if why not in ('lifting', 'digits'): return None
+    q = 2 ** 61 - 1; A = flint.nmod_mat(n, len(L), q); D = [[0] * n for _ in L]
     for j, l in enumerate(L):
         for a, c in l: A[a, j] = (int(A[a, j]) + c) % q; D[j][a] += c
     A, rk = A.rref(); piv = []; j = 0
@@ -353,7 +556,7 @@ def part(A0, p, D):
     for d in D:
         n = index.get((tuple(d['order']), tuple(d['tau']), tuple(d['bits'])))
         if n is None: return 'a case that is not in the enumeration', None
-        try: L = leaves(d)
+        try: L = boxes(d['boxes']) if 'boxes' in d else leaves(d)
         except Bad as e: return str(e), None
         o, t, b, _, rows = cs[n]
         if L is None: return 'bad certificate', None
@@ -362,8 +565,8 @@ def part(A0, p, D):
             if k is None or k in good: continue
             if not PV.frame_agrees(cs[k][0]): return 'frame convention mismatch', None
             R = Rows(cs[k][0], cs[k][4], cross); err = None
-            for x, (M, C) in enumerate(L):
-                try: E = system(Pull(R, M if k == n else M[::-1]), C if k == n else [(flip(r), a) for r, a in C])
+            for x, (M, *B, C) in enumerate(L):                                                                         # M: the matrix of a cone or the paths of the gaps in a tree, B: box and degree
+                try: E = (boxsystem(Box(R, M if k == n else M[::-1], *B), C if k == n else [(flip(r), a) for r, a in C]) if B else system(Pull(R, M if k == n else M[::-1]), C if k == n else [(flip(r), a) for r, a in C]))
                 except Bad as e: err = str(e); break
                 if m[x] is None: m[x] = multipliers(E, len(C))
                 if m[x] is None or not holds(E, m[x]): err = 'the identity has no positive solution'; break
