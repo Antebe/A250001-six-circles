@@ -72,7 +72,7 @@ def circle(q):
 # ---------------------------------------------------------------- the facts
 
 def causal(M, key, Z, T):
-    """{(t, u): the sign of Q(X_t, X_u)}, t < u, for vectors h_i that are negative on the disks.
+    """{(t, u): the sign of Q(X_t, X_u)}, t < u, for vectors h_i that are negative on the disks;  {t: the sign of o' X_t for the multiple of X_t in the future}, t not outside;  k, see below.
     Points of the sphere and of the inside have one multiple in the future: a convex cone, Q(F, F') < 0 for two of its vectors that are not on one ray of the sphere.
     Line.  The circle x (its disk on the left) goes into the disk of y at E and leaves it at L (vectors in the future).  X_xyd = o' m (d(E) L - d(L) E), m > 0, with one sign o' for all x, y, d:  X_xyd is on the line of x and y and d(X_xyd) = 0;
     the sign is the same for all positions of six oriented planes that can be moved into each other with x and y crossing, for d and x, y separately, and it does not change when x and y are exchanged (E and L, and the sign of the cofactors, too).
@@ -115,7 +115,7 @@ def causal(M, key, Z, T):
     for t, u in itertools.combinations(sorted(fut), 2): Q[t, u] = -fut[t] * fut[u]
     for t, a, u, b in rel:
         if t < u: put(Q, (t, u), a * b)
-    return Q
+    return Q, fut, k
 
 
 def parity(t): return (-1) ** sum(x > y for x, y in itertools.combinations(t, 2))
@@ -135,7 +135,7 @@ def facts(i):
             own = {M.G[e[0]][(e[1] + s) % len(M.G[e[0]])][0] for e in F for s in (0, 1)}; w, = [v for v, o, _ in M.G[x] if o == y and v not in own]; j = M.at[w, x]
             Y = next(X[tuple(sorted((x, y, d)))] for d in range(6) if d not in z); q = [Q(Y, Y) * u - 2 * Q(X[z], Y) * v for u, v in zip(X[z], Y)]; assert Q(q, q) == 0 and dot(H[x], q) == 0 == dot(H[y], q)
             for d in set(range(6)) - {x, y}: out['second', x, y, d] = dot(H[d], q) * n, (d,), False, -1 if M.side(x, j, d) else 1
-    for (t, u), s in causal(M, key, Z, T).items(): out['causal', t, u] = Q(X[t], X[u]), t + u, False, s
+    for (t, u), s in causal(M, key, Z, T)[0].items(): out['causal', t, u] = Q(X[t], X[u]), t + u, False, s
     for t in X:
         if t not in Z: out['ball', t] = Q(X[t], X[t]), (), False, -1 if len({tuple(m[x] for x in t) for m in sides}) == 8 else 1
     for x, y in limit.PAIRS: out['pair', x, y] = QD(H[x], H[x]) * QD(H[y], H[y]) - QD(H[x], H[y]) ** 2, (), False, 1 if M.cross(x, y) else -1

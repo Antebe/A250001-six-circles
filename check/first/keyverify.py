@@ -24,6 +24,7 @@ File: {"id", "class": "keyflow", "nodes": [..]}, every node {"map": B, "key": "+
   "none"    the key is not one of the keys of B: "perm" = the gauge without it
   "rule"    "pencil": [a, b, dir], "to": the maps after the events.   All events are computed here, and each has to lead to a node before this one.
   "limit"   "steps", "to", "lemma": a chain of pencils that ends in a position with five triple points that does not exist (limit.py, fivept.py)
+  "degen"   "tree", "to": a tree of pencils whose ends are positions with triple points and touching circles that do not exist (degen.py, touchpt.py)
 Prints "6 <id> keyflow" for every verified id.      usage: keyverify.py < ids      env CERTDIR (../certs/keyflow)"""
 import sys, os, json, gzip, itertools, subprocess
 sys.path[:0] = ['.', 'work_qlp']
@@ -222,13 +223,15 @@ def nodes(i, ST):
                     if x: break
                 else: raise Bad(f'{B} {k} {p}: an event leads to a map that is not named')
                 if C not in gone and not any((C, carry(q, *y)) in dead for y in x): raise Bad(f'{B} {k} {p}: {C} {carry(q, *x[0])} is not dead')
-        elif w == 'limit':
-            import limit, fivept
+        elif w in ('limit', 'degen'):
+            import limit, fivept, degen, touchpt
 
             def leads(A, q):
                 x = A and next((x for C in [B] + n['to'] for x in [[(C, *y) for y in isos(A, M[C])]] if x), None)
                 return bool(x) and (x[0][0] in gone or any((C, carry(q, P, O)) in dead for C, P, O in x))
-            try: limit.check(M[B], k, n['steps'], fivept.proved(n['lemma']), leads)
+            try:
+                if w == 'limit': limit.check(M[B], k, n['steps'], fivept.proved(n['lemma']), leads)
+                else: degen.check((M[B], k, frozenset(), frozenset(), [degen.fresh(set(), set())]), n['tree'], touchpt.proved, leads)
             except limit.Bad as e: raise Bad(f'{B} {k}: {e}')
         else: raise Bad('unknown reason')
         dead.add((B, k))
