@@ -86,9 +86,9 @@ def fraction(x, M):
     return (b, v) if v > 0 else (-b, -v)
 
 
-def solve(G, log=lambda *a: None, most=20000):
-    """(m > 0, ''), (m >= 0, 'zeros') or (None, the reason)"""
-    t0 = time.time(); G = G.tocsr().copy(); G.sum_duplicates(); G.eliminate_zeros(); G = G[np.flatnonzero(np.diff(G.indptr))]; n = G.shape[1]; big = G.data.astype(object)
+def solve(G, log=lambda *a: None, most=20000, values=None):
+    """(m > 0, ''), (m >= 0, 'zeros') or (None, the reason);  values: G has the numbers k = 1, 2, .. of its entries values[k - 1] (integers of any size)"""
+    t0 = time.time(); G = G.tocsr().copy(); G.sum_duplicates(); G.eliminate_zeros(); G = G[np.flatnonzero(np.diff(G.indptr))]; n = G.shape[1]; big = G.data.astype(object) if values is None else np.array([int(values[k - 1]) for k in G.data], object)
     M = np.zeros(G.shape); ro = np.repeat(np.arange(G.shape[0]), np.diff(G.indptr)); M[ro, G.indices] = (big % P).astype(float); o = np.argsort(np.bincount(G.indices, minlength=n), kind='stable'); M = M[:, o]
     rows, piv, free = eliminate(M); log(f'    kernel: {G.shape[0]} x {n}, rank {len(piv)} {time.time() - t0:.1f}s')
     if len(free) != 1: return None, f'rank {len(piv)} of {n}'
