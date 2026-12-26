@@ -40,7 +40,7 @@ Subdivision: instead of one identity a case can have a binary tree.  A node is a
 (then g = (h_j / q) (p v_i + q v_j) + (h_i - p h_j / q) v_i + ...), in the second when h_i / p < h_j / q; equality can be avoided, since the drawings of a case are an open set (all conditions are strict).  A leaf has an identity in h: the rows with g = M h, monomials h^a.
 Boxes: instead of one tree a case can have 14 trees of boxes ("boxes").  The four gaps are the inner nodes of a binary tree in their order in which no child is larger than its parent (the largest gap is the root, the same on both sides of it); gaps that are all different, which
 can be assumed as above, belong to exactly one of the 14 binary trees.  For the three edges e of the tree let x_e = (gap of the child) / (gap of the parent), 0 < x_e < 1.  A small change of the drawing also makes every x_e different from the finitely many bounds of the boxes.  Plane 5 = H5 g is the same plane for all multiples of g, so the gap of the root can be 1:  g_i = the product of
-the x_e on the path from the root to i, and every row is a polynomial in x; common powers of the x_e are left out.  A box lo_e < x_e < hi_e (root: 0 .. 1) is halved along one edge e or has an identity:  the sum over (row, j) of  m (hi - x)^(D - n - j) (x - lo)^j row(x)  is 0,
+the x_e on the path from the root to i, and every row is a polynomial in x; common powers of the x_e are left out.  A box lo_e < x_e < hi_e (root: 0 .. 1) is cut along one edge e at lo_e + (hi_e - lo_e) p / q (split: [e, p, q], 0 < p < q, or e for the middle) or has an identity:  the sum over (row, j) of  m (hi - x)^(D - n - j) (x - lo)^j row(x)  is 0,
 m > 0, the powers are products over e; n: the degree of the row in x, D: the degree of the leaf.  Rows with squares on a box, with a vector of polynomials v_a = x^(-s_a) sum c (hi - x)^(d_a - j) (x - lo)^j:
   D r m r' m'      (m r + m' r') / x^k  for two strict rows r, r' of the kinds s, l, P, C, N, F, D, written in x without common powers of the x_e and without a common integer factor, and two polynomials m, m' in x, [[exponents, coefficient], ...],
                    with coefficients > 0:  a sum of products of positive numbers;  x^k: the common powers of the x_e, which are divided out (at a face x_e = 0 of the cube the two products cancel when k_e > 0).  In a row P on a box the two linear rows, in a row M and in squares C2 the linear row, can be rows D of linear rows
@@ -394,9 +394,9 @@ def boxes(L):
     def walk(t, P, B, depth):
         if type(t) is not dict or depth > 200: return False
         if 'split' in t:
-            e = t['split']
-            if type(e) is not int or not 0 <= e <= 2 or len(t['parts']) != 2: return False
-            (l, h), m = B[e], (B[e][0] + B[e][1]) / 2; return all(walk(y, P, B[:e] + (x,) + B[e + 1:], depth + 1) for x, y in zip(((l, m), (m, h)), t['parts']))
+            e, p, q = t['split'] if type(t['split']) is list and len(t['split']) == 3 else (t['split'], 1, 2)
+            if any(type(v) is not int for v in (e, p, q)) or not 0 <= e <= 2 or not 0 < p < q or len(t['parts']) != 2: return False
+            l, h = B[e]; m = l + (h - l) * Fraction(p, q); return all(walk(y, P, B[:e] + (x,) + B[e + 1:], depth + 1) for x, y in zip(((l, m), (m, h)), t['parts']))
         C = [(boxname(r), tuple(m)) for r, L in t['rows'] for m in L]; D = tuple(t['deg']); out.append((P, B, D, C))
         return bool(C) and len(set(C)) == len(C) and len(D) == 3 and all(len(m) == 3 and all(type(v) is int and v >= 0 for v in m) for m in [D] + [m for _, m in C]) and any(r[0] in STRICT for r, _ in C)
     return out if len(L) == len(Tr) == 14 and all(walk(t, paths(Tr[n]), ((Fraction(0), Fraction(1)),) * 3, 0) for n, t in enumerate(L)) else None
