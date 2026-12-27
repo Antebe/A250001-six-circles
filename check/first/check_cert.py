@@ -8,8 +8,9 @@ check in exact rational arithmetic that
   (3) the leaf boxes cover the whole integer box (reconstructed binary partition).
 No floating point and no LP solver is used.
 usage: angdump3 6 < ids | python3.13 check_cert.py   -> 'id OK nleaves' / 'id FAIL reason'
+env PACKED=../certs/angle/angle_6.jsonl.gz: the certificates are the lines of this file (one per arrangement) instead of certs/<id>.json
 """
-import sys, json
+import sys, os, json, gzip
 from fractions import Fraction as Fr
 sys.argv = sys.argv[:1]
 import angle_cert3 as ac
@@ -71,6 +72,8 @@ def check(A, cert, M=None):
         hi = {int(k.split('#')[1]): Fr(v) for k, v in lf['hi'].items()}
         lam = [Fr(v) for v in lf['lam']]
         if len(lam) != len(rows): return 'multiplier length'
+        if not set(lo) | set(hi) <= set(intvars): return 'leaf box of a variable that is not an integer'
+        if any(v < M.lb[x] for x, v in lo.items()) or any(v > M.ub[x] for x, v in hi.items()): return 'leaf box outside of the range'
         lbs = list(M.lb); ubs = list(M.ub)
         for x, v in lo.items(): lbs[x] = v
         for x, v in hi.items(): ubs[x] = v
@@ -86,8 +89,12 @@ def check(A, cert, M=None):
     return None
 
 if __name__ == '__main__':
+  packed = {}
+  if os.environ.get('PACKED'):
+    for l in gzip.open(os.environ['PACKED'], 'rt'): c = json.loads(l); assert c['id'] not in packed; packed[c['id']] = c
   for A in ac.blocks():
-    try: cert = json.load(open(f'certs/{A["id"]}.json' if A['N'] == 6 else f'certs{A["N"]}/{A["id"]}.json'))
-    except FileNotFoundError: print(A['id'], 'FAIL no-certificate', flush=True); continue
+    try: cert = packed[A['id']] if packed else json.load(open(f'certs/{A["id"]}.json' if A['N'] == 6 else f'certs{A["N"]}/{A["id"]}.json'))
+    except (FileNotFoundError, KeyError): print(A['id'], 'FAIL no-certificate', flush=True); continue
+    if cert['id'] != A['id']: print(A['id'], 'FAIL certificate of another arrangement', flush=True); continue
     r = check(A, cert)
     print(A['id'], 'OK' if r is None else 'FAIL ' + r, len(cert['leaves']), flush=True)

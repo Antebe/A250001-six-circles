@@ -16,9 +16,9 @@ Sign-level certificate: after the steps, one identity has all its terms known, n
 at least one nonzero): impossible for a sum equal to 0.
 Certificate: rows with rational multipliers mu (>= 0 for inequalities) such that sum mu (plus - minus) = 0 and
 sum over strict rows of mu > 0: then 0 = sum mu * (value) > 0, a contradiction.
-usage: angdump3 N < ids | python3.13 lbfp_check.py   (reads certs_lbfp/N_id.json)
+usage: angdump3 N < ids | CERTDIR=../certs/lorentz python3.13 lbfp_check.py   (reads N_id.json.gz or N_id.json; without CERTDIR from certs_lbfp/)
 """
-import sys, json, itertools
+import sys, os, gzip, json, itertools
 from fractions import Fraction
 sys.argv = sys.argv[:1]
 import angle_cert3 as ac
@@ -116,6 +116,7 @@ def check(A, cert, extra=()):
             if ss[ik] in (None, 0) or (unk == [] and ss[ik] == ss[ib]) or (unk and ss[ik] != oth[0]): return 'row: bad minor term'
             want = 1 if len(oth) >= 2 else 0
             if kind == 1 and want != 1: return 'row: strict claimed with a single other term'
+            if kind == 0 and want != 0: return 'row: equality claimed with several other terms'
             if kind == 2: return 'row: fam 1 cannot be kind 2'
         elif r['fam'] == 3:
             pl = [a for a in plus if a != ('Z',)]; mi = [a for a in minus if a != ('Z',)]
@@ -168,8 +169,12 @@ def check_any(A, cert):
     if not covers(assigns): return 'leaves do not cover all sign cases'
     return f'OK (hybrid, {len(assigns)} leaves)'
 
+def load(f, d=os.environ.get('CERTDIR', 'certs_lbfp')):
+    """f.gz (the slimmed certificates in certs/lorentz) or f"""
+    return json.load(gzip.open(f'{d}/{f}.gz', 'rt') if os.path.exists(f'{d}/{f}.gz') else open(f'{d}/{f}'))
+
 if __name__ == '__main__':
     for A in ac.blocks():
-        try: cert = json.load(open(f"certs_lbfp/{A['N']}_{A['id']}.json"))
+        try: cert = load(f"{A['N']}_{A['id']}.json")
         except FileNotFoundError: print(A['id'], 'no certificate'); continue
         print(A['id'], check_any(A, cert), flush=True)
