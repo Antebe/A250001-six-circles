@@ -7,11 +7,12 @@ closed(vars, rows, cert): rows = polynomials as {exponents: coefficient}, cert =
    The solutions of U are an open set (all inequalities are strict), and zero sets of nonzero polynomials have no inner points, so U has no solution at all.  Such a U is a lemma, and lemmas can be used in the proofs after them.
 2. Steps without a choice (settle).  Known signs are put into the other facts.  An alternative with a false literal goes;  a clause without alternatives is a contradiction;  literals that all alternatives have in common hold.
    If all facts of a lemma hold, it is a contradiction;  if all but one hold and this one is a literal, its opposite holds.
+   Every state speaks about one point (all coordinates of it), so a fact stays true after its variable is gone ("elim" in 3):  the state remembers it (old, up), but only for this use of the lemmas.
 3. The tree of a lemma:  0 = the steps without a choice give a contradiction;  ["split", f, A, B] = A for f > 0, B for f < 0;
    ["add", [[f, b, x, e, end], ..], A]: b = n + d X with X = x^e;  z f + w X^j b > 0 is a new fact, where z = +-d and w = +-(highest coefficient of f), j = its power - 1 (end = 1), or z = +-n, w = +-(the constant coefficient), j = 0 (end = 0), and z > 0, w > 0 hold;
    the signs are chosen so that the highest or the constant term cancels.
    ["elim", x, e, J, A]: the variable X = x^e goes.  Every fact f > 0 of degree 1 or 2 in X with known sign of its highest coefficient restricts X;  facts of the kind  a x^d > b  with a, b > 0 are first raised to a power,  a^k x^(dk) > b^k.
-   For every pair of such facts in J (and for small ones not in J, and for X > 0) the clauses of pair() follow;  all facts with x are forgotten, A is the tree for the rest.
+   For every pair of such facts in J (and for small ones not in J, and for X > 0) the clauses of pair() follow;  all facts with x are put aside (only the lemmas can use them), A is the tree for the rest.
 4. pair().  With f = c0 + c1 X + c2 X^2, D = c1^2 - 4 c0 c2, vertex v = -c1/2c2, zeros r- < r+ (when D > 0), the five kinds are
      L: X > n/d,   U: X < n/d  (d > 0);   R: c2 > 0, f > 0, f' > 0, so X > v, and X > r+ if D > 0;   l: c2 > 0, f > 0, f' < 0, so X < v, and X < r- if D > 0;   b: c2 < 0, f > 0, so D > 0 and X lies between the zeros.
    L U: n/d < n'/d'.
@@ -84,9 +85,10 @@ def neg(l): return -l[0], l[1]
 
 
 class State:
-    """sign: {number: +1 or -1};  prod: literals with several factors;  clause: sets of alternatives;  lemmas: the ones that can be used"""
-    def __init__(s, P, lemmas, sign=(), prod=(), clause=()): s.P = P; s.lemmas = lemmas; s.sign = dict(sign); s.prod = set(prod); s.clause = set(clause)
-    def copy(s): return State(s.P, s.lemmas, s.sign, s.prod, s.clause)
+    """sign: {number: +1 or -1};  prod: literals with several factors;  clause: sets of alternatives;  lemmas: the ones that can be used;
+       gone: the variables that are gone;  old: the signs of polynomials with these variables;  up: the state before the last elimination"""
+    def __init__(s, P, lemmas, sign=(), prod=(), clause=()): s.P = P; s.lemmas = lemmas; s.sign = dict(sign); s.prod = set(prod); s.clause = set(clause); s.gone = (); s.old = {}; s.up = None
+    def copy(s): t = State(s.P, s.lemmas, s.sign, s.prod, s.clause); t.gone = s.gone; t.old = dict(s.old); t.up = s.up; return t
     def reduce(s, l):
         g, F = l; R = []
         for n in F:
@@ -114,6 +116,15 @@ class State:
         """does the fact f (a set of alternatives) hold"""
         if any(all(s.value(l) is True for l in a) for a in f): return True
         return len(f) > 1 and any(all(any(b <= a for b in f) for a in c) for c in s.clause)
+    def true(s, l):
+        """does the literal l hold, also with the signs that were put aside"""
+        g, F = s.reduce(l)
+        for n in F:
+            if n in s.old: g *= s.old[n]
+        F = frozenset(n for n in F if n not in s.old); return (g, F) in s.prod if F else g > 0
+    def held(s, f):
+        """does the fact f hold, now or before one of the eliminations"""
+        return s.holds(f) or s.up is not None and (any(all(s.true(l) for l in a) for a in f) or s.up.held(f))
     def shorten(s, A):
         """the clause A with the known signs"""
         B = set()
@@ -148,10 +159,10 @@ class State:
             for U in s.lemmas:
                 open_ = []
                 for f in U:
-                    if len(f) == 1 and len(a := next(iter(f))) == 1 and len(F := (l := next(iter(a)))[1]) == 1 and (g := s.sign.get(next(iter(F)))) is not None:
+                    if len(f) == 1 and len(a := next(iter(f))) == 1 and len(F := (l := next(iter(a)))[1]) == 1 and (g := s.sign.get(n := next(iter(F)), s.old.get(n))) is not None:
                         if g == l[0]: continue
                         open_ = None; break
-                    if not s.holds(f):
+                    if not s.held(f):
                         open_.append(f)
                         if len(open_) > 1: break
                 if open_ is None or len(open_) > 1: continue
@@ -159,6 +170,9 @@ class State:
                 f, = open_
                 if len(f) == 1 and len(a := next(iter(f))) == 1:
                     l = neg(next(iter(a)))
+                    if any(s.P.degree(n, x) for n in l[1] for x in s.gone):
+                        if len(l[1]) == 1: s.old[next(iter(l[1]))] = l[0]; new = True
+                        continue
                     if s.value(l) is None: new = True
                     if not s.add(l): return False
             if not new: return True
@@ -183,7 +197,7 @@ class State:
     def eliminate(s, x, e, J):
         """the state without x, None: a contradiction"""
         P = s.P; t = State(P, s.lemmas, {n: g for n, g in s.sign.items() if not P.degree(n, x)}, [l for l in s.prod if not any(P.degree(n, x) for n in l[1])], [A for A in s.clause if not any(P.degree(n, x) for a in A for l in a for n in l[1])])
-        B = []
+        t.gone = s.gone + (x,); t.old = {**s.old, **{n: g for n, g in s.sign.items() if P.degree(n, x)}}; t.up = s; B = []
         for n in s.sign:
             if not P.degree(n, x): continue
             c = s.form(n, x, e); k = c and s.kind(c, x, e)
