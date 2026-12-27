@@ -2,5 +2,8 @@ import CircleCount.Series
 import CircleCount.Bounds
 import CircleCount.Data
 import CircleCount.Main
+import CircleCount.Statement
+import CircleCount.Angles
+import CircleCount.FiveCircles
 import CircleCount.ProdCert.Sound
 import CircleCount.ProdCert.SoundBox
