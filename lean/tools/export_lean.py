@@ -45,13 +45,13 @@ for ln in open('data/aut_6.txt'):
     orb.append(len({frozenset(g[f] for g in gs) for f in range(F)}))
 real = set(int(l) for l in open('data/verified_6.txt') if l.strip())
 nc = set()
-for fn in ['data/inherit_6.txt', 'data/external_nonreal_6.txt', 'data/flow_nonreal_6.txt', 'data/angle_nonreal_6.txt', 'data/lorentz_nonreal_6.txt', 'data/aux_nonreal_6.txt', 'data/hyp_nonreal_6.txt']:
+for fn in ['data/inherit_6.txt'] + [f'data/{k}_nonreal_6.txt' for k in ('flow', 'angle', 'lorentz', 'hyp', 'qlp', 'prod', 'collapse', 'tangent', 'keyflow')]:     # the classes with certificates
     nc |= set(int(l.split()[1]) for l in open(fn) if l.strip())
 assert not (real & nc)
 st = ''.join('1' if i in real else '2' if i in nc else '0' for i in range(len(orb)))
 assert max(orb) < 60
 orbs = ''.join(chr(48 + o) for o in orb)
-with open('lean/CircleCount/CircleCount/Data.lean', 'w') as f:
+with open('../lean/CircleCount/Data.lean', 'w') as f:
     f.write("import CircleCount.Series\n\nnamespace CircleCount\n\n")
     f.write(f"/-- Burnside term tables, pseudocircles, n ≤ 6 (unoriented). -/\ndef pseudoUN : Tables := {pu}\n\n")
     f.write(f"/-- Burnside term tables, pseudocircles, n ≤ 6 (oriented). -/\ndef pseudoOR : Tables := {po}\n\n")
