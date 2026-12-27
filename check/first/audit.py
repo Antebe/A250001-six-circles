@@ -108,7 +108,7 @@ def one(c, i):
 
 def tasks(c):
     d = CLASS[c][0]; size = lambda i: sum(os.path.getsize(f) for f in glob.glob(f'{d}/{i}.json.gz*')) / 1e9
-    return [(f'{c} {i}', .3 + 10 * size(i), lambda c=c, i=i: one(c, i)) for i in files(d)]
+    return [(f'{c} {i}', 21 if (c, i) == ('prod', 100854) else .3 + 10 * size(i), lambda c=c, i=i: one(c, i)) for i in files(d)]      # 100854: measured
 
 
 def collect(c):
