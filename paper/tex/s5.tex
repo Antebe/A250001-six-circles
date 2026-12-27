@@ -1,0 +1,119 @@
+\section{Exclusion II: angles}\label{sec:angle}
+All angles in this section are measured in units of $\pi$. Suppose that $T$ has a drawing in the plane, with $\infty$ in a chosen face, each circle $k$ with its interior disc $D_k$.
+
+\subsection{Variables and relations}
+For two crossing circles let $\theta_{ij}\in(0,1)$ be the angle of the region $D_i\cap D_j$ at its corners. A region of the two circles with sides $s_i,s_j$ (inside or outside) has the angle $\theta_{ij}$ if $s_i=s_j$ and $1-\theta_{ij}$ otherwise. For an edge of circle $k$ from the vertex $v$ to the next vertex let $\psi_k(v)>0$ be its central angle; so $\sum_v\psi_k(v)=2$. For a vertex $v$ on circles $i,j$ let $\gamma_v$ be the angle from the tangent of the one to the tangent of the other, $\gamma_v\in(0,1)$ or $(1,2)$ according to whether the second circle enters or leaves there; then $\theta_{ij}=|1-\gamma_v|$.
+
+\begin{lemma}\label{lem:triples}
+\begin{enumerate}[label=(\alph*)]
+\item For a Krupp triple $i,j,k$ and each of the eight combinations of sides $s$, the three angles of $s$ have a sum $>1$.
+\item For a NonKrupp triple of pairwise crossing circles exactly one combination $m$ does not occur, and the three angles of the opposite combination $-m$ have a sum $<1$.
+\item If four circles cross pairwise and all triples are Krupp, then their planes bound a compact tetrahedron in $\HH^3$. For each of the three $4$-cycles of its edges the four dihedral angles have a sum $<2$. The sides that define the tetrahedron are determined by the arrangement up to a common change.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The three hyperbolic planes meet in a point $X\in B$. The octant $s$ at $X$ cuts a non-degenerate spherical triangle from a small sphere at $X$; its angles are the dihedral angles, which are the angles of the circles on $\Sph$. (b) The planes meet in $X$ outside the closed ball (possibly at infinity), and there is a hyperbolic plane $E$, the polar plane of $X$, orthogonal to all three. The lines of intersection $L_{ij}$ go through $X$ and meet the ball, hence meet $E$ in $\HH^3$. So $E$ contains three pairwise crossing, not concurrent lines; they bound a triangle whose angles are the dihedral angles, with the sum $<1$. The three lines cut $E$ into seven regions, and the missing eighth combination is the opposite of that of the triangle. The combinations on $\Sph$ are the same, since the planes are orthogonal to $E$. (c) All four triple points lie in $B$ and, generically, are distinct, so they span a compact tetrahedron. Four planes in general position have fifteen regions; the missing combination is the opposite of the tetrahedron, and the tetrahedron does not reach $\Sph$. So exactly the combination of the tetrahedron and its opposite are absent on $\Sph$. The inequality is the condition of Hodgson and Rivin \cite{HodgsonRivin} that a closed curve in the dual has a length $>2\pi$, applied to the $4$-cycle: the exterior angles of the four edges satisfy $\sum(1-\alpha)>2$. (For ideal and hyperideal polyhedra see \cite{RivinIdeal,BaoBonahon}.)
+\end{proof}
+
+Further relations, all of them linear in the variables up to integers:
+\begin{enumerate}[label=(\roman*)]
+\item For every bounded face the exterior angles at its corners and the signed central angles of its edges have the sum $2$ (theorem of turning tangents). An edge counts with $+$ when the face lies in the disc of its circle and with $-$ otherwise.
+\item Fix the direction $\varphi_k(v)$ from the centre of circle $k$ to a vertex $v$. The chord from $v$ to $w$ has the direction $\frac12(\varphi_k(v)+\varphi_k(w))+\frac12$ modulo $2$ after the angles are lifted along the arc. If $v$ and $w$ lie on two circles, both give the same direction modulo $2$.
+\item For $a,b,c$ on circle $k$ and another vertex $v$ that lies with $a$ on one circle and with $b$ on one circle, the argument of the cross-ratio of $a,b,c,v$ is a sum of directions of chords from (ii), and it lies in $(0,1)$ or $(1,2)$ modulo $2$ according to the side of circle $k$ on which $v$ lies.
+\end{enumerate}
+
+\subsection{Certificates}
+The integers in ``modulo $2$'' are bounded because all angles are. A certificate is a tree: at a branching an integer variable $z$ is split into $z\le m$ and $z\ge m+1$, and at each leaf non-negative rational multipliers combine the inequalities and equations to $0>0$ (Farkas' lemma, \cite[ch.~7]{Schrijver}). The checker derives the relations again from the map, tests that the branches exhaust all integers, and adds up in rational arithmetic. This excludes $1\,531$ arrangements. Most of the certificates are small: of the first $1\,525$ found, $999$ use only \cref{lem:triples}, and $1\,306$ use fewer than ten relations.
+
+\begin{example}[the arrangement of five circles with index 331]\label{ex:N51}
+The circles $0,\dots,4$ have, among others, four NonKrupp triples with the following inequalities from \cref{lem:triples}(b):
+\begin{align*}
+\theta_{01}+(1-\theta_{02})+(1-\theta_{12})&<1,&\theta_{02}+(1-\theta_{03})+(1-\theta_{23})&<1,\\
+\theta_{12}+(1-\theta_{14})+(1-\theta_{24})&<1,&\theta_{23}+\theta_{24}+\theta_{34}&<1.
+\end{align*}
+The sum is $\theta_{01}+\theta_{34}-\theta_{03}-\theta_{14}<-2$. But $\theta_{01},\theta_{34}>0$ and $\theta_{03},\theta_{14}<1$. So this arrangement cannot be drawn.
+\end{example}
+
+\section{Exclusion III: signs and logarithms in the Lorentz model}\label{sec:lorentz}
+Let $c_k\in\R^{3,1}$ be the unit vectors of the circles, with $D_k=\{\ip p{c_k}<0\}$, and $p_v$ future null vectors of the vertices. Let $\br{x_1x_2x_3x_4}$ be the determinant.
+
+\begin{lemma}\label{lem:lor}
+\begin{enumerate}[label=(\alph*)]
+\item $\ip{p_u}{p_v}<0$ for $u\ne v$; $\ip{p_v}{c_k}$ is $<0$, $=0$, $>0$ for $v$ inside, on, outside circle $k$.
+\item Let $a,b$ be the two crossings of circles $i,j$. Then $\br{c_i\,c_j\,p_a\,y}=\lambda_a\ip{p_a}y$ for all $y$, with a number $\lambda_a\ne0$ whose sign is given by the orientation of the crossing at $a$; $\lambda_b$ has the other sign.
+\item Let $a,b,d$ be three vertices on circle $k$. Then $\br{p_a\,p_b\,p_d\,y}=\kappa\ip{c_k}y$ for all $y$, with a number $\kappa\ne0$ whose sign is given by the cyclic order of $a,b,d$ on the circle.
+\item For $x_0,\dots,x_4,y\in\R^4$: $\sum_{r=0}^4(-1)^r\br{x_0\cdots\widehat{x_r}\cdots x_4}\ip{x_r}y=0$.
+\item For $a,b,c,d$ in this cyclic order on a circle, $\ip{p_a}{p_c}\ip{p_b}{p_d}>\ip{p_a}{p_b}\ip{p_c}{p_d}$ and $>\ip{p_b}{p_c}\ip{p_d}{p_a}$.
+\item For the two crossings $a,b$ of $i,j$: $|\br{c_i\,c_j\,p_a\,p_b}|\le|\ip{p_a}{p_b}|$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) is clear. (b) The linear form $y\mapsto\br{c_ic_jp_ay}$ is $\ip ny$ with $n\perp c_i,c_j,p_a$. The complement of $\langle c_i,c_j\rangle$ is $\langle p_a,p_b\rangle$, and there only the multiples of $p_a$ are orthogonal to $p_a$. (c) The complement of three independent vectors in $c_k^\perp$ is $\langle c_k\rangle$. (d) is Cramer's rule. (e) If the null vectors are normalized to $p=(q,1)$, $q\in\Sph$, then $-2\ip{p_a}{p_b}=|q_a-q_b|^2$, and Ptolemy's theorem says $|q_aq_c||q_bq_d|=|q_aq_b||q_cq_d|+|q_bq_c||q_dq_a|$. (f) The square of the determinant is the absolute value of the Gram determinant, which is $(1-\ip{c_i}{c_j}^2)\ip{p_a}{p_b}^2$.
+\end{proof}
+
+By (b), (c) the signs of many determinants are known from the map: for instance $\br{c_i\,c_j\,p_a\,c_k}$ has the sign of $-\lambda_a$ if $a$ is inside circle $k$ and that of $\lambda_a$ if it is outside. The signs of $\ip{c_i}{c_j}$ for crossing circles are not given by the map; the proof splits into cases $\ip{c_i}{c_j}>0$, $=0$, $<0$ where necessary. In each relation (d) at most five products occur, and when enough signs are known we get one of the following:
+\begin{itemize}
+\item all terms that are not zero have the same sign: a contradiction;
+\item all terms but one have signs that force the sign of the last one: a new sign;
+\item one term stands alone against the others: its absolute value is larger than that of each other term. This is a strict linear inequality between the logarithms of the $|\br{\cdot}|$ and $|\ip\cdot\cdot|$. Likewise (e) and (f) give linear inequalities for logarithms.
+\end{itemize}
+A certificate is a tree of cases, the derivation of the signs, and at each leaf a contradiction in signs or non-negative rational multipliers with which the inequalities for the logarithms add up to $0>0$. This is a version of the final polynomials of Bokowski and Richter \cite{BokowskiRichter,BokowskiSturmfels}. The checker reads the initial signs from the map, tests every relation, that the cases are complete, and the sum. This excludes $116$ arrangements of six circles and all four of five circles.
+
+\section{Exclusion IV: geodesics in one hyperbolic plane}\label{sec:hyp}
+Choose a circle $c$ of $T$. The two sides of $c$ are Poincar\'e discs. For a circle $i$ that crosses $c$ let $g_i$ be the geodesic with the same two end points on $c$, $\alpha_{ic}$ the angle of the lens $D_i\cap D_c$, and
+\[\rho_{ic}=\log\tan\tfrac{\alpha_{ic}}2 .\]
+
+\begin{lemma}\label{lem:hyper}
+On each side of $c$ the arc of circle $i$ is a curve of constant distance $|\rho_{ic}|$ from $g_i$. In $D_c$ it is displaced from $g_i$ by $-\rho_{ic}$ in the direction to $D_i$, on the other side of $c$ by $+\rho_{ic}$ in the direction to $D_i$.
+\end{lemma}
+\begin{proof}
+In the half-plane model with the end points $0,\infty$ the geodesic is the vertical ray and the arc of circle $i$ is a ray that makes the angle $\alpha$ with the boundary ray on the side of $D_i$. Its distance from the vertical is $|\int_\alpha^{\pi/2}d\vartheta/\sin\vartheta|=|\log\tan(\alpha/2)|$, and for $\alpha<\pi/2$ the displacement is towards $D_i$. On the other side of $c$ the region $D_i\setminus D_c$ has the angle $\pi-\alpha$, and $\log\tan((\pi-\alpha)/2)=-\log\tan(\alpha/2)$.
+\end{proof}
+
+\begin{lemma}\label{lem:offset}
+Let the end points of $i$ and $j$ on $c$ not interleave, $\delta>0$ the distance of $g_i$ and $g_j$, and let $a$ be the displacement of circle $i$ in $D_c$ in the direction to $g_j$, $b$ that of circle $j$ in the direction to $g_i$. Put $u=a+b$. The circles $i,j$ cross in $D_c$ iff $u>\delta$, they cross on the other side of $c$ iff $u<-\delta$, and they are disjoint iff $|u|<\delta$.
+\end{lemma}
+\begin{proof}
+Use the hyperboloid $-x_0^2+x_1^2+x_2^2=-1$ with $g_i=\{x_2=0\}$ and the common perpendicular of $g_i$ and $g_j$ in $x_1=0$. The curve $i$ is
+$x(\tau)=(\cosh a\cosh\tau,\ \cosh a\sinh\tau,\ \sinh a)$. The signed distance $s$ of $x$ from $g_j$, positive on the side of $g_i$, satisfies $\sinh s=x_0\sinh\delta-x_2\cosh\delta$, so along curve $i$
+\[\sinh s=\cosh a\,\sinh\delta\,\cosh\tau-\sinh a\,\cosh\delta .\]
+This has its minimum $\sinh(\delta-a)$ at $\tau=0$ and goes to $+\infty$ at both ends. Curve $j$ is $\{s=b\}$. So the curves cross in $D_c$ iff $\delta-a<b$. On the other side of $c$ the displacements are $-a$ and $-b$, while $\delta$ is the same. Equality would be a tangency.
+\end{proof}
+
+For the distances $\delta_{ij}$ of pairwise disjoint geodesics we use:
+\begin{lemma}\label{lem:four}
+\begin{enumerate}[label=(\alph*)]
+\item If $g_y$ separates $g_x$ from $g_z$, then $\delta_{xz}\ge\delta_{xy}+\delta_{yz}$.
+\item If none of $g_1,g_2,g_3,g_4$ separates two others and they have this cyclic order, then $\delta_{13}+\delta_{24}\ge\delta_{12}+\delta_{34}$ and $\delta_{13}+\delta_{24}\ge\delta_{23}+\delta_{14}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The common perpendicular of $g_x$ and $g_z$ crosses $g_y$. (b) The common perpendicular $a_1a_3$ of $g_1,g_3$ and the one $b_2b_4$ of $g_2,g_4$ lie in the convex region bounded by the four geodesics. The first one separates $g_2$ from $g_4$ in this region, so the two cross in a point $o$. Then $\delta_{13}+\delta_{24}=(|a_1o|+|ob_2|)+(|a_3o|+|ob_4|)\ge\delta_{12}+\delta_{34}$, and in the same way for the other pairing.
+\end{proof}
+
+For each pair $i,j$ with non-interleaved ends the map says whether they cross in $D_c$, outside or not at all, so \cref{lem:offset} gives linear inequalities for the numbers $\delta_{ij}>0$, $\rho_{ic}$, and \cref{lem:four} gives more. A certificate consists of a circle $c$ and non-negative integers that combine them to $0>0$. This excludes $21$ arrangements; nine to eleven inequalities with multipliers $1$ and $2$ suffice in each case, so these proofs can be checked by hand.
+
+\begin{example}[index 67548, $c=2$]\label{ex:hyp}
+The ends of all chords on $c$ are pairwise not interleaved, and the map gives, with $\delta_{ij}$ and $\rho_i=\rho_{i2}$:
+\begin{align*}
+2\times&&-\delta_{01}+\rho_0+\rho_1&>0, & 1\times&&-\delta_{03}-\rho_0+\rho_3&>0,\\
+1\times&&\delta_{05}-\rho_0+\rho_5&>0, & 2\times&&-\delta_{14}-\rho_1+\rho_4&>0,\\
+1\times&&\delta_{34}-\rho_3-\rho_4&>0, & 1\times&&-\delta_{45}-\rho_4-\rho_5&>0,\\
+1\times&&\delta_{03}-\delta_{05}-\delta_{34}+\delta_{45}&\ge0, & 2\times&&\delta_{01}\ge0,\quad 2\times\ \delta_{14}&\ge0.
+\end{align*}
+The seventh one is \cref{lem:four}(b) for the cyclic order $0,4,3,5$. With the multipliers on the left the sum of all left sides is $0$. So $0>0$, and the arrangement has no drawing.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.9,font=\footnotesize]
+\draw[thick] (0,0) circle (1); \node at (0,-1.12) {$c$};
+\draw (-.4998,0) circle (.6198); \draw (.4998,0) circle (.6198);
+\begin{scope}[shift={(-1.1547,0)}]\draw[dashed] (60:.57735) arc (60:-60:.57735);\end{scope}
+\begin{scope}[shift={(1.1547,0)}]\draw[dashed] (120:.57735) arc (120:240:.57735);\end{scope}
+\node at (-.55,.24) {$g_i$}; \node at (.56,.24) {$g_j$};
+\node at (-.45,.73) {$i$}; \node at (.45,.73) {$j$};
+\draw[<->] (-.577,0)--(.577,0); \node[fill=white,inner sep=1pt] at (0,-.02) {$\delta$};
+\end{tikzpicture}
+\caption{Two circles $i,j$ that cross inside $c$; dashed: the geodesics with the same end points on $c$. The displacements from the geodesics $g_i,g_j$ have a sum larger than the distance $\delta$ (\cref{lem:offset}).}\label{fig:hyp}
+\end{figure}

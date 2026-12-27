@@ -1,0 +1,18 @@
+\section{Circles on the sphere}\label{sec:model}
+
+\subsection{Moebius and Lorentz model}
+Stereographic projection carries circles in the plane to circles on $\Sph$ that miss the centre of projection, and conversely. A \emph{drawing} of an arrangement of pseudocircles on $\Sph$ is an equivalent arrangement of circles; an arrangement that has one is \emph{drawable}, otherwise \emph{undrawable}. Moebius transformations carry drawings to drawings.
+
+Let $\R^{3,1}$ be $\R^4$ with the form $\ip xy=x_1y_1+x_2y_2+x_3y_3-x_4y_4$. Points of $\Sph$ correspond to rays of \emph{future null vectors} $p$ ($\ip pp=0$, $p_4>0$). A circle with a chosen side corresponds to a vector $c$ with $\ip cc=1$; its open disc is $\{p:\ip pc<0\}$ and $-c$ belongs to the other side. Two different circles $c,c'$ cross iff $|\ip c{c'}|<1$, touch iff $|\ip c{c'}|=1$; the chosen discs are nested if $\ip c{c'}>1$ and disjoint, or their complements are, if $\ip c{c'}<-1$.
+Equivalently a circle is the intersection of $\Sph$ with a plane that meets the open ball $B$; the interior of $B$ with its chords is the Klein model of $\HH^3$, circles are the boundaries of hyperbolic planes, and circles cross iff the hyperbolic planes do.
+
+\subsection{Combinatorial description}
+Let $T$ be an arrangement of $n\ge 2$ pseudocircles on $\Sph$ whose union is connected. The crossings are the vertices of a $4$-regular plane map; the curves are its straight-ahead walks. Two connected arrangements are equivalent iff their maps are isomorphic as maps on the sphere, reversing the orientation allowed. The faces are open discs. A face with two edges is a \emph{digon}, one with three edges a \emph{triangle}. $\Aut(T)$ is the group of all automorphisms of the map, including those that reverse the orientation.
+
+Three pairwise crossing circles form a \emph{Krupp} triple if all eight combinations of sides occur, that is, if the three planes meet in a point of the open ball; otherwise a \emph{NonKrupp} triple, and then exactly one combination is missing.
+\begin{proof}[Proof of the equivalence]
+If the planes meet in $X\in B$, each of the eight octants at $X$ meets $\Sph$. If they meet in $X\notin \overline B$, let $\varphi$ be an affine function with $\varphi(X)=0$ and $\varphi<0$ on $\overline B$, and write $\varphi=\sum a_i\ell_i$ with the equations $\ell_i$ of the planes. On the octant where $a_i\ell_i\ge0$ for all $i$ we have $\varphi\ge0$, so this octant misses $\Sph$. If the planes have no common finite point, use the point at infinity in the same way. That only one combination is missing follows from \cref{lem:triples}(b).
+\end{proof}
+
+\subsection{Openness}\label{sec:open}
+Fix $T$ with labelled curves. The set $\mathcal D(T)$ of its drawings is an open subset of the manifold $\mathcal C^n$, where $\mathcal C$ is the three-dimensional manifold of circles: all conditions (cross, do not meet, order of crossings) are strict. Hence a drawing can always be assumed to be \emph{generic}: outside any given countable union of proper analytic subsets. In particular no four of the planes have a common point, no triple point of planes lies on $\Sph$, and so on. We use this constantly.

@@ -1,0 +1,82 @@
+\section{Exclusion I: five-circle parts and motions of circles}\label{sec:flow}
+
+\subsection{Inherited cases}\label{sec:inherit}
+If a drawing of $T$ exists, removing a circle gives a drawing of the rest. So $T$ is undrawable if it contains one of the four undrawable arrangements of five circles. A program removes each circle in turn and compares canonical codes; this excludes $4\,652$ arrangements.
+
+\subsection{First events}
+Suppose $T$ (with labelled circles) has a drawing $x$, and let $\Phi_t$, $0\le t<1$, $\Phi_0=\mathrm{id}$, be a motion of the circles of $x$ through circles that cannot stay a drawing of $T$ for all $t$. We look at the first time $t^*$ at which $\Phi_t(x)$ is not a drawing of $T$.
+
+\begin{lemma}[first events]\label{lem:first}
+Assume that the motions act on a manifold $M$ of configurations, depend analytically on $x\in M$ and $t$, and that each $\Phi_t$ is a local diffeomorphism of $M$. Here $M$ is $\mathcal C^n$ or the submanifold in which one circle $C$ passes through one or two given points, not on the other circles. Then the drawing $x$ can be chosen such that at $t^*$ exactly one of the following happens:
+\begin{enumerate}[label=(\alph*)]
+\item three circles have a common point $p$, cross pairwise at $p$, and there is no other coincidence. Just before $t^*$ the three circles bound a small triangle near $p$ which no other circle meets: it is a triangular face of $T$. The arrangement $T'$ obtained by turning over this triangle (\emph{flip}) is drawable;
+\item two circles touch at a point $p$ and there is no other coincidence. Either they cross just before $t^*$ and a digon of $T$ between them \emph{collapses}; or they do not meet before $t^*$, they have edges on a common face of $T$, and a digon is \emph{created}. The arrangement $T'$ after this change is drawable.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The configurations in which three given circles are concurrent, or two given circles touch, form finitely many analytic hypersurfaces of $M$. They are smooth at points where nothing else coincides: the crossing point $p$ of two circles that cross depends analytically on them, and the condition that the third circle passes through $p$ has a non-zero derivative, since one of the three can be moved freely near $p$; the same holds for $\ip c{c'}=\pm1$, $c\ne\pm c'$. Two different hypersurfaces, and the singular points of one, meet in sets of codimension at least $2$. As $(x,t)\mapsto\Phi_t(x)$ is a submersion, the preimage of such a set in $M\times[0,1)$ has codimension at least $2$, and its projection to $M$ is a null set. The drawings form an open set, so there is a drawing $x$ whose path avoids all of them. Hence $y=\Phi_{t^*}(x)$ lies on exactly one hypersurface $E$, at a smooth point.
+
+Near $y$ the complement of $E$ has two sides, and on each of them the arrangement is constant. One side contains $\Phi_t(x)$ for $t<t^*$ close to $t^*$, or, if the path touches $E$ only, still one side consists of drawings of $T$. In case (a) the three circles look near $p$ like three lines in general directions, and the two sides are the two ways to move them apart: a small triangle and the same triangle turned over. No other circle comes near $p$. Both sides are configurations of circles in general position, so the flipped arrangement $T'$ has a drawing. In case (b) the circles look near $p$ like two curves with a simple contact; on one side they cross in two points near $p$ and enclose a small digon, on the other side they do not meet near $p$, hence not at all, since touching circles have no other common point. In the second position the region between them near $p$ belongs to one face. Again both sides consist of circles, so $T'$ is drawable.
+\end{proof}
+
+For each kind of motion we now bound the set of events that can come first. The rule is always the same: \emph{if every event in the list leads to an arrangement that is known to be undrawable (in particular if the list is empty), then $T$ is undrawable.} A list that contains more events than can really occur only makes the rule weaker, not wrong.
+
+To decide the status of $T'$ it is split into connected components. If $T'$ is connected, its code is looked up. Components with at most four circles are drawable, a component with five circles is drawable unless it is one of the four exceptions, and by \cref{lem:components} $T'$ is drawable iff all components are.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.8,font=\footnotesize,>={Stealth[length=2mm]}]
+% flip
+\begin{scope}
+\draw (-1.2,-.5)--(1.2,-.5); \draw (-.9,-.95)--(.35,1.1); \draw (.9,-.95)--(-.35,1.1);
+\draw[<->] (1.5,0)--(2.1,0);
+\begin{scope}[xshift=3.6cm] \draw (-1.2,.6)--(1.2,.6); \draw (-.2,-.95)--(.75,1.1); \draw (.2,-.95)--(-.75,1.1); \end{scope}
+\node at (1.8,-1.5) {flip of a triangle};
+\end{scope}
+\begin{scope}[xshift=8.2cm]
+\draw (-1.2,-.25) .. controls (-.4,.45) and (.4,.45) .. (1.2,-.25); \draw (-1.2,.25) .. controls (-.4,-.45) and (.4,-.45) .. (1.2,.25);
+\draw[<->] (1.5,0)--(2.1,0);
+\begin{scope}[xshift=3.6cm] \draw (-1.2,-.75) .. controls (-.4,-.05) and (.4,-.05) .. (1.2,-.75); \draw (-1.2,.75) .. controls (-.4,.05) and (.4,.05) .. (1.2,.75);\end{scope}
+\node at (1.8,-1.5) {collapse ($\rightarrow$) and creation ($\leftarrow$) of a digon};
+\end{scope}
+\end{tikzpicture}
+\caption{The three first events of \cref{lem:first}.}\label{fig:events}
+\end{figure}
+
+\subsection{Scaling all planes}\label{sec:scale}
+Write the circles of a drawing as $\{x\in\Sph:n_i\cdot x=h_i\}$ with $|n_i|=1$, $|h_i|<1$, all $h_i\ne0$, and replace $h_i$ by $th_i$. The common point of three planes moves on a ray from the centre: it is $tX$.
+
+\emph{Outward} ($t$ from $1$ to $\infty$). Finally some circle $i$ shrinks to a point and would cross nothing just before, for a generic drawing. As $T$ is connected, an event happens before. Points $tX$ and lines leave the ball. So the possible first events are flips of triangles whose circles form a Krupp triple, and collapses of digons.
+
+\emph{Inward} ($t$ from $1$ to $0$). For small $t$ the arrangement is that of the great circles $n_i\cdot x=0$, generic by the choice of the $n_i$: all pairs cross and all triples are Krupp. If $T$ is not of this kind, an event happens; points and lines enter the ball. The possible first events are flips of triangles of NonKrupp triples and creations of digons between two circles that do not cross and have edges on a common face.
+
+These two rules generalize arguments of Felsner and Scheucher \cite{FS1}.
+
+\subsection{Shrinking one circle}\label{sec:shrink}
+Let $s$ be a side of a circle $C$ and $O$ a generic point of the open disc $D_s$ of this side. Shrink $C$ through the pencil of circles with the limit point $O$; the discs $D_t$ decrease from $D_s$ to $O$. At the end $C$ crosses no other circle, but in $T$ it does; so an event happens. Only $C$ moves. The possible first events are:
+\begin{itemize}
+\item flips of triangles on the side $s$ with an edge on $C$;
+\item collapses of digons on the side $s$ with an edge on $C$;
+\item creations of a digon between $C$ and a circle $D$ that lies entirely on the side $s$, where $C$ and $D$ have edges on a common face on the side $s$.
+\end{itemize}
+\begin{proof}
+The small triangle or digon lies ahead of the moving circle, hence on the side $s$. For a digon with $A$ that collapses at $t^*$: if the small arc of $A$ were outside $D_t$ just before $t^*$, then $A$ would lie inside $D_t$ for $t>t^*$, hence inside all earlier, larger discs, and could not cross $C$ before. If a circle not crossing $C$ is touched, it lies in all $D_t$ before.
+\end{proof}
+
+\subsection{Turning one circle towards another}\label{sec:pencil}
+Let $C$ and $A$ cross at $v_1,v_2$. A Moebius transformation puts $v_1=0$, $v_2=\infty$; now $C$ and $A$ are lines through $0$. Turn $C$ about $0$ towards $A$, in one of the two directions, through circles $C_t$ whose angle is $(1-t)\arg C+t\arg A$. The open double sector $W$ between $C$ and $A$ on this side is swept exactly once. If a crossing of two other circles lies in $W$, or a whole circle $D$ that crosses neither $C$ nor $A$, it is hit; so an event happens (this is the condition for the use of the rule). The events lie in $W$: flips and collapses at faces in $W$ that have an edge on $C$ and none on $A$, because $C_t$ meets $A$ only at $v_1,v_2$; and creations with circles that do not cross $C$.
+\begin{proof}
+For a collapse with $D$ the curve $D$ leaves $C_t$. If $D$ locally lies behind $C_{t^*}$ and touches it at $p$, then just before $t^*$ the short arc of $D$ at $p$ is ahead of $C_t$; if $D$ lies locally ahead, it did not meet $C_t$ near $p$ before, and we have a creation. So small digons, like small triangles, lie ahead of $C_t$ near $p\in W$.
+\end{proof}
+
+\subsection{Turning about two crossings or two points of edges}\label{sec:pivot}
+\emph{Pivot.} Let $p\in C\cap A$ and $q\in C\cap B$ be vertices with $A\ne B$ and suppose that $C$ forms no digon with $A$. Turn $C$ about $p$ and $q$. During half a turn $C$ gets every direction at $p$; let $t_1$ be the first time at which it is tangent to $A$ at $p$. Just before $t_1$ the second common point of $C_t$ and $A$ is close to $p$ and no other circle passes near $p$, so $C_t$ and $A$ form a digon at $p$. As $T$ has none, an event has happened before. On one of the two arcs of $C$ between $p$ and $q$ the motion goes to one side of $C$, on the other arc to the other side; the events are flips and collapses at faces with an edge on $C$ on the side swept by this edge, and creations there. Both directions of rotation give a rule.
+
+\emph{Parallel motion.} Let $w$ be a generic point of an edge $e_1$ of $C$. Put $w=\infty$, so that $C$ is a line, and move it in parallel to one side $X$. It passes over everything on this side. If there is a vertex off $C$, or a whole circle, on the side $X$, an event happens. The events are flips and collapses at faces on the side $X$ with an edge on $C$ \emph{other than} $e_1$ (the edge of a small triangle or digon near $p\ne w$ does not contain $w$), and creations on the side $X$, now also at $e_1$.
+
+\emph{Edge pivot.} Let $w_1,w_2$ be generic points of edges $e_1,e_2$ of $C$, possibly $e_1=e_2$. Turn $C$ about them. Half a turn passes over every point other than $w_1,w_2$, so if there is a vertex or a whole circle off $C$, an event happens. Events: flips and collapses at faces with an edge on $C$ other than $e_1,e_2$, on the side swept there, creations at these edges on this side, and creations at $e_1$ and $e_2$ on both sides.
+
+In the pivot motion \cref{lem:first} is used with $M=\mathcal C^n$; the points $p,q$ are found from $C_t$ and $A$, $B$, so $\Phi_t$ is a local diffeomorphism. In the last two motions it is used with $M$ the configurations for which $C$ passes through $w$ or through $w_1,w_2$, fixed points of the sphere; the other circles are free, so the hypersurfaces are smooth in $M$.
+
+\subsection{The fixed point}
+For every arrangement with $n=6$ that is neither drawn nor excluded, all the lists above are computed. Then every arrangement that has a list with only undrawable results is marked as undrawable, and this is repeated until nothing changes. Each new exclusion refers only to earlier ones, so every one has a finite derivation. As a control the program computes the lists for all $600\,662$ drawn arrangements: none of them is excluded by any rule, although for this purpose the known status of all arrangements is used. An error in a rule or in the program for the lists would very likely show here.

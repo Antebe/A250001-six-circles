@@ -1,0 +1,142 @@
+\section{Motions that follow the key}\label{sec:keyflow}
+
+After all methods above $35$ arrangements are left. For each of them only some keys (\cref{sec:keys}) resist. They are treated by motions as in \cref{sec:flow}, but now the pair (arrangement, key) is followed, and the motions include changes of the sphere.
+
+\subsection{Nodes and pencils}
+Orient the planes such that $h_c<0$ on the disc of $c$. A \emph{node} is a pair $(B,\kappa)$ of a labelled arrangement and a key. It is \emph{dead} if $B$ has no drawing with the key $\kappa$. An arrangement is undrawable iff all its keys are dead. Start with a generic drawing of a node and move it along one of the following pencils, $t$ from $0$ to $\infty$.
+
+\emph{Change of the sphere:} the planes stay and $Q_t=Q\pm t\,h_ah_b$ (also $a=b$). The key is constant. The circles $a$ and $b$ stay where they are. At a point where $\pm h_ah_b<0$ the ball grows, where $\pm h_ah_b>0$ it shrinks. So the events concern only circles other than $a,b$: where the ball shrinks, a digon disappears or a triangle with triple point inside the ball is turned over; where it grows, two circles that do not cross and have edges on a common face begin to cross, or a triangle with triple point outside the ball is turned over. (The triple point of three pairwise crossing circles is inside iff the triple is Krupp.)
+
+\emph{Turning a plane:} the sphere stays and $h_b$ becomes $h_b\pm t\,h_a$, $a\ne b$; the circle $b$ moves to $a$ in the pencil of $a$ and $b$. Where $\pm h_a<0$ the disc of $b$ grows, elsewhere it shrinks. Events concern $b$ and not $a$: digons and triangles with an edge on $b$ into which $b$ moves; the creation of a digon with a circle that has an edge on the same face; and, as a new kind, $b$ passes through the triple point of $c,d,e$ outside of the sphere: the minor $\br{b\,c\,d\,e}$ changes its sign, that is, the key changes and the arrangement does not. This is possible only if $\br{bcde}\pm t\br{acde}$ has a zero $t>0$.
+
+As in \cref{lem:first}, the drawings of a node are an open set, so a drawing can be chosen for which the first event is a single one, and its result is a drawing of another node, which is computed.
+
+\begin{lemma}[ends without event]\label{lem:ends}
+If no event happens, one of the following holds for $B$.
+\begin{enumerate}[label=(\alph*)]
+\item $Q_t$ becomes singular at a finite $t$. Then there are two faces of $B$ with opposite sides for all six circles, and the ball grows at both.
+\item $Q_t=Q+t\,h_a^2$, $t\to\infty$. Then every face of $B$ has a partner whose sides differ from it exactly in $a$.
+\item $Q_t=Q\pm t\,h_ah_b$, $t\to\infty$, where $a$ and $b$ do not cross and the ball grows between them. Then all other circles cross pairwise.
+\item $b$ arrives at $a$. Then each face between $a$ and $b$ has exactly one edge of $b$ and one of $a$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $Q_t$ becomes a cone with a vertex $K$, and $\pm h_a(K)h_b(K)<0$, since the value $Q_t(K,K)$ falls to $0$ from a positive one. The vectors $K$ and $-K$ are limits of points of the sphere in projective space, approached from the two parts of the cone; for a generic drawing no plane contains $K$; so near $K$ and near $-K$ there are faces with opposite sides for all circles.
+(b) The ball becomes flat, a neighbourhood of the disc in the plane $h_a=0$. The faces on both sides of $a$ are then given by the regions of this disc cut by the other planes. (c) The ball becomes the wedge between the two planes in which $\pm h_ah_b<0$, and every line meets this wedge. (d) The circle $b$ passes every point between the two circles; any vertex there would be an event, so the faces there are strips across.
+All other pencils of the first kind belong to (a). If $a$ and $b$ cross, $Q$ is indefinite on their line, where $h_ah_b=0$, so for large $t$ the form has signature $(2,2)$. The same is true for $Q-t\,h_a^2$. If $a$ and $b$ do not cross, $Q_t$ is positive definite on their line, and on the $Q$-orthogonal plane it is negative on the two lines $h_a=0$ and $h_b=0$ for all $t$; at first it is also negative between them, on the side of the ball, and if the ball shrinks there it is at the end negative in the other sector only, so in between it is negative definite on this plane.
+\end{proof}
+
+\noindent\textbf{Rule.} \emph{If for some pencil none of the ends (a)--(d) is possible for $B$, and every possible first event leads to a dead node, then $(B,\kappa)$ is dead.}
+
+A certificate for an arrangement is a list of nodes in which each node is dead for a reason that uses only nodes before it. The reasons are:
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{map}] $B$ has been excluded in stage 1. An arrangement that itself needs a key-flow certificate may not be cited, so these $35$ files do not refer to each other.
+\item[\code{none}] $\kappa$ is not among the keys of $B$ in some gauge.
+\item[\code{box}] all cases with the key $\kappa$ in some gauge are refuted by certificates as in \cref{sec:qlp,sec:prod,sec:tangent}.
+\item[\code{rule}] the rule above; the checker computes the ends and all events itself.
+\item[\code{limit}, \code{degen}] a chain or tree of motions which goes on \emph{at} the event and ends in special positions that do not exist (next sections).
+\end{description}
+
+\subsection{Chains that keep triple points}\label{sec:chains}
+Often a rule fails for one event only, the flip of a triangle $z$, because the flipped arrangement has a drawing or is not decided. Then one can stop at the position in which the triangle has shrunk to a point $X_z$ of the sphere and go on from there with a pencil that keeps this triple point.
+
+A \emph{state} is $(A,\kappa,Z)$ with a set $Z$ of triangular faces of $A$ without common vertices. A position realizes it if, for each $z\in Z$, the three circles of $z$ go through one point, there is no other coincidence, the key is $\kappa$, and small changes of $Q$ give $A$ with any chosen subset of $Z$ turned over (the \emph{resolutions}).
+
+\begin{lemma}\label{lem:chain}
+\begin{enumerate}[label=(\alph*)]
+\item For planes in general position and at most five triple points on the sphere, the conditions $Q(X_z,X_z)=0$, $z\in Z$, are independent.
+\item The pencils $Q\pm th_ah_b$ keep the state if each $z\in Z$ contains $a$ or $b$; the pencils $h_b\pm th_a$ keep it if each $z$ that contains $b$ contains $a$.
+\item Let $x$ be the first event of a generic realization of the state under such a pencil. Then $x$, with the same circles and sides, is the first event for every resolution near it. So an event is impossible if it is missing in the list of one resolution or if for one resolution all events of this name lead to dead nodes.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A line meets the sphere in at most two points. So the line through two of the points contains no third one, and for each of five different points there are two planes that together contain the other four and do not contain this one; the product of their equations is a quadratic form that is zero at the four and not at the fifth. (b) Then the points $X_z$ do not move, and $h_ah_b$ is $0$ at $X_z$. (c) By (a) the positions with $Q(X_z,X_z)=0$, $z\in Z$, form a vector bundle over the planes in general position, an irreducible variety. The positions with one more event form subsets of codimension one. If one of these has a point without a second event, then the positions with two events have codimension two in the bundle, and a generic motion does not meet them. The checker finds such points with integer coordinates for each event. So the first event of the motion is alone and transversal, and it is also the first event for all sufficiently small resolutions.
+\end{proof}
+
+Circles that touch at a point $X_z$ are treated as events too (they appear in a resolution as the end of a digon). A chain leads from $(B,\kappa,\emptyset)$ through states with more and more triple points, all other events being impossible, to a state with five triple points. Counting parameters: six circles modulo Moebius transformations have $12$ parameters, five triple points leave $7$.
+
+\emph{The final states} are excluded by explicit coordinates. One of the points $X_z$ is moved to $\infty$; its circles become three lines, two of them the axes of an oblique coordinate system whose angle has the cosine $c$. The other points $X_z$ and all circles are then given by parameters $a,b>0$ and $c,A,B,g,h,k$ (not all of them free), and the following facts are polynomial inequalities: the signs of the minors, the sides of the points, the sides of the second crossings, triple points in or outside the sphere, pairs that cross or not, and signs $Q(X,Y)$ for pairs of triple points. For all combinations of signs of the parameters and of the unknown orientations, either the known signs contradict each other, or there is a sum of products $m\cdot(\text{monomial})\cdot(\text{inequalities})$, $m>0$, without a positive coefficient, which is a contradiction.
+
+\subsection{Trees with triple points and tangencies}\label{sec:degen}
+In the most general form a state is $(A,\kappa,Z,W)$ where also the digons $w\in W$ of $A$ have shrunk to points of contact $T_w$, together with an irreducible component $M$ of the variety $C(Z,W)$ given by
+\[Q(X_z,X_z)=0\ (z\in Z),\qquad \operatorname{disc}(Q|_{L_w})=0\ (w\in W).\]
+It is dead if no generic point of $M$ realizes it. For $Z=W=\emptyset$ this means that the node is dead. Pencils keep the state if in addition each $w$ contains $a$ or $b$ (change of the sphere), or the only $w$ that contains $b$ is $\{a,b\}$ (turning a plane); a pencil is the action of a connected group, so it also keeps the component $M$.
+
+That events come one at a time is now proved in another way. The times of the events are the zeros of polynomials $f_x(t)$ whose coefficients are polynomials with integer coefficients on $M$. If at \emph{one} point of $M$ the resultant of $f_x$ and $f_y$ is not zero modulo a prime, it is not zero at a generic point of $M$. The checker carries sample points modulo a prime for each state, tests at the samples that all pairs $f_x,f_y$ have no common zero and no $f_x$ a double zero, and that the linear forms $R\mapsto R(X_z,X_z),R(T_w,T_w)$ are independent; the last condition says that $C(Z,W)$ is smooth there, so that the sample determines the component, and that all resolutions exist. After an event the new component is found from a simple zero of $f_x$ modulo the prime, which lifts to the $p$-adic integers by Hensel's lemma; if $f_x$ may factor over $M$, a sample is kept for each factor. As in \cref{lem:chain}(c), an event must be in the list of every resolution, and each event leads to a new state, a dead node, or a contradiction.
+
+\emph{The final states} are excluded by explicit parametrizations. Four of the points $X_z$, $T_w$ are taken as a basis $V_0,\dots,V_3$ of future null vectors, $Q(V_i,V_j)=-q_{ij}$ with $q_{ij}>0$; the other points and the circles are constructed one after the other with parameters $x_0,x_1,\dots$, each construction step being a linear equation or the second intersection of a line with the sphere; one condition too many gives an equation $E=0$, which is solved for a parameter that occurs in degree one. The facts are the inequalities named in \cref{sec:chains}, in addition the cyclic order of three points on a circle and the signs of $Q^*$ for disjoint discs, where $Q^*$ is the dual form. They are conditions $p>0$ with $p\in\Z[q,x]$, up to a finite number of unknown signs, over which the proof branches.
+
+\subsection{Inequalities in positive variables}\label{sec:posit}
+What remains are claims of the form: \emph{polynomials $f_1,\dots,f_m$ have no common point $f_i>0$ in the open positive orthant}. The proofs of these claims are trees, checked with integer arithmetic, with the following steps. Each may ignore the zero sets of finitely many non-zero polynomials, since the set of solutions is open.
+\begin{itemize}
+\item Factor all polynomials (the product is tested). A factor with coefficients of one sign has this sign. The facts become statements about signs of factors, and known signs are propagated.
+\item Split by the sign of a polynomial.
+\item Add: from $f>0$ and a factor $b=n+dX$ with known sign form $\alpha f+\beta b>0$, $\alpha,\beta>0$ polynomials, so that the highest or the constant term in $X$ cancels.
+\item Eliminate a variable $X$ in which the relevant facts have degree at most two. Each fact then says that $X$ is above or below a number $n/d$, above the larger zero, below the smaller zero, or between the zeros of a quadratic polynomial. For a pair of a lower and an upper bound the consequence is written without $X$; signs at a zero $(-c_1\pm\sqrt D)/2c_2$ are signs of expressions $P+R\sqrt D$ and are resolved by $P^2$ and $R^2D$.
+\item Close a branch by a contradiction of signs, by a non-negative combination of the facts without positive coefficients, or by a linear combination in the logarithms.
+\end{itemize}
+Lemmas proved in this way can be used later in the same proof.
+
+In total $35$ arrangements are excluded by key flow: $22$ with chains, which end in five different final states (\cref{sec:chains}), and $13$ with trees, which use $24$ final states (\cref{sec:degen}).
+
+\section{Assembly}\label{sec:assembly}
+\subsection{Order of the exclusions}
+\emph{Stage 1.} (1) The four arrangements of five circles; (2) inherited cases; (3) certificates of the classes angle, lorentz, hyp, qlp, prod, collapse, tangent, each of which stands on its own; (4) the flow rules of \cref{sec:flow} to a fixed point, which use (1)--(3). This leaves $35$ arrangements.
+\emph{Stage 2.} (5) The $35$ key-flow certificates, which cite only arrangements excluded in stage 1. After it nothing is left. So no proof uses its own result.
+
+\begin{proof}[Proof of \cref{thm:main}]
+By \cref{sec:enum} there are $609\,423$ connected arrangements of six pseudocircles on the sphere. $600\,662$ of them have a drawing by \cref{sec:draw}. The other $8\,761$ are excluded: the numbers in \cref{tab:classes} count each once and add up to $8\,761$, and
+$600\,662+8\,761=609\,423$. So $\mathcal S_6$ in \cref{prop:count} is the set of drawn arrangements. The sum of $\operatorname{orb}(S)$ over them is $16\,985\,679$. Hence
+\[a(6)=313\,978+16\,985\,679=17\,299\,657.\qedhere\]
+\end{proof}
+If mirror images are distinguished, the same formulas give $34\,441\,813$ arrangements.
+
+\section{What was computed and how it was checked}\label{sec:verify}
+
+\subsection{The complete check}
+All programs and certificates are in one repository \cite{Repo}. The program \code{src/audit.py} starts with the enumeration and repeats everything that the proof needs: the lists for $n\le6$ with their groups, the drawings, all exclusions in the order above, and the count. It does not search for anything and does not use stored results of earlier checks. It was run on 26 December 2026 in a fresh clone (commit \code{4e32e01}) from 21:25 to 23:09 on twelve cores; one certificate needs about $21$ GB of memory. The log is in \code{data/audit\_log\_2026-12-26.txt}. The result was: $0$ undecided, $17\,299\,657\le a(6)\le17\,299\,657$.
+
+To repeat it: \code{bash src/setup\_clone.sh}, then \code{python3.13 src/audit.py JOBS GB}. The versions used were Python 3.13, numpy 2.5.5, scipy 1.18.1, python-flint 0.9.0, sympy 1.14.0, highspy 1.16.1 and a C++17 compiler with GMP.
+
+The SHA-256 sums of the sorted lists of canonical codes begin with \code{cd821a44deae0056} ($n=3$), \code{047e45e306fd2630} ($4$), \code{42deb5e0e449d38b} ($5$), \code{86673db99091e942} ($6$).
+
+\begin{table}[ht]
+\centering\small
+\caption{Certificates in the repository.}\label{tab:certs}
+\begin{tabular}{lrl}\toprule
+class & size & checker (in \code{src/})\\\midrule
+angle & 2.5 MB & \code{check\_cert.py}\\
+lorentz & 7.9 MB & \code{lbfp\_check.py}\\
+hyp & 233 lines & \code{hyp\_cert.py}\\
+qlp & 33 MB & \code{work\_qlp/qverify.py}\\
+prod & 8.6 GB, parts 1.0 GB & \code{work\_qlp/prodverify.py}\\
+collapse & 208 MB & \code{work\_qlp/colverify.py}\\
+tangent & 2.1 MB & \code{work\_qlp/tanverify.py}\\
+keyflow & 3.7 MB & \code{work\_qlp/keyverify.py}\\
+final states & 0.34 MB, 0.9 MB & \code{work\_qlp/touchpt.py}, \code{fivept.py}, \code{posit.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controls}
+\begin{itemize}
+\item \emph{Known values.} The programs give all known values of A250001 and A288559 for $n\le6$ and the published number and list of connected arrangements.
+\item \emph{Flow rules on drawings.} None of the $600\,662$ drawn arrangements is excluded by a flow rule.
+\item \emph{Case lists.} For test sets of true drawings the case of the drawing was always in the list of the program: $1\,800$ of $1\,800$ keys, $650$ of $650$ cases, $2\,867$ drawings for the orientation rules.
+\item \emph{Damaged certificates.} Of $605$ certificates with one random change $599$ were refused. The six accepted changes were looked at: they do not make the certificate wrong (for instance a larger multiplier for a non-negative term that is not needed).
+\item \emph{Certificates for drawable arrangements.} $185$ certificates were offered for another, drawable arrangement close to the original one. All were refused.
+\item \emph{Literature.} For the four arrangements of five circles and for eleven arrangements of six circles that are undrawable by Felsner and Scheucher \cite{FS1} we have certificates of our own, so the proof does not rest on these citations.
+\end{itemize}
+
+\subsection{Formal proof of the last step}
+In the proof assistant Lean 4 \cite{Lean4,Mathlib} we have formalized the count: from the list of the orbit numbers and the lists of drawn and of excluded arrangements the theorem \code{a6\_value} derives $17\,299\,657$. It says: if a set $S$ of arrangements contains all drawn ones and no excluded one, then $313\,978+\sum_{S}\operatorname{orb}=17\,299\,657$. It uses the standard axioms and two evaluations by compiled code (\code{native\_decide}). The correctness of the two lists is \emph{not} part of the formal proof. There is also a checker for the certificates of \cref{sec:prod} with a soundness proof in Lean; it was not run on all of them.
+
+\subsection{What has to be trusted}\label{sec:trust}
+\begin{enumerate}
+\item The lemmas of this text. They were proved by hand and are not formalized.
+\item The programs named in \cref{tab:certs}, the C++ programs for the enumeration, the groups, the drawings, the inheritance and the flow rules, and \code{audit.py}; furthermore Python, the C++ compiler, GMP and FLINT. The factorizations of FLINT are tested by multiplication.
+\item The list of cases in \cref{sec:frame} is made by the same function in the search programs and in the checkers. An error there would not be found by a check of the identities. This is why it was tested with true drawings; an independent program for it would be a useful addition.
+\item The combinatorial data of a chamber, for instance the order of the triple points on a line, are constant in the chamber, and the program reads them at one sample point with floating-point numbers.
+\end{enumerate}
+
+\subsection{What an independent reader could do first}
+Items that give much certainty for little work: an independent enumeration and check of the $600\,662$ drawings (this alone proves the lower bound $a(6)\ge17\,299\,657$); the $21$ certificates of \cref{sec:hyp} and \cref{ex:N51,ex:hand} by hand; an independent program for the flow rules, which with the inherited cases and the certificates of \cref{sec:angle} accounts for $8\,267$ of the $8\,761$ exclusions; then the case list of \cref{sec:frame}.

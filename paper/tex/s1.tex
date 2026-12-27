@@ -1,0 +1,70 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question and the answer}
+An \emph{arrangement of circles} is a finite set of circles in the plane such that any two of them are disjoint or cross in exactly two points and no point lies on three of them.
+Two arrangements are \emph{equivalent} if a homeomorphism of the plane, which may reverse the orientation, takes the union of the first to the union of the second.
+The number of classes with $n$ circles is $a(n)$, sequence A250001 of the OEIS \cite{A250001}. If simple closed curves are allowed in place of circles (\emph{pseudocircles}), the numbers form the sequence A288559 \cite{A288559}.
+The two sequences agree up to $n=4$ and differ from $n=5$ on: $16\,977$ arrangements of five pseudocircles, but only $16\,951$ of five circles.
+
+\begin{theorem}\label{thm:main}
+$a(6)=17\,299\,657$. More precisely, of the $609\,423$ connected arrangements of six pseudocircles on the sphere exactly $600\,662$ can be drawn with circles.
+\end{theorem}
+
+The best upper bound in the OEIS was $17\,419\,623$, which uses only that an arrangement with an undrawable five-circle part is undrawable \cite{A250001}. No lower bound was given there.
+
+The proof is computer-assisted. It has a part done by hand (this text) and a part done by programs (the enumeration, $600\,662$ drawings, about ten gigabytes of certificates and the programs that check them). \Cref{sec:verify} says exactly what is computed, how it was tested and what has to be trusted.
+
+\begin{remark}[Status]\label{rem:status}
+At the date of this text nobody outside the project has read the proof or run the programs. It is stated as a theorem because every step has been carried out and every certificate has been checked by the programs described in \cref{sec:verify}; the lemmas proved by hand below have been read only inside the project.
+\end{remark}
+
+\subsection{Earlier work}
+Gr\"unbaum \cite{Gruenbaum} studied arrangements of curves; Snoeyink and Hershberger \cite{SnoeyinkHershberger} treat sweeps of pseudocircles. Linhart and Ortner \cite{LinhartOrtner} found an arrangement of five pseudocircles that is not realizable with circles. Kang and M\"uller \cite{KangMueller} proved that every arrangement of at most four pseudocircles can be drawn with circles. Felsner and Scheucher \cite{FS1,FS2,FSweb} enumerated the connected arrangements on the sphere up to $n=6$, showed that exactly four of the $984$ connected ones with $n=5$ have no drawing with circles, and treated a number of cases with $n=6$. Their method, to move the planes of the circles and to look at the first change of the arrangement, is the start of our \cref{sec:flow}.
+Deciding whether an arrangement has a drawing is a question about the solvability of polynomial inequalities, and by Mn\"ev's theorem \cite{Mnev} questions of this kind can be as hard as any such system. There is therefore no reason to expect one short method for all cases, and several are used here.
+
+\subsection{Outline}
+\begin{enumerate}
+\item Inversion makes it enough to know, on the sphere, which \emph{connected} arrangements can be drawn; a generating function gives all others (\cref{sec:count}).
+\item All connected arrangements of six pseudocircles on the sphere are listed: $609\,423$ (\cref{sec:enum}).
+\item For $600\,662$ of them there is a drawing with integer data, checked exactly (\cref{sec:draw}).
+\item The other $8\,761$ are excluded one by one (\crefrange{sec:flow}{sec:keyflow}). \Cref{tab:classes} lists the methods.
+\item The two lists are disjoint and complete, so $a(6)$ is determined (\cref{sec:assembly}).
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,box/.style={draw,rounded corners=2pt,align=center,inner sep=5pt,minimum height=9mm},>={Stealth[length=2mm]}]
+\node[box] (e) {connected arrangements of six\\pseudocircles on $\Sph$: $609\,423$};
+\node[box,below left=8mm and -14mm of e] (d) {drawn with circles\\(integers): $600\,662$};
+\node[box,below right=8mm and -14mm of e] (x) {stage 1: eleven methods\\without key flow: $8\,726$};
+\node[box,below=6mm of x] (k) {stage 2: key flow,\\cites stage 1 only: $35$};
+\node[box,below=26mm of d] (c) {counting formula: connected plane classes $16\,985\,679$,\\others $313\,978$, together $a(6)=17\,299\,657$};
+\node[box,left=14mm of c.west,anchor=east,xshift=9mm,yshift=16mm] (f) {at most five\\circles};
+\draw[->] (e) -- (d); \draw[->] (e) -- (x); \draw[->] (x) -- (k); \draw[->] (d) -- (c); \draw[->] (k) |- (c); \draw[->] (f) -- (c.north west);
+\end{tikzpicture}
+\caption{The structure of the proof. The eleven methods are the rows of \cref{tab:classes} above ``keyflow''.}\label{fig:chart}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption{The $8\,761$ arrangements without a drawing, by the method recorded first.}\label{tab:classes}
+\begin{tabular}{llrl}\toprule
+method & idea & number & section\\\midrule
+inherit & contains one of the four bad five-circle arrangements & 4\,652 & \ref{sec:inherit}\\
+shrink & motion of one circle, and pencil, pivot and edge motions & 2\,036 & \ref{sec:flow}\\
+inward & all planes move towards the centre & 41 & \ref{sec:flow}\\
+outward & all planes move away from the centre & 7 & \ref{sec:flow}\\
+angle & linear inequalities between angles & 1\,531 & \ref{sec:angle}\\
+lorentz & signs and logarithms of determinants & 116 & \ref{sec:lorentz}\\
+hyp & distances between geodesics in one hyperbolic plane & 21 & \ref{sec:hyp}\\
+qlp & linear positivity certificates in a projective frame & 66 & \ref{sec:qlp}\\
+prod & quadratic and cubic certificates in the same frame & 173 & \ref{sec:prod}\\
+collapse & certificates for limit positions of one moved circle & 18 & \ref{sec:collapse}\\
+tangent & certificates with lengths of tangents & 65 & \ref{sec:tangent}\\
+keyflow & motions that also follow the signs of the minors & 35 & \ref{sec:keyflow}\\\midrule
+&& 8\,761\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Acknowledgement of tools}
+The programs, the search for certificates and a large part of this text were made with the AI system Claude (Anthropic) under the direction of the author. This is a further reason why an independent reading is wanted.

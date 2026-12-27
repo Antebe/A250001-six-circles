@@ -1,0 +1,169 @@
+\section{A projective frame, and linear certificates}\label{sec:qlp}
+
+\subsection{Frames, chambers, cases}\label{sec:frame}
+From now on the sphere may be any quadric. A drawing is a quadratic form $Q$ on $\R^4$ of signature $(3,1)$ and six linear forms $H_0,\dots,H_5$ (the planes); the sphere is $Q=0$, its interior $Q<0$, and we write $Q(x,y)$ for the symmetric bilinear form. By \cref{sec:open} any four of the planes are linearly independent. So we can choose coordinates such that $H_0,\dots,H_3$ are the coordinate functions and $H_4=(1,1,1,1)$; then
+\[H_5=(a,b,c,d),\qquad 0,a,b,c,d\ \text{pairwise different},\]
+because the $4\times4$ minors of the six forms are, up to signs, $1$, the numbers $a,b,c,d$ and their differences. There are $5!=120$ orders of $0,a,b,c,d$ (\emph{chambers}). In a chamber the differences $g_1,\dots,g_4>0$ of consecutive numbers (\emph{gaps}) are free parameters, and $H_5$ is linear in $g$. The circles may be assigned to the planes $0,\dots,5$ in any way; such a choice is a \emph{gauge}.
+
+Call one of the two nappes of the cone $Q\le0$ \emph{future}. The chosen disc of circle $i$ is the set of the future null vectors with $\tau_iH_i>0$, for a sign $\tau_i=\pm1$. If the other nappe is called future, all $\tau_i$ change; so we can take $\tau_0=1$. For three planes let $X_{abc}$ be the vector of $3\times3$ minors that spans their common line; its entries are polynomials in $g$. It is a \emph{triple point}. The $4\times4$ minors of the planes are, up to sign, $1$ or sums of consecutive gaps, so each has constant sign in a chamber.
+
+\begin{lemma}[inequalities of a case]\label{lem:rows}
+Let a drawing of $T$ lie in a given chamber with signs $\tau$, and let $i,j$ be two circles with the line $L_{ij}$, that is, a plane $\Pi$ through $0$ in $\R^4$. The other four planes cut $\Pi$ into eight sectors.
+\begin{enumerate}[label=(\alph*)]
+\item If $i,j$ do not cross, $Q$ is positive definite on $\Pi$; so $Q(X,X)>0$ for the triple points on $L_{ij}$.
+\item If $i,j$ cross in $v$ and $v'$, the future null vectors of $v$ and $v'$ lie in the sectors in which the signs of $\tau_kH_k$ are the sides of $v$ and $v'$ in $T$ (if there is no such sector, no drawing lies in this chamber with these signs). Let $K$ be the set of the circles $k$ that separate $v$ from $v'$. Then $Q(X_{ijk},X_{ijk})<0$ for $k\in K$ and $>0$ for $k\notin K$, and for $k\in K$ one of $\pm X_{ijk}$, given by the signs, is future.
+\item If $K=\emptyset$, both $v$ and $v'$ lie in one sector, with the boundary rays $P,R$ say. Then $Q(P,P),Q(R,R)>0$, $Q(P,R)<0$, and $P+\lambda R$ is future with $Q<0$ for some $\lambda>0$.
+\item If $u$ and $w$ are future vectors with $Q<0$, then $Q(u,w)<0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The line does not meet the closed ball. (b) The first statement is the definition of $\tau$. The future vectors in $\Pi$ with $Q<0$ form the open angle between the rays of $v$ and $v'$; the ray in $\Pi$ on which $H_k=0$ lies in this angle iff $k$ separates $v$ and $v'$. (c) The angle between $v$ and $v'$ lies inside the sector, so it contains some $P+\lambda R$, and $0>Q(P,P)+2\lambda Q(P,R)+\lambda^2Q(R,R)$ with positive outer terms. (d) is the reversed Cauchy--Schwarz inequality for one nappe.
+\end{proof}
+
+If $K$ consists of all four other circles, the two sectors are opposite, and the angle can lie on either side; one bit per such pair says on which. A \emph{case} is a chamber, a sign vector $\tau$ and these bits; the lemma gives a finite list of inequalities (\emph{rows})
+\[ s\,Q(X,Y)>0,\]
+where $X,Y$ are triple points or vectors $P+\lambda R$. The program lists all cases for which all sectors exist. Each drawing lies in one of them.
+
+\subsection{Orientation}\label{sec:orient}
+Some cases can be dropped because the planes have the wrong orientation.
+
+\begin{lemma}\label{lem:orient}
+Let three circles $x,y,z$ cross $c$ such that their end points on $c$ are in one of the cyclic orders $xxyyzz$ or $xxyzyz$. Then the four planes are independent, and the sign of $\det[H_c,H_x,H_y,H_z]$, multiplied by a sign that can be read from $T$ and $\tau$, is a number $\varepsilon=\pm1$ that is the same for all such $c,x,y,z$ in the drawing.
+\end{lemma}
+\begin{proof}
+In the plane of $c$ let $f_x$ be the equation of the line of $x$, positive on the side that contains the ends of a chord that does not cross $x$; such a chord exists for each of the three lines in both orders. Claim: $\det(f_x,f_y,f_z)\ne0$. If it were $0$, the three lines would go through one point $o$ of the projective plane. For $xxyyzz$ the point $o$ is outside the disc, the chords cut by a pencil are linearly ordered, and the middle one separates the other two; this is another cyclic order. For $xxyzyz$ the chords $y,z$ cross inside at $o$, and then $x$ crosses $y$ inside. The configurations of three chords with a given cyclic order of the ends form a connected set, so the sign of the determinant depends only on the orientation of $c$ and on the order; it changes with the orientation. If each circle $c$ is oriented such that the side $\tau_cH_c>0$ is on its left, seen from outside of the sphere, the sign of $\det[\tau_cH_c,f_x,f_y,f_z]$ is thus one number for all $c$, because oriented circles on the sphere form a connected set. The restriction of $H_x$ to the plane of $c$ is $f_x$ up to a sign that is given by $\tau_x$ and by the side of $x$ on which the ends of the other chord lie in $T$. The remaining sign $\varepsilon$ says whether the coordinates have the orientation of space or not.
+\end{proof}
+
+In a case all these determinants have known signs. Cases for which they do not give the same $\varepsilon$ contain no drawing and are dropped. This was tested with $2\,867$ drawings ($68\,827$ quadruples) without a contradiction.
+
+\subsection{Keys}\label{sec:keys}
+Multiply each form $H_i$ by $\tau_i$ and take the signs of the fifteen $4\times4$ minors of the six oriented planes, up to a common change of all signs. This is the \emph{key} of a case. It depends on the drawing only, not on the gauge. A drawing with the key $\kappa$ lies, in every gauge, in a case with the key $\kappa$. Therefore:
+
+\begin{lemma}\label{lem:gauge}
+$T$ is undrawable if for each key $\kappa$ that occurs in a first gauge there is a gauge in which all cases with the key $\kappa$ (perhaps none) have been refuted.
+\end{lemma}
+
+\subsection{Linear certificates}
+A case is refuted if there are rows $r_m>0$ and polynomials $\sigma_m$ in the gaps $g$ and in the parameters $\lambda$ of \cref{lem:rows}(c), with non-negative coefficients and at least one $\sigma_m\neq0$, such that
+\begin{equation}\label{eq:lin}
+\sum_m\sigma_m\,r_m\equiv0
+\end{equation}
+identically in the ten coefficients of $Q$ and in $g,\lambda$. For a drawing in this case all $g,\lambda$ are positive, and the left side would be positive.
+Often the chamber has to be divided: the cone $\{g>0\}$ is covered by cones $g=Mg'$, $g'>0$, with non-negative integer matrices $M$, and \eqref{eq:lin} is needed for each $M$ with $g'$ in place of $g$. Points on the common boundary of two cones can be ignored: the drawings of a case form an open set, so if there is one, there is one in the interior of a cone.
+
+The checker (i) lists the cases from $T$ alone and requires that the certificate treats exactly these; (ii) tests that the cones cover the chamber, as the leaves of a tree of bisections; (iii) tests \eqref{eq:lin} as an identity of polynomials with rational coefficients. This excludes $66$ arrangements. The multipliers are found by linear programming \cite{HiGHS} with rounding; how they are found is of no importance for the proof.
+
+\section{Products of inequalities}\label{sec:prod}
+
+\subsection{Quadratic terms}
+More arrangements are excluded if the inequalities may be multiplied. We use the following terms, polynomials in the coefficients of $Q$ and in $g$.
+
+\begin{lemma}\label{lem:terms}
+For each drawing in a given case the following are positive, or non-negative where this is said.
+\begin{enumerate}[label=(\alph*)]
+\item Products of two rows.
+\item $D=Q(P,R)^2-Q(P,P)Q(R,R)$ for two triple points $P,R$ on the line of a crossing pair, or both inside the sphere.
+\item $N=Q(P,P)Q(R,R)-Q(P,R)^2$ for two triple points on the line of a non-crossing pair.
+\item For $P,R$ as in \cref{lem:rows}(c) and a future inside vector $X$ (a triple point with sign): $A_1=Q(P,R)Q(X,R)-Q(R,R)Q(X,P)$ and $A_2=Q(P,R)Q(X,P)-Q(P,P)Q(X,R)$.
+\item $Q(X,Z)^2-Q(X,X)Q(Z,Z)\ge0$ for an inside triple point $X$ and any vector $Z$; and squares $\ge0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(b) On the plane spanned by $P,R$ the form is indefinite, since it contains a vector with $Q<0$. (c) There it is positive definite. (d) The numbers $\lambda$ with $Q(P+\lambda R,P+\lambda R)<0$ form an interval of positive numbers with the midpoint $\lambda_0=-Q(P,R)/Q(R,R)$, and there $Q(P+\lambda_0R,X)<0$; multiply by $Q(R,R)>0$ to get $A_1>0$. In the same way the vectors $\mu P+R$ with the midpoint $\mu_0=-Q(P,R)/Q(P,P)$ give $A_2>0$. (e) This is clear if $Q(Z,Z)\ge0$, and otherwise the reversed Cauchy--Schwarz inequality.
+\end{proof}
+
+A certificate for a region of the chamber is an identity
+\begin{equation}\label{eq:prod}
+\sum_m c_m\,\mu_m(g)\,t_m(Q,g)\equiv0,\qquad c_m>0,
+\end{equation}
+in the ten coefficients of $Q$ and in the coordinates of the region, where the $t_m$ are terms of \cref{lem:terms}, at least one of them strictly positive, and the $\mu_m$ are products that are positive in the region. Terms of degree three (a row times a term) are used in some cases. The existence of such identities is suggested by the theorems of Stengle and Handelman \cite{Stengle,Handelman}; we use only that each single identity is a proof.
+
+\subsection{Regions}\label{sec:regions}
+Besides cones, the following subdivision is used. Up to a common factor each vector $g>0$ of four gaps has a \emph{search tree}: the root is the largest gap, the gaps on its left and on its right form two subtrees in the same way. There are $14$ binary trees with four nodes. In the chart of a tree the gap at the root is $1$ and each other gap is the gap of its parent node times a number $x_e\in(0,1]$. So the $14$ cubes $(0,1]^3$ cover the chamber. Each cube is divided into boxes; in a box $\prod[l_e,u_e]$ with $x_e=l_e+(u_e-l_e)y_e$ the multipliers $\mu_m$ are Bernstein products $\prod y_e^{\beta_e}(1-y_e)^{k_e-\beta_e}$. As before it is enough to refute the open boxes.
+
+Three further steps are allowed at a node of the tree of boxes:
+\begin{itemize}
+\item a cut of a box by a plane $y_e=\text{const}$, or by the sign of a polynomial $h$: in one part $h>0$ and in the other $-h>0$ may be used as a factor (the set $h=0$ is thin and can be ignored);
+\item a reflection $y_e\to1-y_e$;
+\item a polynomial chart: a map $w\mapsto g=G(w)$ and a map $\varphi$ from the region to the $w$-space with $G(\varphi(x))=m(x)\,g(x)$ and a polynomial $m>0$; then the region is refuted if a box that contains its image is. These are used where refutations with ordinary boxes would need infinitely many boxes near a point.
+\end{itemize}
+
+\subsection{What is checked}
+For each arrangement the checker finds the cases and their keys from $T$, requires that every key is refuted in some gauge (\cref{lem:gauge}), tests that each term in the file is a term of \cref{lem:terms} for this case, by rebuilding it, that the boxes, cuts and charts cover the chamber, and that \eqref{eq:prod} holds identically, by expansion with integer coefficients. The multipliers $c_m$ are rational numbers, sometimes with thousands of digits. They come from floating-point solutions of linear programs whose support is made exact by $p$-adic lifting (Dixon \cite{Dixon}, with the FLINT library \cite{FLINT}). This excludes $173$ arrangements; the files have $8.6$ GB.
+
+\section{Certificates with lengths of tangents}\label{sec:tangent}
+For triple points put $t_X=\sqrt{|Q(X,X)|}$; outside the sphere this is the length of a tangent from $X$, up to the scale of $X$. Products $y_{XY}=t_Xt_Y$ of points on the same side of the sphere are used as new unknowns next to the coefficients of $Q$.
+
+\begin{lemma}\label{lem:tan}
+Let a drawing lie in a given case and let $X,Y,Z$ be triple points.
+\begin{enumerate}[label=(\alph*)]
+\item If $X,Y$ lie on the same side of the sphere on the line of a crossing pair, then $|Q(X,Y)|>t_Xt_Y$. For $X,Y$ outside, $Q(X,Y)>0$ iff $Q$ has no zero on the segment $\{uX+vY:u,v>0\}$; in this case $t_{uX+vY}>ut_X+vt_Y$ for $u,v>0$.
+\item On the line of a non-crossing pair $|Q(X,Y)|<t_Xt_Y$, and $t$ is a norm: $t_{uX+vY}<|u|t_X+|v|t_Y$ for independent $X,Y$ and $u,v\ne0$.
+\item If $X,Y$ are both inside, then $|Q(X,Y)|>t_Xt_Y$.
+\item For vectors $x,y$ with $Q>0$ write $x\succ y$ if $x=my+b$ with $m>0$ and a future vector $b$ with $Q(b,b)<0$. Then $Q(x,y)>t_xt_y$. The relation is transitive, and $x\succ y$ implies $-y\succ-x$.
+\item If $u=aX+bY$ is a future inside point on the line of a crossing pair, $X,Y$ outside, $a,b\neq0$, then $\sgn(a)X\succ-\sgn(b)Y$.
+\item Let $X$ be outside, and let $u,w$ be vectors whose projections $\pi u,\pi w$ to the $Q$-orthogonal complement of $X$ lie in one nappe of the cone $Q<0$ there. Then $Q(u,X)Q(X,w)-Q(X,X)Q(u,w)>0$. This holds when $u,w$ are future inside vectors, and an inside vector may be replaced by $sY$ if $sY\succ X$ or $sY\succ-X$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $Q$ is indefinite on the line, so $Q(X,Y)^2>Q(X,X)Q(Y,Y)$. If $Q(X,Y)>0$, no vector $uX+vY$ with $u,v>0$ is a zero; if $Q(X,Y)<-t_Xt_Y$, then $u=t_Y,v=t_X$ gives $2t_X^2t_Y^2+2t_Xt_YQ(X,Y)<0$, so there are zeros on the segment. Finally $t_{uX+vY}^2=u^2t_X^2+v^2t_Y^2+2uvQ(X,Y)>(ut_X+vt_Y)^2$. (b) $Q$ is positive definite there. (c) is the reversed Cauchy--Schwarz inequality.
+(d) On the segment from $my$ to $x=my+b$ the form $Q$ is a concave quadratic function of the parameter, since $Q(b,b)<0$, and it is positive at both ends; so it is positive on the segment. The plane of $y$ and $b$ has signature $(1,1)$, and there two independent vectors in the same component of $Q>0$ satisfy $Q(x,y)>t_xt_y$; $x$ is not a multiple of $y$ because $Q(b,b)<0$. If $x=my+b$, $y=m'z+b'$, then $x=mm'z+(mb'+b)$ with a future inside vector $mb'+b$, because the cone is convex. And $-y=\frac1m(-x)+\frac1mb$.
+(e) $\sgn(a)X=\frac1{|a|}\bigl(u+|b|(-\sgn(b)Y)\bigr)$.
+(f) With $T_X=Q(X,X)>0$ we have $Q(\pi u,\pi w)=Q(u,w)-Q(u,X)Q(X,w)/T_X$, and this is negative for two vectors of one nappe. For future inside vectors $z$ we have $Q(\pi z,\pi z)=Q(z,z)-Q(z,X)^2/T_X<0$, and the image of the convex cone of these $z$ is convex and does not contain $0$, so it lies in one nappe. If $sY=\pm mX+z$ with $m>0$ and $z$ future inside, then $\pi(sY)=\pi z$.
+\end{proof}
+
+From the lemma we get \emph{linear} rows in the coefficients of $Q$ and in the $y_{XY}$ (for example $sQ(X,Y)-y_{XY}>0$), products of two linear inequalities between the lengths $t_X$, which are again linear in $Q$ and $y$ (for example $(ut_X+vt_Y-t_Z)\,t_W>0$ with $t_X^2=\pm Q(X,X)$), products of two rows, the quadratic forms of \cref{lem:terms} and of (f), squares of sums $\sum c_kt_{X_k}$ or of rows, and products of three factors of this kind. The coefficients are minors of the planes; the minors are polynomials in $g$ whose coefficients all have one sign, which the checker tests. A certificate is an identity as in \eqref{eq:prod} in the unknowns $Q$, $y$, and $g$, for each region of a subdivision into cones or boxes. The checker rebuilds each row from the case, tests the conditions of the lemma (for (d) it computes the transitive closure of the relations from (e)), and expands the identity. This excludes $65$ arrangements.
+
+\begin{example}[a proof that can be read]\label{ex:hand}
+For the arrangements $293449$, $293540$, $311905$ and $312142$ one key is not refuted by the terms of \cref{lem:terms} that we tried. (In the repository these four are excluded by the method of \cref{sec:collapse}, so the example is not needed for the theorem.) Here is a proof for this key with tangent lengths. In suitable coordinates the planes are
+\[\begin{gathered}
+H_0=x_1,\quad H_1=x_2,\quad H_2=x_3,\quad H_3=x_1+x_4,\\ H_4=-px_1-qx_2+x_3+x_4,\quad H_5=x_2-sx_3+x_4,\end{gathered}\]
+and the key says $s,p,q>0$, $qs<1$. Put $S=1+s$, $P=1+p$, $c=1+q$, $T=1+p+q$, so $cP=T+pq$. The triple points are, with $A=X_{124}=(1,0,0,p)$, $E=X_{012}=(0,0,0,1)$, $E'=X_{024}=(0,1,0,q)$, $F=X_{014}=(0,0,1,-1)$:
+\begin{align*}
+X_{015}&=SE+F, & X_{125}&=A-pE, & X_{123}&=A-PE,\\
+X_{034}&=E'+qF, & X_{045}&=SE'+cF, & X_{245}&=cA-pE',\\
+X_{234}&=qA-PE', & X_{145}&=pX_{015}+SX_{125}, & pX_{045}&=cX_{145}-SX_{245}.
+\end{align*}
+The arrangement and the key give: (i) $X_{123}$ is inside, all other triple points here are outside; (ii) circles $0,1$ cross, with both crossings between $X_{012}$ and $X_{014}$ on the segment without $X_{013}$ and $X_{015}$; (iii) $0,4$ cross between $X_{024}$ and $X_{034}$, on the segment without $X_{014}$, $X_{045}$; (iv) $2,4$ cross between $X_{024}$ and $X_{234}$, without $X_{124},X_{245}$; (v) $4,5$ cross between $X_{145}$ and $X_{245}$, without $X_{045}$, $X_{345}$; (vi) $1,5$ do not cross. Write $t_{012}$ for $t_{X_{012}}$ and so on.
+
+\emph{In plane 1.} By (ii) and \cref{lem:tan}(a), $t_{015}>S\,t_{012}+t_{014}$. By (i) $Q(X_{123},X_{123})<0$, that is $2P\,Q(A,E)>t_{124}^2+P^2t_{012}^2$, hence
+\[t_{125}^2=t_{124}^2+p^2t_{012}^2-2pQ(A,E)<t_{124}^2\bigl(1-\tfrac pP\bigr)+t_{012}^2(p^2-pP)=\tfrac1Pt_{124}^2-p\,t_{012}^2 .\]
+So $t_{125}<t_{124}/\sqrt P$. By (vi) and \cref{lem:tan}(b), $p\,t_{015}\le t_{145}+S\,t_{125}$. Together
+\begin{equation}\label{eq:I}
+t_{145}>p\,t_{014}-\frac{S}{\sqrt P}\,t_{124}.
+\end{equation}
+
+\emph{In plane 4.} From $cF=X_{045}-SE'$ and (iii), since $c/S>q$ because $qs<1$: $c\,t_{014}>t_{045}+S\,t_{024}$. By (v), $p\,t_{045}>c\,t_{145}+S\,t_{245}$. So
+\[t_{145}<p\,t_{014}-\frac Sc\,(p\,t_{024}+t_{245}).\]
+Put $k=Q(X_{245},E')$, $u=t_{245}$, $x=t_{024}$. We have $cA=X_{245}+pE'$ and $cX_{234}=qX_{245}-TE'$. By (iv), $k>ux$. From $Q(X_{234},X_{234})>0$ we get $2qTk<q^2u^2+T^2x^2$, hence
+\[c^2t_{124}^2=u^2+p^2x^2+2pk<u^2\frac{T+pq}T+x^2\,\frac{p(pq+T)}q=\frac{cP}T\Bigl(u^2+\frac{pT}q\,x^2\Bigr).\]
+By (iv) also $Q(X_{234},X_{245})>0$, that is $Tk<qu^2$; with $k>ux$ this gives $Tx<qu$, so $\frac{pT}qx^2<pux$ and $u^2+\frac{pT}qx^2<(u+px)^2$. Therefore $(u+px)^2>\frac{cT}Pt_{124}^2$ and
+\begin{equation}\label{eq:II}
+t_{145}<p\,t_{014}-S\sqrt{\frac T{Pc}}\;t_{124}.
+\end{equation}
+From \eqref{eq:I} and \eqref{eq:II}: $\sqrt{T/(Pc)}<1/\sqrt P$, so $T<c$, that is $1+p+q<1+q$. This is false, so no drawing has this key.
+\end{example}
+
+\section{Limit positions of one circle}\label{sec:collapse}
+Here a motion is combined with certificates. Let $c$ be a circle of $T$ that crosses at least three others and $s$ a side of $c$ such that no digon on this side has an edge on $c$ and no circle that misses $c$ lies on this side.
+
+\subsection{Three steps}
+Suppose there is a drawing with the other five circles in general position.
+\begin{enumerate}
+\item Shrink $c$ on the side $s$ as in \cref{sec:shrink}. The first event is the flip of a triangle; stop when it has shrunk to a point $P_1$, a triple point of two other circles with $c$ through it.
+\item Go on with the circles that touch $c$ at $P_1$, still into the side $s$, until a second triangle has shrunk to a point $P_2\ne P_1$. (This is the idea of the Triangle Collapse Lemma of Felsner and Scheucher \cite{FS1}.)
+\item Turn $c$ about $P_1,P_2$ in one of the two directions until the next event. It is one of the following: a third triangle shrinks to a point; $c$ becomes tangent to a circle through $P_1$ or $P_2$ at this point; or another event (a digon collapses, two of the points come together, and so on) for which we have no certificate.
+\end{enumerate}
+In each step the possible triangles are faces of $T$ on the side $s$ with an edge on $c$, with different apexes; the checker lists all pairs $(T_1,T_2)$ and, for each direction, all events that are possible for the third step.
+
+\subsection{Constraints for the limit}
+Let $X_{T}$ be the triple point of the two circles other than $c$ at the apex of a triangle $T$. In the final position, $Q(X_{T_1},X_{T_1})=Q(X_{T_2},X_{T_2})=0$, and in addition $Q(X_{T_3},X_{T_3})=0$, or, for a tangency of $c$ and $y$ at the point $X_T$, $Q(X_T,X_{cyz})=0$ for all $z$.
+
+\begin{lemma}\label{lem:limit}
+Suppose a drawing of $T$ exists, and that for it the motion ends with a certain pair $(T_1,T_2)$ and event $e$. Then there is a case such that for some $(g,Q)$ in its chamber the equations of $(T_1,T_2,e)$ hold and all rows and terms of the case are $\ge0$; moreover every term that does not vanish identically on the solutions $(g,Q)$ of the equations is $>0$ there.
+\end{lemma}
+\begin{proof}
+The five fixed circles are generic, and $c$ is determined by three conditions. The five fixed planes and the limit of $c$ are still in general position for generic initial data (a fourth triple point on $c$ would be one more condition), so the limit lies in an open chamber; it is a limit of drawings of $T$, in finitely many cases, so it satisfies the closed inequalities of one of them. The equations are linear in $Q$ with coefficients that are constant if the gauge is chosen such that the circles in them are the planes $0,\dots,4$. So their solutions form an irreducible variety $V$ (a chamber times a linear space $V_0$ of quadrics, of dimension $3+7-1=9$ up to scale). The five circles depend on $15$ parameters, of which $6$ belong to Moebius transformations; the map from the remaining $9$ to $V$ is analytic and locally injective, because the five circles are found from $(g,Q)$. So its image contains an open part of $V$. (For a certificate for $(T_1,T_2)$ alone take the positions between the second step and the third event: one more parameter, and one more dimension of $V_0$.) A polynomial that is not identically zero on $V$ is not zero on a dense open subset of it, so for suitable initial data all terms that do not vanish on $V$ are different from zero.
+\end{proof}
+
+A certificate for $(T_1,T_2,e)$ or for $(T_1,T_2)$ alone is an identity \eqref{eq:prod} modulo the equations, that is, after the substitution $Q=\sum r_kQ_k$ with a basis of $V_0$; it must contain a strict term that does not vanish identically after the substitution. If keys are used, one needs for each key only one refutation, by ordinary certificates (\cref{sec:prod}) or by certificates for the limit, because drawings near a limit have the same key as the limit. The checker accepts $T$ if for every pair $(T_1,T_2)$ there is a direction such that for every remaining key each possible event of this direction is refuted; an event without a certificate leads to rejection. This excludes $18$ arrangements.
