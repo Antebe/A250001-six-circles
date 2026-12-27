@@ -290,8 +290,10 @@ def closed(vars, rows, cert, log=None):
         if T[0] == 'elim': return ('elim', T[1], T[2], [no[n] for n in T[3]], tree(T[4]))
         raise Wrong('step')
     L = []
-    for i, (U, T) in enumerate(cert['lemmas']):
-        U = [fact(f) for f in U]; s = State(P, L[:])
+    for i, (U, T, *use) in enumerate(cert['lemmas']):
+        U = [fact(f) for f in U]
+        if use and not all(type(j) is int and 0 <= j < i for j in use[0]): raise Wrong(f'lemma {i}: uses a later lemma')
+        s = State(P, [L[j] for j in use[0]] if use else L[:])
         try:
             if all([s.put(f) for f in U]): s.run(tree(T))
         except Wrong as e: raise Wrong(f'lemma {i}: {e}')
