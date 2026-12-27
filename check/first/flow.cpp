@@ -154,7 +154,8 @@ int main(int argc, char** argv) {
     for (auto x : S.st6) nnc += (x == 2);
     bool test = argc > 1 && string(argv[1]) == "test";
     vector<int> und;
-    if (test) { for (size_t i = 0; i < codes.size(); i++) if (S.st6[i] == 1 && i % (getenv("STRIDE") ? atoi(getenv("STRIDE")) : 20) == 0) und.push_back(i); }
+    size_t stride = getenv("STRIDE") ? atoi(getenv("STRIDE")) : 20, offset = getenv("OFFSET") ? atoi(getenv("OFFSET")) : 0;   // test: every stride-th realized arrangement
+    if (test) { for (size_t i = 0; i < codes.size(); i++) if (S.st6[i] == 1 && i % stride == offset) und.push_back(i); }
     else for (size_t i = 0; i < codes.size(); i++) if (S.st6[i] == 0) und.push_back(i);
     fprintf(stderr, "start: realizable %ld, non-circ %ld, undecided %zu\n",
             (long)count(S.st6.begin(), S.st6.end(), 1), nnc, und.size());
@@ -478,7 +479,9 @@ int main(int argc, char** argv) {
                         for (int k = 0; k < m; k++) { if (k != e1) L.insert(L.end(), fc[k][X].begin(), fc[k][X].end()); L.insert(L.end(), cre[k][X].begin(), cre[k][X].end()); }
                         shr[ui].push_back(L);
                     } }
-                if (getenv("EDGEPIVOT")) for (int X = 0; X < 2; X++) for (int e1 = 0; e1 < m; e1++) for (int e2 = e1; e2 < m; e2++) {
+                // C turns about two points of its own edges, a full turn if nothing happens:  it passes every vertex and every whole circle off C.  Without any
+                // of them no event is needed:  arrangement 267, five disjoint circles in a row that all cross C, is such a case (found by "flow test" on 26 December)
+                if (getenv("EDGEPIVOT") && (sideHas[0] || sideHas[1])) for (int X = 0; X < 2; X++) for (int e1 = 0; e1 < m; e1++) for (int e2 = e1; e2 < m; e2++) {
                     // arc1: edges strictly between e1 and e2 (forward); arc2: the rest except e1,e2
                     vector<Succ> L;
                     for (int k = 0; k < m; k++) {

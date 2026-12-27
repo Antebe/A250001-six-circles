@@ -136,6 +136,18 @@ def state(aux):
     need('env -u OMP_NUM_THREADS EDGEPIN=1 EDGEPIVOT=1 PIVOT=1 ./flow'); r = need('python3 status.py').stdout; log(re.sub(r'\s*\n', ' | ', r)[:1200]); return ids('data/undecided_6.txt', 0), r
 
 
+def control():
+    """the flow rules and the lists on every drawn arrangement:  a rule that excludes a drawing would show an error in a rule or in a list"""
+    N = 30
+
+    def run(k):
+        f = f'out/flowtest.{k}'
+        if not os.path.exists(f): r = need(f'STRIDE={N} OFFSET={k} EDGEPIN=1 EDGEPIVOT=1 PIVOT=1 ./flow test 2>&1 | grep -v "successors computed"').stdout; open(f, 'w').write(r)
+    pool([(f'control {k}', 2.5, lambda k=k: run(k)) for k in range(N)]); R = [open(f'out/flowtest.{k}').read() for k in range(N)]; bad = sum(x.count('SOUNDNESS VIOLATION') for x in R)
+    log('control: flow rules on', sum(int(re.search(r'undecided (\d+)', x)[1]) for x in R), 'drawn arrangements,', bad, 'of them excluded')
+    if bad or any('round 1: 0 new' not in x for x in R): fail('control')
+
+
 def main():
     log('AUDIT', subprocess.run(['git', '-C', SRC, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip(), f'{JOBS} jobs, {MEM} GB'); setup(); enumeration(); small(); drawings()
     once('data/inherit_6.txt', './inherit 6'); log('inherit:', len(ids('data/inherit_6.txt')))
@@ -147,6 +159,7 @@ def main():
     U, _ = state(aux); K = set(files(CLASS['keyflow'][0])); log('stage 1:', len(U), 'undecided;', len(U - K), 'of them without a file of the class keyflow')
     pool(tasks('keyflow')); aux['keyflow'] = collect('keyflow'); U, r = state(aux); log('stage 2:', len(U), 'undecided', sorted(U)[:20])
     b = [int(x) for x in re.findall(r'TOTAL \(mirror-identified\)=(\d+)', r)]; log('RESULT:', len(U), 'undecided, bounds', b)
+    control()
     for f in ('arr_6', 'aut_6', 'verified_6', 'inherit_6', 'angle_nonreal_6', 'lorentz_nonreal_6', 'hyp_nonreal_6', 'aux_nonreal_6', 'flow_nonreal_6', 'undecided_6'):
         s = set(open(f'data/{f}.txt')); q = f'{SRC}/../data/{f}.txt'; t = set(open(q)) if os.path.exists(q) else None; log('compare', f, 'no stored list' if t is None else 'equal' if s == t else f'{len(s - t)} lines only here, {len(t - s)} only in the stored list')
     log('AUDIT COMPLETE' if not U and len(set(b)) == 1 else 'AUDIT: not all decided')
