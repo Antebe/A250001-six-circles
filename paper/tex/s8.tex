@@ -1,0 +1,121 @@
+\section{Two drawings that no motion connects}\label{sec:islands}
+
+This section is not needed for \cref{thm:main}. It answers the question of \cref{rem:motion}: counted by motions there are more arrangements of six circles than counted by homeomorphisms.
+
+\begin{theorem}\label{thm:islands}
+The two arrangements in \cref{fig:islands} are equivalent, but no motion takes one to the other, also not after a reflection. For the number $a_{\mathrm m}(6)$ of classes under motions this gives
+\[a_{\mathrm m}(6)\ \ge\ a(6)+30\ =\ 17\,299\,687 ,\]
+and $a_{\mathrm m}(n)>a(n)$ for all $n\ge6$.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.00182cm,y=0.00182cm,font=\footnotesize]
+\begin{scope}
+\draw (1137,2172) circle (828); \draw (1578,975) circle (634); \draw (1054,2236) circle (726); \draw (1811,882) circle (882); \draw (777,1812) circle (777); \draw[thick] (1630,1640) circle (106);
+\node at (1905,2860) {1}; \node at (1578,470) {2}; \node at (1054,2885) {3}; \node at (2690,1330) {4}; \node at (0,1330) {5}; \node at (1630,1640) {6};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\draw (2013,987) circle (987); \draw (874,1497) circle (335); \draw (1844,1642) circle (316); \draw (1299,991) circle (991); \draw (1035,2264) circle (736); \draw[thick] (1659,1138) circle (607);
+\node at (2940,1480) {1}; \node at (790,1330) {2}; \node at (2040,1800) {3}; \node at (390,330) {4}; \node at (330,2680) {5}; \node at (1659,610) {6};
+\end{scope}
+\end{tikzpicture}
+
+\smallskip
+{\footnotesize
+\begin{tabular}{ccc}\toprule
+circle & left & right\\\midrule
+1 & $1137,2172;\ 828$ & $2013,987;\ 987$\\
+2 & $1578,975;\ 634$ & $874,1497;\ 335$\\
+3 & $1054,2236;\ 726$ & $1844,1642;\ 316$\\
+4 & $1811,882;\ 882$ & $1299,991;\ 991$\\
+5 & $777,1812;\ 777$ & $1035,2264;\ 736$\\
+6 & $1630,1640;\ 106$ & $1659,1138;\ 607$\\\bottomrule
+\end{tabular}}
+\caption{Two drawings of the arrangement with index $208945$ (centre $x,y$; radius). A homeomorphism of the plane takes each circle on the left to the circle with the same number on the right.}\label{fig:islands}
+\end{figure}
+
+\subsection{What stays constant}
+All pairs of circles cross except $2$ and $3$. Let $c_i\in\R^{3,1}$ be the vector of the circle $i$ as in \cref{sec:model}, with the sign for which $h_i(x)=\ip x{c_i}$ is positive inside of the circles $2,4,6$ and outside of the circles $1,3,5$. If $i$ and $j$ cross, the plane $P_{ij}=\{h_i=h_j=0\}$ contains exactly two rays of future null vectors, the two crossing points of $i$ and $j$. The signs of the other $h_k$ at the two points, for both drawings and with a suitable order of the two points, are
+\begin{equation}\label{eq:sides}
+\begin{array}{ll@{\qquad}ll}
+12:& h_3{+}{+},\ h_4{+}{+},\ h_5{+}{-} & 13:& h_2{-}{-},\ h_4{-}{-},\ h_5{+}{+},\ h_6{-}{-}\\
+14:& h_2{-}{-},\ h_3{+}{+} & 15:& h_2{-}{+},\ h_3{+}{+},\ h_4{-}{+},\ h_6{-}{-}\\
+16:& h_2{+}{+},\ h_3{+}{+},\ h_4{+}{+},\ h_5{+}{+} & 24:& h_1{+}{+},\ h_3{+}{+},\ h_5{-}{-},\ h_6{-}{-}\\
+26:& h_5{+}{+} & 34:& h_1{-}{-},\ h_2{-}{-},\ h_5{+}{-},\ h_6{-}{-}\\
+35:& h_1{-}{-},\ h_2{-}{-},\ h_4{-}{+},\ h_6{-}{+} & 46:& h_1{-}{-},\ h_2{-}{-},\ h_3{+}{+},\ h_5{+}{+}
+\end{array}
+\end{equation}
+(only the signs that are used below). During a motion the crossing points move continuously and never reach another circle, so \eqref{eq:sides} stays true. This holds for motions in the plane and on the sphere.
+
+The determinant $\br{c_1c_2c_3c_4}$ is, up to a positive factor and a sign that is the same for both drawings, the determinant of the rows $(x,\,y,\,x^2+y^2-r^2,\,1)$ of the circles $1,\dots,4$. This is $62\,253\,581\,944$ on the left and $-319\,718\,144\,294$ on the right. So on a motion that takes the left drawing to the right one and respects the numbers there would be a moment with $\br{c_1c_2c_3c_4}=0$. We show that this is impossible.
+
+\begin{proposition}\label{prop:wall}
+There are no six circles with \eqref{eq:sides} and $\br{c_1c_2c_3c_4}=0$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1: the relation.} Let $\sum_{i\le4}\lambda_ic_i=0$, not all $\lambda_i=0$. Then $\sum\lambda_ih_i=0$ at every point. At a crossing point of $1$ and $2$ this is $\lambda_3h_3+\lambda_4h_4=0$ with $h_3,h_4>0$, so $\lambda_3$ and $\lambda_4$ have opposite signs or are both $0$. In the same way, from the points of $13$, $14$, $24$, $34$: the pairs $\lambda_2,\lambda_4$ and $\lambda_1,\lambda_3$ and $\lambda_1,\lambda_2$ have opposite signs, $\lambda_2,\lambda_3$ equal signs, or both numbers of the pair are $0$. If one $\lambda_i$ were $0$, all would be. Hence the signs are $+,-,-,+$ up to a common factor, and after multiplying the $c_i$ by positive numbers, which does not change \eqref{eq:sides},
+\[h_4=h_2+h_3-h_1 .\]
+
+\emph{Step 2: coordinates.} The vectors $c_1,c_2,c_3,c_5$ are independent: let $\mu_1h_1+\mu_2h_2+\mu_3h_3+\mu_5h_5=0$. At the two points of $12$ we have $\mu_3h_3+\mu_5h_5=0$, where $h_3$ has equal signs and $h_5$ different ones. So $\mu_5=0$, then $\mu_3=0$, and $c_1$ and $c_2$ would be proportional. We use $x=(x_1,x_2,x_3,x_5)=(h_1,h_2,h_3,h_5)$ as coordinates of $\R^{3,1}$ and write $h_6=Ax_1+Bx_2+Cx_3+Dx_5$.
+
+\emph{Step 3: the signs of the coefficients.}
+Points of $35$: here $x_1,x_2<0$, $h_4=x_2-x_1$ and $h_6=Ax_1+Bx_2$. With $\varrho=x_1/x_2>0$ the signs of $h_4$ and $h_6$ say $\varrho<1$ and $A\varrho+B>0$ at the first point, $\varrho>1$ and $A\varrho+B<0$ at the second one. So $A<0$ and then $B>0$.
+Points of $34$: here $x_1=x_2<0$ and $h_6=(A+B)x_1+Dx_5<0$. Since $x_5$ has both signs, $Dx_5\ge0$ at one of the points, hence $A+B>0$.
+Second point of $15$: here $x_2,x_3>0$ and $h_6=Bx_2+Cx_3<0$, so $C<0$.
+Points of $46$: here $x_1=x_2+x_3$ and $0=h_6=(A+B)x_2+(A+C)x_3+Dx_5$ with $x_2<0$, $x_3>0$, $x_5>0$. The first two terms are negative, so $D>0$, and we multiply $c_5$ by a positive number to get $D=1$. With $\alpha=-A$, $\beta=A+B$, $\gamma=-C$ we have
+\[h_6=-\alpha x_1+(\alpha+\beta)x_2-\gamma x_3+x_5,\qquad \alpha,\beta,\gamma>0 .\]
+
+\emph{Step 4: triple points.} Put $\sigma=\alpha+\beta+\gamma$. In the coordinates $(x_1,x_2,x_3,x_5)$ let
+\[\begin{array}{l@{\quad}l@{\quad}l}
+X_{126}=(0,0,1,\gamma) & X_{135}=(0,-1,0,0) & X_{136}=(0,-1,0,\alpha+\beta)\\
+X_{146}=(0,-1,1,\sigma) & X_{156}=(0,\gamma,\alpha+\beta,0) & X_{234}=(0,0,0,-1)\\
+X_{245}=(1,0,1,0) & X_{256}=(\gamma,0,-\alpha,0) & X_{346}=(-1,-1,0,\beta)\\
+X_{356}=(\alpha+\beta,\alpha,0,0) & X_{456}=(\sigma,\alpha+\gamma,\beta,0). &
+\end{array}\]
+One checks $h_i=h_j=h_k=0$ at $X_{ijk}$. Write $N_{ijk}=\ip{X_{ijk}}{X_{ijk}}$.
+
+Let $i$ and $j$ cross, and let $u,v$ be future null vectors on the two rays of $P_{ij}$, so $\ip uv<0$. If $X_{ijk}=au+bv$, then $N_{ijk}=2ab\ip uv$ and $a\,h_k(u)+b\,h_k(v)=0$. So $N_{ijk}>0$ if $h_k$ has equal signs at the two points, and $N_{ijk}<0$ if it has different ones. By \eqref{eq:sides}, with the pairs $16,13,13,16,15,24,24,26,34,46$ in this order,
+\[N_{126},N_{135},N_{136},N_{146},N_{156},N_{234},N_{245},N_{256},N_{346},N_{456}>0,\qquad N_{356}<0,\]
+the last one with the pair $35$.
+
+If in addition a null vector $u\in P_{ij}$ is $u=\mu Y+\nu Z$ with $\mu,\nu>0$, $\ip YY>0$, $\ip ZZ>0$, then $0=\ip uu=\mu^2\ip YY+2\mu\nu\ip YZ+\nu^2\ip ZZ$ gives $\ip YZ<0$. This is used four times, always with a crossing point $u$ of $i$ and $j$.
+\begin{itemize}
+\item $P_{13}$, coordinates $x_2,x_5$: $x_2<0$, $x_5>0$ and $h_6=(\alpha+\beta)x_2+x_5<0$ say that $u$ is between $X_{135}$ and $X_{136}$.
+\item $P_{16}$, coordinates $x_2,x_3$: $x_2>0$ and $h_5=\gamma x_3-(\alpha+\beta)x_2>0$ say that $u$ is between $X_{126}$ and $X_{156}$.
+\item $P_{24}$, where $x_3=x_1$, coordinates $x_1,x_5$: $x_1>0$ and $x_5<0$ say that $u$ is between $X_{234}$ and $X_{245}$.
+\item $P_{46}$, where $x_1=x_2+x_3$, coordinates $x_2,x_3$: $x_3>0$ and $x_2+x_3<0$ say that $u$ is between $X_{146}$ and $X_{346}$.
+\end{itemize}
+Hence the four numbers
+\[\ip{X_{135}}{X_{136}},\quad \ip{X_{126}}{X_{156}},\quad \ip{X_{234}}{X_{245}},\quad \ip{X_{146}}{X_{346}}\]
+are negative.
+
+\emph{Step 5: two identities.} For every symmetric bilinear form $\ip\cdot\cdot$ and all $\alpha,\beta,\gamma$,
+\begin{align}
+0={}&\alpha\beta^2(\alpha+\gamma)\sigma N_{126}+\beta^2(\alpha+\beta)\,N_{256}+\alpha\gamma^2(\alpha+\gamma)\sigma N_{346}\notag\\
+&-\beta\gamma(\alpha+\gamma)\,N_{356}+\alpha\gamma(\beta-\gamma)\,N_{456}\label{eq:wallone}\\
+&-2\alpha\beta^2(\alpha+\gamma)\ip{X_{126}}{X_{156}}-2\alpha\beta\gamma^2(\alpha+\gamma)\ip{X_{146}}{X_{346}},\notag\\[4pt]
+0={}&\alpha\beta\gamma(\alpha+\gamma)^2\sigma N_{135}+\alpha\beta\gamma(\alpha+\beta)^2\sigma N_{245}
++\beta(\alpha+\beta)(\alpha+\gamma)(2\alpha+2\beta+\gamma)\,N_{256}\notag\\
+&+2\alpha\gamma(\alpha+\beta)^2(\alpha+\gamma)\sigma N_{346}-\gamma(\alpha+\gamma)^2(2\alpha+2\beta+\gamma)\,N_{356}\notag\\
+&+\alpha\gamma(\alpha+\beta)(\gamma-\beta)\,N_{456}-2\alpha\beta\gamma(\alpha+\gamma)^2\sigma\ip{X_{135}}{X_{136}}\label{eq:walltwo}\\
+&-2\alpha\beta(\alpha+\beta)(\alpha+\gamma)^2\ip{X_{126}}{X_{156}}-2\alpha\beta\gamma(\alpha+\beta)^2(\alpha+\gamma)\sigma\ip{X_{234}}{X_{245}}\notag\\
+&-2\alpha\beta\gamma(\alpha+\beta)^2(\alpha+\gamma)\ip{X_{146}}{X_{346}}.\notag
+\end{align}
+To check them, compare the coefficients of the ten numbers $\ip{e_i}{e_j}$ for the basis vectors $e_i$; they are polynomials in $\alpha,\beta,\gamma$ with integer coefficients. By Step 4 every summand in \eqref{eq:wallone} except the one with $N_{456}$ is positive, and this one is $\ge0$ if $\beta\ge\gamma$. The same is true for \eqref{eq:walltwo} if $\beta\le\gamma$. So one of the two sums is positive, a contradiction.
+\end{proof}
+
+\subsection{Numbers, reflections and the outer face}
+\begin{proof}[Proof of \cref{thm:islands}]
+In both drawings the crossing points follow each other in the same order on each circle, and the outer faces correspond. So the drawings are equivalent. The table of all $112$ sides (for $14$ crossing pairs, two points and four other circles) is the same too. Consider all ways to renumber the circles, to exchange the inside of some of them with the outside, and to reflect. A program tried all $6!\cdot2^6\cdot2$ combinations: only the identity takes the table to itself. So the arrangement $T$ on the sphere has no automorphism except the identity, and each equivalence between the two drawings respects the numbers, the insides and the orientation.
+
+$T$ is connected with $28$ vertices and $56$ edges, hence it has $30$ faces. Taking each of them as the outer face gives $30$ pairwise inequivalent arrangements in the plane. For a face $F$ let $M_1$ and $M_2$ be Moebius transformations that preserve the orientation and take a point of $F$ in the left and in the right drawing to $\infty$. The images $L_F$ and $R_F$ are equivalent arrangements in the plane. Suppose that motions and reflections take $L_F$ to $R_F$. A reflected motion is a motion, so there is a motion from $L_F$ to $R_F$ or to a mirror image of $R_F$. It gives an equivalence; by the last paragraph there is no mirror image, and the numbers and the insides are respected. The group of Moebius transformations that preserve the orientation is connected, so $M_1$ and $M_2^{-1}$ can be replaced by motions on the sphere. Together we get a motion on the sphere from the left drawing to the right one that respects numbers and insides, and $\br{c_1c_2c_3c_4}$ is zero at some moment, against \cref{prop:wall}. So each of these $30$ classes contains at least two classes under motions, and all other classes contain at least one.
+
+For $n>6$ add $n-6$ small circles that lie in the outer face and outside of each other to the two drawings. The results are equivalent. A motion between them would, up to a reflection, move the six circles that cross other circles as above.
+\end{proof}
+
+The program \code{src/check\_two\_islands.py} repeats the finite part of this proof with integers: the two drawings, the table \eqref{eq:sides}, the uniqueness of the numbers, the two determinants, and the identities \eqref{eq:wallone} and \eqref{eq:walltwo}. It uses no other file.
+
+\begin{remark}
+We do not know the exact value of $a_{\mathrm m}(6)$. A numerical comparison of drawings from many random starts, for $595\,048$ of the $600\,662$ connected arrangements on the sphere, joined all drawings of each arrangement except this one, whose drawings fell into two parts. This suggests that only few classes are split, but it proves nothing about the others.
+\end{remark}

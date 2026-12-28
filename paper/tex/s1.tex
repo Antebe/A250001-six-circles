@@ -19,19 +19,9 @@ In the entry A250001 two arrangements are the same if one can be changed continu
 \[a_{\mathrm m}(n)\ge a(n),\]
 with equality if and only if any two homeomorphic arrangements of $n$ circles can be moved into each other, possibly after a reflection. This is not clear: the space of the drawings of an arrangement can be disconnected \cite[Corollary~13]{FS1}.
 
-This text counts classes up to homeomorphism. The numbers in the entry are found in the same way: $a(5)=16\,951$ is the number $16\,977$ of arrangements of five pseudocircles minus the $26$ that cannot be drawn, and the upper bound $17\,419\,623$ above also counts these classes. For the other wording \cref{thm:main} gives only $a_{\mathrm m}(6)\ge17\,299\,657$. We do not know whether equality holds. The following two arrangements of six circles (centre $x,y$; radius) are candidates for a difference.
-\begin{center}\footnotesize
-\begin{tabular}{ccc}\toprule
-circle & first arrangement & second arrangement\\\midrule
-1 & $1137,2172;\ 828$ & $2013,987;\ 987$\\
-2 & $1578,975;\ 634$ & $874,1497;\ 335$\\
-3 & $1054,2236;\ 726$ & $1844,1642;\ 316$\\
-4 & $1811,882;\ 882$ & $1299,991;\ 991$\\
-5 & $777,1812;\ 777$ & $1035,2264;\ 736$\\
-6 & $1630,1640;\ 106$ & $1659,1138;\ 607$\\\bottomrule
-\end{tabular}
-\end{center}
-A homeomorphism that preserves the orientation takes each circle to the circle with the same number, and the arrangement has no symmetry, so a motion from the first to the second has to respect the numbers. The determinant of the four rows $(x,\,y,\,x^2+y^2-r^2,\,1)$ of the circles $1,\dots,4$ is positive for the first arrangement and negative for the second, so it would have to vanish on the way. All numerical searches for a drawing of this arrangement with determinant $0$ have failed, but we have no proof that there is none.
+This text counts classes up to homeomorphism. The numbers in the entry are found in the same way: $a(5)=16\,951$ is the number $16\,977$ of arrangements of five pseudocircles minus the $26$ that cannot be drawn, and the upper bound $17\,419\,623$ above also counts these classes. For six circles the two numbers are different: \cref{sec:islands} gives two drawings of one arrangement that no motion connects, and
+\[a_{\mathrm m}(6)\ge17\,299\,687=a(6)+30 .\]
+The exact value of $a_{\mathrm m}(6)$ is open.
 \end{remark}
 
 \begin{remark}[Status]\label{rem:status}
@@ -49,6 +39,7 @@ Deciding whether an arrangement has a drawing is a question about the solvabilit
 \item For $600\,662$ of them there is a drawing with integer data, checked exactly (\cref{sec:draw}).
 \item The other $8\,761$ are excluded one by one (\crefrange{sec:flow}{sec:keyflow}). \Cref{tab:classes} lists the methods.
 \item The two lists are disjoint and complete, so $a(6)$ is determined (\cref{sec:assembly}).
+\item Not needed for this: a proof that counting by motions gives a larger number (\cref{sec:islands}).
 \end{enumerate}
 
 \begin{figure}[ht]
