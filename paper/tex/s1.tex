@@ -3,7 +3,7 @@
 \subsection{The question and the answer}
 An \emph{arrangement of circles} is a finite set of circles in the plane such that any two of them are disjoint or cross in exactly two points and no point lies on three of them.
 Two arrangements are \emph{equivalent} if a homeomorphism of the plane, which may reverse the orientation, takes the union of the first to the union of the second.
-The number of classes with $n$ circles is $a(n)$, sequence A250001 of the OEIS \cite{A250001}. If simple closed curves are allowed in place of circles (\emph{pseudocircles}), the numbers form the sequence A288559 \cite{A288559}.
+The number of classes with $n$ circles is $a(n)$. For $n\le5$ these are the terms of the sequence A250001 of the OEIS \cite{A250001}; the entry words the equivalence differently, see \cref{rem:motion}. If simple closed curves are allowed in place of circles (\emph{pseudocircles}), the numbers form the sequence A288559 \cite{A288559}.
 The two sequences agree up to $n=4$ and differ from $n=5$ on: $16\,977$ arrangements of five pseudocircles, but only $16\,951$ of five circles.
 
 \begin{theorem}\label{thm:main}
@@ -13,6 +13,26 @@ $a(6)=17\,299\,657$. More precisely, of the $609\,423$ connected arrangements of
 The best upper bound in the OEIS was $17\,419\,623$, which uses only that an arrangement with an undrawable five-circle part is undrawable \cite{A250001}. No lower bound was given there.
 
 The proof is computer-assisted. It has a part done by hand (this text) and a part done by programs (the enumeration, $600\,662$ drawings, about ten gigabytes of certificates and the programs that check them). \Cref{sec:verify} says exactly what is computed, how it was tested and what has to be trusted.
+
+\begin{remark}[Homeomorphisms and motions]\label{rem:motion}
+In the entry A250001 two arrangements are the same if one can be changed continuously into the other, all circles staying circles and no circle passing through a crossing point or becoming tangent to another one; turning the whole configuration over is allowed. Let $a_{\mathrm m}(n)$ be the number of classes in this sense. Such a motion does not change the order of the crossing points on the circles, so it does not leave the class of homeomorphic arrangements. Hence
+\[a_{\mathrm m}(n)\ge a(n),\]
+with equality if and only if any two homeomorphic arrangements of $n$ circles can be moved into each other, possibly after a reflection. This is not clear: the space of the drawings of an arrangement can be disconnected \cite[Corollary~13]{FS1}.
+
+This text counts classes up to homeomorphism. The numbers in the entry are found in the same way: $a(5)=16\,951$ is the number $16\,977$ of arrangements of five pseudocircles minus the $26$ that cannot be drawn, and the upper bound $17\,419\,623$ above also counts these classes. For the other wording \cref{thm:main} gives only $a_{\mathrm m}(6)\ge17\,299\,657$. We do not know whether equality holds. The following two arrangements of six circles (centre $x,y$; radius) are candidates for a difference.
+\begin{center}\footnotesize
+\begin{tabular}{ccc}\toprule
+circle & first arrangement & second arrangement\\\midrule
+1 & $1137,2172;\ 828$ & $2013,987;\ 987$\\
+2 & $1578,975;\ 634$ & $874,1497;\ 335$\\
+3 & $1054,2236;\ 726$ & $1844,1642;\ 316$\\
+4 & $1811,882;\ 882$ & $1299,991;\ 991$\\
+5 & $777,1812;\ 777$ & $1035,2264;\ 736$\\
+6 & $1630,1640;\ 106$ & $1659,1138;\ 607$\\\bottomrule
+\end{tabular}
+\end{center}
+A homeomorphism that preserves the orientation takes each circle to the circle with the same number, and the arrangement has no symmetry, so a motion from the first to the second has to respect the numbers. The determinant of the four rows $(x,\,y,\,x^2+y^2-r^2,\,1)$ of the circles $1,\dots,4$ is positive for the first arrangement and negative for the second, so it would have to vanish on the way. All numerical searches for a drawing of this arrangement with determinant $0$ have failed, but we have no proof that there is none.
+\end{remark}
 
 \begin{remark}[Status]\label{rem:status}
 At the date of this text nobody outside the project has read the proof or run the programs. It is stated as a theorem because every step has been carried out and every certificate has been checked by the programs described in \cref{sec:verify}; the lemmas proved by hand below have been read only inside the project.
