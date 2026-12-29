@@ -7,3 +7,9 @@ import CircleCount.Angles
 import CircleCount.FiveCircles
 import CircleCount.ProdCert.Sound
 import CircleCount.ProdCert.SoundBox
+import CircleCount.Krupp
+import CircleCount.SixAngles
+import CircleCount.AngleCert.Checker
+import CircleCount.AngleCert.Sound
+import CircleCount.AngleCert.Test
+import CircleCount.AngleCert.TestCrossing
