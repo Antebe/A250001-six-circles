@@ -23,10 +23,10 @@ existing file of the repository was changed.  The programs outside Lean, the log
 folder `lean-angle-work/` next to the repository (its `NOTES.md` is the log of the work, `PROPOSED_CHANGES.md` lists
 changes to existing files that were not made).
 
-Note for readers of the repository: the folders `lean-angle-work/` and `independent-check/` named in this file were not part of
-the repository when this text was committed.  Everything needed to check the theorems is here (`lake build CircleCount.AngleCert.All`);
-those folders hold the programs that generated the data and the tests of the tables.  Since the commit the root file
-`CircleCount.lean` imports the new modules except the data modules.
+Note for readers of the repository: `lean-angle-work/scripts/` in this file is the folder `lean/angle-tools/` of the repository, and
+`independent-check/` is `independent/independent-check/`.  The logs, the intermediate data and the files of the referee
+(`lean-angle-work/logs/`, `data/`, `scratch/`) are not in the repository; they are not needed to check the theorems
+(`lake build CircleCount.AngleCert.All`).  The root file `CircleCount.lean` imports the new modules except the data modules.
 
 Three kinds of statements occur below, and they are kept apart: **proved in Lean**, **checked by a program**, and
 **trusted / not done**.  The work was read by a referee (a separate session that got the files, not the conclusions);

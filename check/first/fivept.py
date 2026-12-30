@@ -397,7 +397,7 @@ def proof_98346():
 
 def proof_279344():
     """The circle 2 is the line U(a) W(b);  4 goes through U(a), U(A), 3 through W(b), W(B), and 5 through U(A), U(k/A), W(B), W(k/B).  A, B, k > 0.
-    B > b, k > aA.  -h > 2B and aA + B^2 + Bh > 0 give aA > B^2.  0 and 3 do not cross: g^2 > 4bB.  g < 0 (l0).  With v = sqrt(bB): -g > 2v, and 2bB + ag > 0 gives a < v.
+    B > b, k > aA.  -h > 2B and aA + B^2 + Bh > 0 give aA > B^2.  0 and 3 cross, both crossings on the axis of 0 are real: g^2 > 4bB.  g < 0 (l0).  With v = sqrt(bB): -g > 2v, and 2bB + ag > 0 gives a < v.
     c < 1.  c < c1 = (a^2 - aA + b (aA + B^2) / B) / 2ab:  a^2 - aA - bh - 2abc > 0 and -h < (aA + B^2) / B.
     c > c2 = ((B - b) B (A^2 + k) + 2Av (k - B^2)) / 2AB(k - bB):  the fact u is linear in g with the coefficient A(k - B^2) > 0, so it is still true for g = -2v.
     2 and 5 do not cross:  (c - M)^2 < W2,  U1 = (a - A)(a - k/A) and U2 = (b - B)(b - k/B) the powers of U(a) and W(b) for the circle 5, M = (a^2 + b^2 - U1 - U2) / 2ab, W2 = U1 U2 / a^2 b^2.
@@ -420,7 +420,7 @@ def proof_279344():
 def proof_305384():
     """The circle 2 is the line U(a) W(B);  3 goes through U(A), W(b), W(B), 1 through U(a), U(g/a), W(b), W(g/b), and 5 through U(A), U(h/A) and has the power y^2 + ky + h at the points W(y).  A is replaced by -A < 0, X = bB.
     X > g > h, g > a^2, b > B, A^2 > X, so A > B and A^2 > h.  S = g s1 + s0 > 0, L = g l1 + l0 > 0, Z > 0 are the rows with g and k.
-    1. k < 0:  k is replaced by -k.  k^2 > 4h, because 4 and 5 do not cross:  5 meets the axis W in two points y1 < y2, y1 y2 = h, y1 + y2 = k.  Bk < 2h gives B < 2h/k < y2, and B^2 - Bk + h = (B - y1)(B - y2) > 0, so B < y1;  b = X/B > h/y1 = y2.
+    1. k < 0:  k is replaced by -k.  k^2 > 4h, because 4 and 5 cross:  5 meets the axis W in two points y1 < y2, y1 y2 = h, y1 + y2 = k.  Bk < 2h gives B < 2h/k < y2, and B^2 - Bk + h = (B - y1)(B - y2) > 0, so B < y1;  b = X/B > h/y1 = y2.
        S has the coefficient -2aA(X - h)(X - g) of c, so S > 0 for c = -1:  S = a (S0 + sA t1), Z = a (Z0 + sA z1), s = a + g/a, t1 = b(B - y1)(B - y2) > 0, z1 < 0.  So Z0 > 0 and t1 Z0 - z1 S0 = (t1 Z - z1 S) / a > 0;  this is f1 f2 times something positive.
        Certificates: Z0 > 0 and f1 < 0 (305384_1a), Z0 > 0 and f2 > 0 (305384_1b).  Variables: h = H^2, y2 = H + e, B = y1 H / (H + r), g = h + p, X = g + q.
     2. k > 0:  U1 = (a + A)(a + h/A) and U2 = B^2 + kB + h are the powers of U(a) and W(B) for the circle 5, so U1 > a^2, U2 > B^2.  r > 0 is linear in g with the coefficient A(b - B) > 0, and r = bA(U1 - U2) for g = X:  U1 > U2.  d = sqrt U1 - sqrt U2 > 0.

@@ -19,13 +19,13 @@ In the entry A250001 two arrangements are the same if one can be changed continu
 \[a_{\mathrm m}(n)\ge a(n),\]
 with equality if and only if any two homeomorphic arrangements of $n$ circles can be moved into each other, possibly after a reflection. This is not clear: the space of the drawings of an arrangement can be disconnected \cite[Corollary~13]{FS1}.
 
-This text counts classes up to homeomorphism. The numbers in the entry are found in the same way: $a(5)=16\,951$ is the number $16\,977$ of arrangements of five pseudocircles minus the $26$ that cannot be drawn, and the upper bound $17\,419\,623$ above also counts these classes. For six circles the two numbers are different: \cref{sec:islands} gives two drawings of one arrangement that no motion connects, and
-\[a_{\mathrm m}(6)\ge17\,299\,687=a(6)+30 .\]
-The exact value of $a_{\mathrm m}(6)$ is open.
+This text counts classes up to homeomorphism. The numbers in the entry are found in the same way: $a(5)=16\,951$ is the number $16\,977$ of arrangements of five pseudocircles minus the $26$ that cannot be drawn, and the upper bound $17\,419\,623$ above also counts these classes. For six circles the two numbers are different: by \cref{thm:islands}
+\[a_{\mathrm m}(6)\ge17\,299\,816=a(6)+159 .\]
+A numerical search suggests that this is an equality (\cref{rem:exact}), but the exact value of $a_{\mathrm m}(6)$ is open.
 \end{remark}
 
 \begin{remark}[Status]\label{rem:status}
-At the date of this text nobody outside the project has read the proof or run the programs. It is stated as a theorem because every step has been carried out and every certificate has been checked by the programs described in \cref{sec:verify}; the lemmas proved by hand below have been read only inside the project.
+At the date of this text nobody outside the project has read the proof or run the programs. It is stated as a theorem because every step has been carried out and every certificate has been checked by the programs described in \cref{sec:verify}; the lemmas proved by hand below have been read only inside the project. At the end of December 2026 the proof was checked a second time: each section was examined with the aim to refute it, and all certificates were checked with programs that were written separately from the first ones. This was done by AI systems under the direction of the author, so it is not an outside review. \Cref{sec:second} reports what was found; the gaps in the text have been closed in this version.
 \end{remark}
 
 \subsection{Earlier work}
@@ -39,7 +39,7 @@ Deciding whether an arrangement has a drawing is a question about the solvabilit
 \item For $600\,662$ of them there is a drawing with integer data, checked exactly (\cref{sec:draw}).
 \item The other $8\,761$ are excluded one by one (\crefrange{sec:flow}{sec:keyflow}). \Cref{tab:classes} lists the methods.
 \item The two lists are disjoint and complete, so $a(6)$ is determined (\cref{sec:assembly}).
-\item Not needed for this: a proof that counting by motions gives a larger number (\cref{sec:islands}).
+\item Not needed for this: a proof that counting by motions gives a larger number, at least $17\,299\,816$ (\cref{sec:islands}).
 \end{enumerate}
 
 \begin{figure}[ht]

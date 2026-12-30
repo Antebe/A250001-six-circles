@@ -1,0 +1,252 @@
+\section{Proofs for the trees of \texorpdfstring{\cref{sec:degen}}{Section 14.3}}\label{app:trees}
+This appendix gives the complete argument for the trees with triple points and tangencies, of which \cref{sec:degen} is a summary.
+
+In the most general form digons may shrink too. The first event of a motion then leads to a position in which three circles have a common point or two circles touch, and the motion goes on from there with a pencil that keeps all these conditions. The events have to be followed in families of special positions; we first say what a \emph{general} position of such a family is and how it is tested with numbers modulo a prime.
+
+\subsection*{Positions, states}
+A \emph{position} $p=(h,Q)$ consists of six linear forms $h_0,\dots,h_5$ on a space of dimension $4$ and a quadratic form $Q$; the positions over a field form the affine space $\mathbb A^{34}$. For three planes $z=\{c,d,e\}$ let $X_z$ be the vector of the $3\times3$ minors of $h_c,h_d,h_e$, and for a pair $w=\{c,d\}$ let $L_w$ be the line $h_c=h_d=0$ and $D_w(p)=\operatorname{disc}(Q|_{L_w})$, that is, $D_w=Q(Y,Y)Q(Y',Y')-Q(Y,Y')^2$ for a basis $Y,Y'$ of $L_w$ whose Pl\"ucker vector is formed by the $2\times2$ minors of $h_c,h_d$. The numbers $Q(X_z,X_z)$ and $4D_w$ are polynomials with integer coefficients in the coordinates of $p$. For a set $Z$ of triples and a set $W$ of pairs, $n=|Z|+|W|$, let
+\[C(Z,W)=\{p:\ Q(X_z,X_z)=0\ (z\in Z),\quad D_w(p)=0\ (w\in W)\}.\]
+If $D_w=0$ and $Q|_{L_w}\ne0$, then $Q$ has one zero $T_w$ on $L_w$, a double one: $T_w=Q(Y',Y')Y-Q(Y,Y')Y'$ or $Q(Y,Y')Y-Q(Y,Y)Y'$.
+
+Let $A$ be a labelled arrangement, $\kappa$ a key, $Z$ a set of triangular faces and $W$ a set of digons of $A$, no two of them with a common vertex or with the same circles, no $w\in W$ contained in a $z\in Z$ (we write $z$, $w$ also for the circles of the face). We assume that every circle still crosses another one if the digons in $W$ are removed. A real position $p$ \emph{realizes} $(A,\kappa,Z,W)$ if $Q$ is the form of a sphere, the key is $\kappa$, the circles of each $z\in Z$ go through a point $X_z$ and the circles of each $w\in W$ touch at a point $T_w$, no other three circles have a common point, no other two circles touch, and the circles divide the sphere like those of $A$ with the faces in $Z$ and $W$ shrunk to points. So these points are different from each other and lie on no further circle. The \emph{cells} of $p$ are the faces of $A$ that are not in $Z\cup W$; an edge that belongs to a face in $Z\cup W$ is a point, and at a digon $\{c,d\}\in W$ the two edges of $d$ beside the edge of $c$ are one arc.
+
+A \emph{state} is $(A,\kappa,Z,W,M)$ with a component $M$ of $C(Z,W)$. Here and below closed sets, irreducible sets and components are taken over $\Q$; over $\mathbb C$ a component may split into several conjugate ones. For $Z=W=\emptyset$ we have $M=\mathbb A^{34}$.
+
+\subsection*{Samples and generic positions}
+A point $p$ of $C(Z,W)$ over a field of characteristic $\ne2$ is \emph{regular} if $h_c,h_d$ are independent and $Q|_{L_w}\neq0$ for $w=\{c,d\}\in W$ and the $n$ linear forms
+\begin{equation}\label{eq:forms}
+\Theta\mapsto\Theta(X_z,X_z)\ (z\in Z),\qquad\Theta\mapsto\Theta(T_w,T_w)\ (w\in W)
+\end{equation}
+on the space of quadratic forms $\Theta$ are independent. Let $P$ be an odd prime, $\Z_{(P)}$ the ring of fractions with denominators prime to $P$, and $\mathcal C$ the scheme over $\Z_{(P)}$ given by the $n$ equations of $C(Z,W)$.
+
+\begin{lemma}[samples]\label{lem:samples}
+Let $\bar p$ be a regular point of $C(Z,W)$ over the field $\mathbb F_P$.
+\begin{enumerate}[label=(\alph*)]
+\item There is exactly one component $M$ of $C(Z,W)$ whose closure in $\mathcal C$ contains $\bar p$, and $M$ has the codimension $n$. We say that $\bar p$ is a \emph{sample} of $M$. The local ring $\mathcal O$ of $\mathcal C$ at $\bar p$ is regular, hence factorial, and its field of fractions is the field $\Q(M)$ of rational functions on $M$.
+\item If a polynomial $f$ with integer coefficients is not $0$ at $\bar p$, then it does not vanish identically on $M$, nor on a component of $M$ over $\mathbb C$.
+\item Let $V\to\mathbb A^{34}$ be a morphism over $\mathbb F_P$ of an irreducible variety, with values in $C(Z,W)$. If $\bar p$ and another regular point $\bar q$ are values, then $\bar q$ is a sample of the same component $M$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the direction $(0,\Theta)$ the derivative of $Q(X_z,X_z)$ is $\Theta(X_z,X_z)$, and the one of $D_w$ is, up to a factor $\neq0$, $\Theta(T_w,T_w)\,Q(Y,Y)$ with a point $Y\neq T_w$ of $L_w$, where $Q(Y,Y)\neq0$. So the $n$ equations have independent differentials at $\bar p$, and $\mathcal C$ is smooth over $\Z_{(P)}$ at $\bar p$, of relative dimension $34-n$. Therefore $\mathcal O$ is a regular local ring, in particular a domain in which $P\ne0$. So one irreducible component of $\mathcal C$ goes through $\bar p$, and it is the closure of a component $M$ of $C(Z,W)$. This is (a). If $f$ vanishes on $M$, it is $0$ in $\mathcal O\subset\Q(M)$, so $f(\bar p)=0$. The components of $M$ over $\mathbb C$ are conjugate and $f$ has rational coefficients, so $f$ vanishes on all of them or on none. (c) The values of $V$ lie on an irreducible closed subset $N$ of the special fibre of $\mathcal C$. Near $\bar p$ the scheme $\mathcal C$ is equal to the closure $\mathcal M$ of $M$. So $N$ is contained in $\mathcal M$ near $\bar p$, hence $N\subset\mathcal M$, and $\bar q\in\mathcal M$.
+\end{proof}
+
+By (c) we get other samples of $M$ from one: replace $Q$ by another form with $Q(X_z,X_z)=0$ and $Q(T_w,Y)=0$ for $Y\in L_w$, or a form $h_c$ by another one that vanishes at $X_z$ for $z\ni c$ and on $L_w$ for $w\ni c$. These are linear families in $C(Z,W)$.
+
+A real point $p\in M$ is \emph{generic in $M$} if $f(p)\ne0$ for every polynomial $f$ with integer coefficients that does not vanish identically on $M$; in other words, $p$ lies on no closed subset of $M$ smaller than $M$. A state is \emph{dead} if no generic point of $M$ realizes $(A,\kappa,Z,W)$. If $f(\bar p)\ne0$ at one sample $\bar p$ of $M$, then $f(p)\neq0$ for all generic $p\in M$; this is how everything below is tested. For instance, if $M$ has a sample, then its generic points are regular.
+
+\begin{lemma}[real points]\label{lem:generic}
+Let $p$ be a real regular point of $C(Z,W)$. Near $p$ the real points of $C(Z,W)$ form a manifold of codimension $n$, contained in one component $M$, and every non-empty open subset of this manifold contains generic points of $M$.
+\end{lemma}
+\begin{proof}
+The differentials of the $n$ equations are independent at $p$. So $34-n$ of the coordinates of $\mathbb A^{34}$ are local coordinates for the real and for the complex points of $C(Z,W)$ near $p$; the complex ones lie on one component $M_{\mathbb C}$ over $\mathbb C$, a part of one component $M$. Let $f$ be a polynomial with integer coefficients that vanishes on an open set of the real manifold. As a power series in the local coordinates it is $0$, so $f=0$ on an open subset of $M_{\mathbb C}$, hence on $M_{\mathbb C}$ and on its conjugates, that is, on $M$. So for each of the countably many $f$ that do not vanish on $M$ the zeros form a closed set without interior points in the manifold, and the lemma follows from Baire's theorem.
+\end{proof}
+
+For $Z=W=\emptyset$ this says: if the node $(A,\kappa)$ has a drawing, it has one that is generic in $\mathbb A^{34}$, because the drawings of a node form an open set. So the node is dead iff the state $(A,\kappa,\emptyset,\emptyset,\mathbb A^{34})$ is.
+
+\subsection*{Pencils that keep a state}
+A pencil $Q_t=Q\pm t\,h_ah_b$ (change of the sphere; here $a\neq b$) is used if every $z\in Z$ and every $w\in W$ contains $a$ or $b$. A pencil $h_{b,t}=h_b\pm t\,h_a$ (turning a plane) is used if every $z\ni b$ contains $a$ and no $w\ni b$ occurs except $\{a,b\}$. Let $p_t$ be the position at the time $t$. The points $X_z$ and $T_w$ and the lines $L_w$ do not move, and $Q_t(X_z,X_z)=0$, $Q_t|_{L_w}=Q|_{L_w}$. So $p_t\in C(Z,W)$. Moreover $p_t\in M$ if $p\in M$: $(p,t)\mapsto p_t$ is an action of the additive group; the image of $M\times\mathbb A^1$ is irreducible, contains $M$ and lies in $C(Z,W)$. If $p$ is generic in $M$, so is $p_t$ for all but countably many $t$, because $f(p_t)$ is a polynomial in $t$ that is not $0$ at $t=0$.
+
+\subsection*{The events}
+The coincidences that can come up during the motion are the zeros $t>0$ of the polynomials $f_x(t)$ in \cref{tab:degen}. Their coefficients are polynomials in the coordinates of $p$, on $M$, with rational coefficients. (As in the formula for $T_w$, points $Y$ of a line are found as minors with fixed integral forms.) The table also gives a bound $n_x$ for the degree.
+
+\begin{table}[ht]
+\centering\small
+\caption{The events of a pencil that keeps $(Z,W)$. The letters $c,d,e$ stand for circles different from $a$ and $b$; $Y$ is a point of $L_{cd}$ (or $L_{bd}$) different from $X_z$; if $c,d$ belong to exactly one $z\in Z$, then $X'_{cd}=Q(Y,Y)X_z-2Q(X_z,Y)Y$ is their second common point. $\Delta_c$ is the determinant of the form on the plane $c$, given by the $4\times4$ matrix bordered with $h_c$. All functions are those of $p_t$.}\label{tab:degen}
+\begin{tabular}{@{}llll@{}}\toprule
+event $x$ & when & $f_x$ & $n_x$\\\midrule
+\multicolumn{4}{@{}l}{\emph{change of the sphere}}\\
+flip of $R=\{c,d,e\}$ & no two of $c,d,e$ in two $z$ & $Q_t(X_R,X_R)$ & $1$\\
+contact of $c,d$ & $c,d$ in no $z$ & $D_{cd}$ & $2$\\
+contact of $c,d$ at $X_z$ & $c,d$ in exactly one $z$ & $Q_t(X_z,Y)$ & $1$\\
+the sphere degenerates & & $\det Q_t$ & $2$; $1$ if $\{a,b\}\in W$\\
+$c$ becomes flat & $\{a,c\},\{b,c\}\in W$ & $Q_t(T_{ac},T_{bc})$ & $1$\\
+$c$ becomes a point & & $\Delta_c$ & $2$; $1$ if $\{a,b,c\}\in Z$\\\midrule
+\multicolumn{4}{@{}l}{\emph{turning the plane $b$}}\\
+minor of $S=\{b,c,d,e\}$ & & $\br{b_t\,c\,d\,e}$ & $1$\\
+$b$ comes to $T_w$, $w=\{c,d\}$ & $w\in W$ & $h_{b,t}(T_w)$ & $1$\\
+flip of $R=\{b,c,d\}$ & $\{c,d\}\notin W$; $c,d$ in no $z$ & $Q(X_R,X_R)$ & $2$\\
+\quad the same & $c,d$ in exactly one $z$ & $h_{b,t}(X'_{cd})$ & $1$\\
+contact of $b,d$ & $\{a,b,d\}\notin Z$ & $D_{bd}$ & $2$; $1$ if $\{a,d\}\in W$\\
+contact of $b,d$ at $X_z$ & $z=\{a,b,d\}\in Z$ & $Q(X_z,Y)$ & $1$\\
+$b$ becomes a point & & $\Delta_b$ & $2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+If $c$ touches $a$ and $b$, the polynomials $\det Q_t$ and $D_{cd}$, $d\ne a,b$, are divisible by $Q_t(T_{ac},T_{bc})$, and $\Delta_c$ is a constant times its square (see the proof of \cref{lem:flat}). In this case the factor $Q_t(T_{ac},T_{bc})$ is taken out of $\det Q_t$ and $D_{cd}$, their $n_x$ is reduced by $1$, and $\Delta_c$ is left out.
+
+No other coincidence is possible as long as $Q_t$ is the form of a sphere: \emph{Change of the sphere.} On the planes $a$ and $b$ the form does not change, so nothing happens to pairs and triples with $a$ or $b$. If $c,d$ belong to two $z,z'\in Z$, then $Q_t|_{L_{cd}}$ is a multiple of the product of two fixed linear forms with the zeros $X_z,X_{z'}$, and it is not $0$, because a sphere contains no line; so $c$ and $d$ do not touch and meet no third circle at other points. \emph{Turning $b$.} Only triples and pairs with $b$ and without $a$ change. If $c,d$ belong to a $z\not\ni a,b$, the circle $b$ comes to $X_z$ when the minor $\br{b_t\,c\,d\,e}$, $z=\{c,d,e\}$, is $0$. If $\{c,d\}\in W$, then $b$ meets $c$ and $d$ together only at $T_{cd}$.
+
+\begin{lemma}[one at a time]\label{lem:single}
+Suppose that at one sample $\bar p$ of $M$ each $f_x$ has the degree $n_x$, that no $f_x$ has a multiple zero and that no two $f_x$, $f_y$ have a common zero in an algebraic closure of $\mathbb F_P$; polynomials for ``$c$ becomes a point'' may have multiple zeros and zeros in common with each other. Then the same is true over $\mathbb C$ for every generic $p\in M$.
+\end{lemma}
+\begin{proof}
+The leading coefficient of $f_x$, its discriminant for the degree $n_x$ and the resultants of $f_x$ and $f_y$ for the degrees $n_x$, $n_y$ are polynomials on $M$. They are not $0$ at $\bar p$, so they are not $0$ at $p$.
+\end{proof}
+
+From now on let $p$ be a generic point of $M$ that realizes the state, let the pencil keep the state, and suppose that $M$ has a sample as in \cref{lem:single}. Let $t_1$ be the smallest positive zero of all $f_x$ except those for ``$c$ becomes a point'' ($t_1=\infty$ if there is none).
+
+\begin{lemma}[before the first event]\label{lem:before}
+For $0\le t<t_1$ the position $p_t$ realizes $(A,\kappa,Z,W)$.
+\end{lemma}
+\begin{proof}
+For $t<t_1$ the form $Q_t$ is the form of a sphere, since $\det Q_t\ne0$. So the first change could only happen at a time $t'<t_1$ because a circle $c$ has become a point $N$. For $t<t'$ the circle $c$ crosses another circle $d$ in two points, which both tend to $N$. So these points do not both stay where they are; in particular $c,d$ do not belong to two $z\in Z$, and $Q_{t'}$ has a double zero on $L_{cd}$. If $c,d$ belong to one $z$, this double zero is $X_z$. So $f_x(t')=0$ for the contact $x$ of $c$ and $d$, although $t'<t_1$.
+\end{proof}
+
+\subsection*{The first event and the resolutions}
+A \emph{resolution} of $(A,\kappa,Z,W)$ is an arrangement $A^s$ that is formed from $A$ by turning over some of the triangles in $Z$ and removing some of the digons in $W$. All $2^n$ resolutions have drawings near $p$: since $p$ is regular, there is for every choice of signs a real form $\Theta$ for which the numbers $\Theta(X_z,X_z)$, $\Theta(T_w,T_w)$ have these signs. For small $r>0$ the position $p^r=(h,Q^r)$, $Q^r=Q+r\Theta$, is a drawing with the key $\kappa$; three circles that cross pairwise at $X_z$ form a small triangle, one or the other according to the sign of $\Theta(X_z,X_z)$, and on the tangent $L_w$, where $Q\ge0$, the form $Q^r$ has two zeros if $\Theta(T_w,T_w)<0$ and none if this number is positive. The planes of $p^r$ and $p$ are the same, so the same pencil can be used. The list of the possible first events of a drawing of $A^s$ with the key $\kappa$ is known from \cref{sec:keyflow} (the checker accepts only states with connected resolutions). An event is given by its kind, its circles and the sides of the face at which it happens.
+
+\begin{lemma}[first event]\label{lem:firstdeg}
+Suppose $t_1<\infty$ and let $x$ be the event with $f_x(t_1)=0$. Suppose that $x$ is not one of the cases ``the sphere degenerates'' and ``$c$ becomes flat''.
+\begin{enumerate}[label=(\alph*)]
+\item Let $x$ be a flip, a contact that is not at a point $X_z$, or a minor $S$ that contains no $z\in Z$. Then for small $r$ the first event of every $p^r$ is $x$, with the same circles and sides, at a time near $t_1$. So $x$ is in the lists of all resolutions, and in each list one of the nodes to which $x$ leads has a drawing. The face of $x$ has no vertex in common with a face in $Z\cup W$. For a flip of $R$ the position $p^*=p_{t_1}$ realizes $(A,\kappa,Z\cup\{R\},W)$, for a contact of $c,d$ it realizes $(A',\kappa,Z,W\cup\{cd\})$, where $A'$ is the one of the two arrangements before and after the event in which $c$ and $d$ cross. After a minor the positions $p_t$, $t>t_1$ near $t_1$, realize $(A,\kappa',Z,W)$, where in $\kappa'$ the sign of $S$ is changed.
+\item If $x$ is a contact of $c,d$ at $X_z$, the collapse of a digon of $c$ and $d$ is in the list of a resolution. If $b$ comes to $T_w$, the flip of a triangle formed by $b$ and the circles of $w$ is in the list of a resolution. If $x$ is a minor $S\supset z$, $z\in Z$, it is in the lists of all resolutions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Choose $t_2>t_1$ such that no $f_y$ has a zero in $(t_1,t_2]$. The coincidences of $p^r$ are the zeros of the functions $Q^r_t(X_S,X_S)$ for all triples $S$, of $D_S$ for all pairs $S$, of the minors and of $\det Q^r_t$. They are polynomials in $t$ of bounded degree, whose coefficients tend for $r\to0$ to those of the same functions of $p$. The function for $z\in Z$ is $Q^r_t(X_z,X_z)=r\,\Theta(X_z,X_z)\neq0$, and the one for $w\in W$ does not depend on $t$, because $Q^r_t|_{L_w}=Q^r|_{L_w}$, and is not $0$. The other functions of $p$ are, up to constant factors $\ne0$, the polynomials $f_y$ or one of the following: constants $\neq0$; $-f_y^2$ for $D_{cd}$, where $y$ is the contact of $c,d$ at $X_z$; $f_y\cdot\br{b_t\,c\,d\,e}$ or $f_y\cdot h_b(X_z)$ for a triple $\{b,c,d\}$ with $c,d$ in one $z\in Z$; $f_y^2$ for a triple $\{b,c,d\}$ with $\{c,d\}\in W$, where $y$ is the event that $b$ comes to $T_{cd}$; for $c,d$ in two $z\in Z$, functions that are zero only if a minor $S\supset z$ is zero or $Q_t$ is not the form of a sphere, as seen above; and products with $Q_t(T_{ac},T_{bc})$.
+
+(a) So in this case only one of these functions has zeros in $[0,t_2]$, namely the one of $x$, and it has one simple zero $t_1$. For small $r$ this is also true for $p^r$, with a zero near $t_1$. By the argument of \cref{lem:first} the first event of $p^r$ is $x$, and it is in the list of $A^s$. The small triangle or digon lies near the point $X_R$ or $T_{cd}$ of $p^*$, which is not one of the points $X_z,T_w$ (otherwise a minor or $h_{b,t}(T_w)$ would be $0$, or $c$ and $d$ would touch at $X_z$). So it is the same face for all $r$ and all resolutions, and in $A$ it has no vertex in common with a face in $Z\cup W$. At $p^*$ there is no other coincidence, and the function of $x$ changes its sign at $t_1$. The rest of (a) follows.
+
+(b) \emph{Contact at $X_z$.} Take $\Theta(X_z,X_z)=1$. On $L_{cd}$, with the basis $X_z,Y$, the discriminant of $Q^r_t$ is $D(t)=r\,Q_t(Y,Y)-f_x(t)^2+O(r|f_x(t)|)+O(r^2)$. At $t=t_1$ it is positive for small $r$, because $L_{cd}$ is then a tangent and $Q_{t_1}(Y,Y)>0$; it is negative at $t=0$ and $t=t_2$. Its degree is at most $2$, so it has one simple zero in $(0,t_1)$, near $t_1$, where $c$ and $d$ stop crossing. The other functions have no zeros in $[0,t_1]$. So the first event of $p^r$ is the collapse of a digon of $c$ and $d$, and by \cref{lem:first} this digon is a face of $A^s$.
+\emph{$b$ comes to $T_w$}, $w=\{c,d\}$. Take $\Theta(T_w,T_w)=-1$ and $S=\{b,c,d\}$. The point $X_S$ moves on $L_w$ and passes $T_w$ at the time $t_1$. There $Q^r(X_S,X_S)<0$, and for $t=0$ and $t=t_2$ it is positive, because $Q>0$ on $L_w$ outside of $T_w$. So this function of degree $\le2$ has one simple zero in $(0,t_1)$, near $t_1$, and the first event of $p^r$ is the flip of a triangle $S$.
+\emph{Minor.} The list of the minors with a zero $t>0$ depends only on the key.
+\end{proof}
+
+So the checker proceeds as follows. A pencil is refused if one of the events in (b) is in the list of some resolution. An event $x$ is impossible if it is missing in the list of some resolution, or if for some resolution all events of this name lead to dead nodes, or if its face has a vertex in common with a face in $Z\cup W$. Every other $x$ needs a branch of the tree. The branch of a minor has the same component $M$, since $p_t$ is generic for suitable $t>t_1$ near $t_1$. For a flip or a contact we need the component of $p^*$.
+
+\subsection*{The component after an event}
+\begin{lemma}\label{lem:newcomp}
+Let $x$ be a flip or a contact as in \cref{lem:firstdeg}(a), and let $Z',W'$ be the conditions of $p^*$.
+\begin{enumerate}[label=(\alph*)]
+\item The position $p^*$ is a generic point of an irreducible closed set $M^*\subset C(Z',W')$ of codimension $n+1$. The sets $M^*$ that can occur correspond to the irreducible factors of $f_x$ over $\Q(M)$. So there is only one if $n_x=1$, or if $n_x=2$ and at one sample of $M$ the discriminant of $f_x$ is not a square in $\mathbb F_P$; otherwise there are at most two.
+\item Let $\bar p$ be a sample of $M$ at which $f_x$ is not identically $0$, and let $\bar t\in\mathbb F_P$ be a zero of $f_x$ there. If $\bar p_{\bar t}$ is a regular point of $C(Z',W')$, it is a sample of one of the sets $M^*$, and this $M^*$ is a component of $C(Z',W')$. If $n_x=2$ and $f_x$ has two different zeros in $\mathbb F_P$ at $\bar p$ and both give regular points, every $M^*$ has at least one of the two as a sample.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) There is a polynomial $\Phi$ on $M$, not identically $0$, such that $f_x(p,t)$ is $\Phi(p_t)$ or a factor of $\Phi(p_t)$: $\Phi=Q(X_R,X_R)$, $D_{cd}$ or $h_b(X'_{cd})$; note that the points $X_z$, $T_w$, $X'_{cd}$ in the table do not move. Let $g$ be an irreducible factor of $f_x$ over $\Q(M)$, monic in $t$, and $\Gamma_g\subset M\times\mathbb A^1$ the closure of the zeros of $g$ over the open part of $M$ where the coefficients of $g$ are defined; it is irreducible of dimension $\dim M$. The automorphism $(q,t)\mapsto(q_t,t)$ of $M\times\mathbb A^1$ maps $\Gamma_g$ to an irreducible closed set of the same dimension in $\{\Phi=0\}\times\mathbb A^1$, that is, to $M^*_g\times\mathbb A^1$ with a component $M^*_g$ of $\{\Phi=0\}\cap M$ of dimension $\dim M-1$. As $f_x(p,t_1)=0$, we have $g(p,t_1)=0$ for one of the factors $g$, and then $p^*\in M_g^*$. If $p^*$ were in a smaller closed subset $N$ of $M^*_g$, then $p=(p^*)_{-t_1}$ would lie in the closure of $\{q_{-t}:q\in N\}$, which is defined over $\Q$ and has a dimension $\le\dim N+1<\dim M$; but $p$ is generic in $M$. If $n_x=2$ and $f_x$ is reducible, its discriminant is the square of an element $s\in\Q(M)$. Let $\mathcal O$ be the ring of \cref{lem:samples} for any sample $\bar p$ of $M$. Then $s$ is integral over $\mathcal O$, and $\mathcal O$ is integrally closed. So $s\in\mathcal O$, and the discriminant is a square at $\bar p$, too.
+
+(b) The ring $\mathcal O[t]$ is factorial, and no prime element of $\mathcal O$ divides $f_x$, because $f_x$ is not identically $0$ at $\bar p$. So $f_x$ is a product of prime elements $g$ of $\mathcal O[t]$ of positive degree, which are the irreducible factors of $f_x$ over $\Q(M)$, and $\bar t$ is a zero of one of them at $\bar p$. As $\mathcal O[t]/(g)$ is a domain, $(\bar p,\bar t)$ lies in the closure of $\Gamma_g$ over $\Z_{(P)}$, and $\bar p_{\bar t}$ in the closure of $M^*_g$. By \cref{lem:samples} only one component of $C(Z',W')$ has $\bar p_{\bar t}$ in its closure, and its codimension is $n+1$, like that of $M^*_g\subset C(Z',W')$. So it is $M^*_g$. If $f_x=g_1g_2$ and $f_x$ has two different zeros at $\bar p$, both factors have degree $1$ there and each has one of the two zeros.
+\end{proof}
+
+The checker carries a list of samples for each state such that $M$ is the component of at least one of them, and makes every test for all of them. The root has a random position as sample. After an event it looks at $16$ samples of the component of each sample in its list and keeps one new sample if $n_x=1$ or if some discriminant is not a square, and two otherwise. (A second program found that in all $353$ steps no $f_x$ is reducible, see below.)
+
+\subsection*{Ends without an event}
+Let now no flip, contact, minor or passage of $b$ through a $T_w$ happen. For a change of the sphere let $F=\pm h_ah_b$; the ball grows where $F<0$. Let $t_0$ be the first positive zero of $\det Q_t$, $t_0=\infty$ if there is none. By \cref{lem:before} the position $p_t$ realizes the state for $0\le t<t_0$ (for all $t$ if $b$ turns). ``Cross'' means a proper crossing, not a contact.
+
+\begin{lemma}[ends]\label{lem:degends}
+One of the following is true for the cells of $p$.
+\begin{enumerate}[label=(\alph*)]
+\item The sphere changes, $t_0<\infty$, and there are two cells with opposite sides for all six circles at which the ball grows.
+\item The sphere changes, $a$ and $b$ do not cross, the ball grows between them, and all other circles cross pairwise.
+\item $b$ turns, and every cell between $a$ and $b$ (where $\pm h_b/h_a<0$) has exactly one arc of $b$ and at most one arc of $a$ on its boundary.
+\item The sphere changes, a circle $c$ touches both $a$ and $b$, and $c$ has the properties of \cref{lem:flat}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{The sphere changes.} Write $Q^*$ for the inverse form on the planes; $Q^*(h_c,h_c)>0$ as $c$ is a circle. Then
+\begin{equation}\label{eq:detQt}
+\det Q_t=\det Q\cdot\Bigl(\bigl(1\pm\tfrac t2Q^*(h_a,h_b)\bigr)^2-\tfrac{t^2}4Q^*(h_a,h_a)Q^*(h_b,h_b)\Bigr).
+\end{equation}
+If $a,b$ cross, then $Q^*(h_a,h_b)^2<Q^*(h_a,h_a)Q^*(h_b,h_b)$ and there is a positive zero. If they do not cross (they may touch), then $\ge$ holds, and there is a positive zero iff $\pm Q^*(h_a,h_b)<0$. In this case let $\sigma_ah_a>0$ and $\sigma_bh_b>0$ be the discs without a common point inside, $\sigma_a,\sigma_b=\pm1$; then $Q^*(\sigma_ah_a,\sigma_bh_b)<0$, and between $a$ and $b$ the sign of $h_ah_b$ is $\sigma_a\sigma_b$. So $t_0=\infty$ iff $a$ and $b$ do not cross and the ball grows between them. Then for two other circles $c,d$ the form $h_ah_b$ is indefinite on $L_{cd}$, because it has the two different zeros $X_{acd},X_{bcd}$. So $Q_t$ is indefinite on $L_{cd}$ for large $t$, and $c,d$ cross at that time, hence always. This is (b).
+
+Let $t_0<\infty$. On the plane $h_a=0$ the form $Q_{t_0}$ is equal to $Q$ and has the signature $(2,1)$. So its kernel is a line $\langle K\rangle$ with $h_a(K)\ne0$, and in the same way $h_b(K)\neq0$, and $Q_{t_0}$ has the signature $(2,1)$ on a complement of $K$. We have $Q_t(K,K)=(t-t_0)F(K)$ with $F(K)=\pm h_a(K)h_b(K)\ne0$, and $Q_t(K,\cdot)=O(t-t_0)$. As $\det Q_t<0$ for $t<t_0$ and $Q_t$ has a negative determinant on the complement of $K$ for $t$ near $t_0$, the number $Q_t(K,K)+O((t-t_0)^2)$ is positive for $t<t_0$ near $t_0$. So $Q_t(K,K)>0$ for $t<t_0$, and $F(K)<0$. Let $G_0$ be a vector with $Q_{t_0}(G_0,G_0)<0$, in the future for $Q_t$, $t$ near $t_0$. For small $\varepsilon>0$ and $t$ close enough to $t_0$ the vectors $\pm K+\varepsilon G_0$ have $Q_t<0$ and are in the future, since $Q_t(K,\cdot)\to0$. As $Q_t(\pm K,\pm K)>0$, there are points
+\begin{equation}\label{eq:nearK}
+K+\varepsilon'G_0,\quad-K+\varepsilon''G_0\qquad(0<\varepsilon',\varepsilon''<\varepsilon)
+\end{equation}
+of the sphere $Q_t=0$ in the future. If $h_c(K)\neq0$ for all $c$, they lie in cells with opposite sides for all circles, and $F<0$ there: this is (a). If $h_c(K)=0$, then $c\neq a,b$, and $Q_{t_0}$ is degenerate on $h_c=0$. If $c$ does not touch both $a$ and $b$, then the polynomial for ``$c$ becomes a point'' has the zero $t_0$ in common with another one, against \cref{lem:single}. So $c$ touches $a$ and $b$, and $Q_{t_0}(T_{ac},T_{bc})=0$: this is (d).
+
+\emph{$b$ turns.} Let $S$ be the part of the sphere where $\tau=\mp h_b/h_a>0$; the circle $b_t$ is the set $\tau=t$. No common point of two circles different from $a,b$ and no $X_z$, $T_w$ lies in $S$, since $b_t$ would pass it. Let $c\ne a,b$. On $c\cap S$ the function $\tau$ has no critical point, because there $c$ and $b_t$ would touch. So $\tau$ is monotone on each component of $c\cap S$, which is an arc with ends on $a\cup b$. No end is a point of $a\cap b$: this would be $X_z$ with $z=\{a,b,c\}$, and near it $\tau$ would tend on $c$ to a number $t>0$ for which $b_t$ touches $c$ at $X_z$. So every arc goes from $b$ to $a$, the arcs do not meet in $S$, and they start at different points of $b$, since $b$ goes through no $X_z$, $T_w$ outside of $a$. The set $S$ is not the union of two discs on different sides of $a$ and $b$, since $b_t$ would become a point there (\cref{lem:before}). So it is a ring between $a$ and $b$, a ring that is pinched at $T_{ab}$, or two regions between two arcs of $a$ and $b$. In the first two cases there are arcs, because $b$ crosses another circle and not $a$. So every cell in $S$ is a strip with one arc of $b$; at the other end it has an arc of $a$, or a point, if two arcs end in the same $X_z$ or $T_{ac}$ on $a$.
+\end{proof}
+
+\begin{lemma}[flat circle]\label{lem:flat}
+Let $c$ touch $a$ at $T$ and $b$ at $T'$, and suppose that $Q_t(T,T')$ has its zero at $t_0$, the first zero of $\det Q_t$, and no other event happens in $(0,t_0]$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $F>0$ at the points of $c$ different from $T,T'$: $c$ lies on sides of $a$ and $b$ where the ball shrinks.
+\item With the digons $\{a,c\}$ and $\{b,c\}$ of $A$ the order of the crossings on $c$ is $a,a$, $d_1,\dots,d_m$, $b,b$, $d_m,\dots,d_1$.
+\item All common points of circles that are not on $c$ lie on one side of $c$, the thick side.
+\item There are two cells on the thick side of $c$ at which the ball grows and which have opposite sides for all circles except $c$. For the circles $a$ and $d_1,\dots,d_m$ one of them has the sides of $T'$, for $b$ the side that is not the one of $T$.
+\end{enumerate}
+\end{lemma}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=2mm]}]
+\draw[gray] (-3.6,0)--(4.9,0);
+\draw[thick] (0,0) ellipse (2.6 and .3);
+\draw (-2.6,-1)--(-2.6,1) node[above]{$a$}; \draw (2.6,-1)--(2.6,1) node[above]{$b$};
+\draw (-1.6,-1)--(-1.1,1) node[above]{$d_1$}; \draw (.3,-1)--(-.1,1) node[above]{$d_2$}; \draw (1.1,-1)--(1.9,1) node[above]{$d_3$};
+\fill (-2.6,0) circle (1.6pt) node[below left]{$T$}; \fill (2.6,0) circle (1.6pt) node[below right]{$T'$}; \fill (4.2,0) circle (1.6pt) node[below]{$K$};
+\draw[->] (-.75,.62)--(-.75,.34); \draw[->] (-.75,-.62)--(-.75,-.34);
+\end{tikzpicture}
+\caption{The plane of a circle $c$ that touches $a$ and $b$ and becomes flat: $c$ shrinks to the segment $TT'$, and the sphere becomes a cone with the vertex $K$ on the same line, outside of the segment.}\label{fig:flat}
+\end{figure}
+\begin{proof}
+Let $T,T'$ be in the future and $N=X_{abc}$. These three vectors are a basis of the plane $h_c=0$, since the lines $L_{ac}\ni T,N$ and $L_{bc}\ni T',N$ are different and $T,T'\ne N$. On $L_{ac}$ the form has the double zero $T$, so $Q_t(T,N)=0$; in the same way $Q_t(T',N)=0$. So
+\begin{equation}\label{eq:flatplane}
+Q_t(xT+x'T'+yN)=2xx'\,Q_t(T,T')+\mu y^2,\qquad Q_t(T,T')=Q(T,T')\pm\tfrac t2h_a(T')h_b(T),
+\end{equation}
+where $\mu=Q(N,N)>0$ since $c$ is a circle and $Q(T,T')<0$. This shows the divisibility used above, and that $Q_{t_0}$ is singular. For $t<t_0$ put $\delta=-Q_t(T,T')>0$. Since $\delta$ falls to $0$, we have $\pm h_a(T')h_b(T)>0$. At a point $xT+x'T'+yN$ of $c$ we have $F=\pm xx'h_a(T')h_b(T)$ and $2\delta xx'=\mu y^2$. This proves (i).
+
+\emph{The vertex.} The kernel $\langle K\rangle$ of $Q_{t_0}$ lies in the plane $h_c=0$: otherwise $Q_{t_0}$ would be nondegenerate there. So $K=uT+vT'$, and $u,v\ne0$ as $h_a(K),h_b(K)\neq0$. From $0<Q_t(K,K)=-2uv\delta$ we get $uv<0$. We take $u<0<v$. (So the ball does not shrink to $K$.) The linear form $Q_{t_0}(T,\cdot)$ vanishes on $h_c=0$, so it is $\lambda h_c$, and $\lambda\neq0$ because $T\notin\langle K\rangle$; and $Q_{t_0}(T',\cdot)=\lambda'h_c$ with $u\lambda+v\lambda'=0$, so $\lambda'$ has the sign of $\lambda$. We call $\lambda h_c>0$ the \emph{thin} side of $c$ and $\lambda h_c<0$ the thick side, and assume $\lambda>0$.
+
+\emph{The thin side shrinks to the segment $TT'$.} Take a vector $G$ with $h_c(G)=1$ and write a point of the sphere $Q_t=0$ in the future as $q=xT+x'T'+yN+sG$, $s=h_c(q)$. Then
+\[0\ge Q_t(T,q)=-\delta x'+g_1s,\qquad 0\ge Q_t(T',q)=-\delta x+g_2s,\]
+where $g_1=Q_t(G,T)\to\lambda$ and $g_2=Q_t(G,T')\to\lambda'$ are positive near $t_0$. So on the closed thin side ($s\geq0$) we have $x,x'\geq0$, not both $0$ (otherwise $s=0$ and $Q_t(q,q)=\mu y^2>0$), and we can take $x+x'=1$. Then $s\le\delta/(g_1+g_2)$, and
+\[0=Q_t(q,q)=-2\delta xx'+\mu y^2+2s\bigl(g_1x+g_2x'+Q_t(G,N)\,y\bigr)+s^2Q_t(G,G)\]
+gives $\mu y^2\le2\delta+O(\delta)(1+|y|)$, because $s(g_1x+g_2x')\ge0$. So for $t\to t_0$ all points of the sphere on the closed thin side tend, uniformly, to the segment $\{xT+x'T':x,x'\ge0\}$.
+
+\emph{No other circle does anything special.} At the time $t_0$ no other event happens. So for $d\neq a,b,c$ we have $h_d(K)\ne0$ (otherwise $Q_{t_0}$ would be degenerate on $h_d=0$, and $d$ would become a point or flat at the time $t_0$), $h_d(T),h_d(T')\ne0$, and $Q_{t_0}$ does not vanish on a line $L_{de}$, since such a line would contain $K$. If $L_{de}$, $d,e\neq a,b,c$, met the line $TT'$, the common point would be $X_{cde}$, a zero of $Q_{t_0}$. If $d,e$ do not belong to two $z\in Z$, then the flip of $c,d,e$ would happen at $t_0$ (note that $c$ belongs to no $z\in Z$, because such a $z$ would contain $a$ or $b$). If they do, $X_{cde}$ would be one of the two points $X_z$ on $L_{de}$, which lie on $a$ and on $b$, and a minor would be $0$. Both are excluded.
+
+(iii) A common point of circles that is not on $c$ and does not move (a point on $a$ or $b$, an $X_z$ or a $T_w$) cannot stay on the thin side for $t\to t_0$: it would be a point of the segment and $h_c=0$ there. For a crossing of $d,e\ne a,b,c$ that moves, the limit would be a common point of $L_{de}$ and the line $TT'$, which does not exist. Before $t_0$ no crossing changes its side of $c$.
+
+(ii) The circle $c$ itself consists of the points $xT+x'T'+yN$ with $x+x'=1$, $x,x'\geq0$, $\mu y^2=2\delta xx'$: two arcs from $T$ to $T'$, near the segment. A form $h_d$ with different signs at $T$ and $T'$ has one zero $P_d$ on the segment, and for small $\delta$ exactly one zero on each of the two arcs, near $P_d$; if the signs are equal, it has no zero on $c$. The points $P_d$ are different, as shown above. So the order on $c$ is as claimed, where $T$ and $T'$ are replaced by the two crossings of the digons.
+
+(iv) Take $G_0$ in \eqref{eq:nearK} such that $0>Q_{t_0}(T,G_0)=\lambda h_c(G_0)$. So both points \eqref{eq:nearK} are on the thick side of $c$, and they have opposite sides for all other circles. Finally $h_a(K)=vh_a(T')$, $h_b(K)=uh_b(T)$, and $h_d(K)=uh_d(T)+vh_d(T')$ has the sign of $h_d(T')$ if $h_d(T)$ and $h_d(T')$ have different signs.
+\end{proof}
+
+The checker refuses a pencil if one of the cases (a)--(d) is not excluded by the cells of $A$.
+
+\subsection*{Giving up a condition}
+\begin{lemma}\label{lem:drop}
+Let the state $(A,\kappa,Z,W,M)$ be realized by a generic point $p$ of $M$, and suppose that at one sample of $M$ the $|Z|+2|W|$ linear conditions
+\begin{equation}\label{eq:tied}
+\Theta(X_z,X_z)=0\ (z\in Z),\qquad\Theta(T_w,Y)=0\ (Y\in L_w,\ w\in W)
+\end{equation}
+on $\Theta$ are independent. Let $Z'\cup W'$ be $Z\cup W$ without one element $y$, and let $A'$ be $A$, or $A$ with $y$ turned over (if $y\in Z$) or removed (if $y\in W$). Then $(A',\kappa,Z',W')$ is realized by a generic point of the component $M_0(Z',W')$ of $C(Z',W')$ described in the proof. Every position over $\mathbb F_P$ with points $T_w\in L_w$ for which $Q|_{L_w}\ne0$ and the conditions \eqref{eq:tied} for $Z',W'$ are true for $Q$ and independent is a sample of $M_0(Z',W')$.
+\end{lemma}
+\begin{proof}
+Let $\mathcal B(Z,W)$ be the set of all $(h,T,Q)$ with $T_w\in\mathbb P(L_w)$ for which the conditions \eqref{eq:tied} hold for $Q$ and are independent. Over the open set of the $(h,T)$ for which they are independent it is a vector bundle, and this open set is irreducible over every field. So the closure $M_0(Z,W)$ of its image in $\mathbb A^{34}$ is irreducible, and the same is true over $\Z_{(P)}$. Where $Q|_{L_w}\neq0$ for all $w$, the points $T_w$ are determined by $(h,Q)$; so $\dim M_0(Z,W)=24+|W|+10-|Z|-2|W|=34-n$ if there are such points. The conditions at $p$ are independent, because this is so at a sample. Hence $p$ is in the image of $\mathcal B(Z,W)$, and also in the one of $\mathcal B(Z',W')$. As $p$ is a regular point of $C(Z',W')$, only one component contains it, and it has the dimension of $M_0(Z',W')\ni p$; so it is $M_0(Z',W')$. Near $p$ the real points of $C(Z',W')$ form a manifold on which the function $Q(X_y,X_y)$, or $D_y$, has a differential $\ne0$ at $p$ (independence of \eqref{eq:forms}). So the points of this manifold near $p$ at which this function is positive form a non-empty open set, the points at which it is negative another one; the points of one of them realize the state with $A'=A$, those of the other one the state with the changed face. By \cref{lem:generic} both sets contain generic points of $M_0(Z',W')$. A position over $\mathbb F_P$ as in the last sentence is in the special fibre of $\mathcal B(Z',W')$, so it is in the closure of $M_0(Z',W')$; and it is regular, because the forms \eqref{eq:forms} are linear combinations of independent forms \eqref{eq:tied}, different ones for different points.
+\end{proof}
+
+So the first state is dead if the new one, with a random position of this kind as its sample, is dead.
+
+\subsection*{The final states}
+A branch ends if a certificate shows that the last state is dead. These certificates use explicit parameters. Four of the points $X_z$, $T_w$ are taken as a basis $V_0,\dots,V_3$ of future null vectors, $Q(V_i,V_j)=-q_{ij}$ with $q_{ij}>0$; the other points and the circles are constructed one after the other with parameters $x_0,x_1,\dots$, each step being a linear equation or the second intersection of a line with the sphere. If there is one condition too many, it gives an equation $E(q,x)=0$; an irreducible factor $f$ of $E$, of degree one in a parameter or in a direction of the space of exponents, is used to eliminate the parameter. The facts are the inequalities named in \cref{sec:chains}, in addition the cyclic order of three points on a circle and the signs of $Q^*$ for disjoint discs. They are conditions $g>0$ with $g\in\Z[q,x]$, up to a finite number of unknown signs, over which the proof branches. That they have no common solution is shown in \cref{sec:posit}.
+
+\begin{lemma}\label{lem:final}
+Suppose that a renumbering of the circles, with a change of some discs into their complements and possibly a mirror image, maps $(A,\kappa,Z,W)$, after some triangles of $Z$ have been turned over, to the state of a certificate. Suppose that a sample $\bar p$ of $M$, renumbered in the same way, passes the following test: it is regular; the four points are a basis; at each step of the construction the vectors that have to be independent are independent and the parameters are $\ne0$, and the construction with the parameters computed from $\bar p$ gives back the planes and points of $\bar p$; $E/f\neq0$; all facts $g$ are $\ne0$. Then $(A,\kappa,Z,W,M)$ is dead.
+\end{lemma}
+\begin{proof}
+A renumbering, a change of the sign of an $h_c$ and a linear map are automorphisms of $\mathbb A^{34}$ over $\Q$ that permute the sets $C(Z,W)$, their components, samples and generic points; turning over a triangle in $Z$ changes only the name of the state. So we can assume that $(A,\kappa,Z,W)$ is the state of the certificate. Let $p$ be generic in $M$ and realize it. All numbers in the test are computed from the coordinates of the position by rational operations, and all denominators are among the numbers that are tested. So they are values at $\bar p$ of elements of the ring $\mathcal O$ of \cref{lem:samples}. If such an element is not $0$ at $\bar p$, it is not $0$ in $\Q(M)$, and not $0$ at $p$. Hence the construction works at $p$ and gives the planes and points of $p$ for certain real numbers $q_{ij}>0$, $x_i\neq0$. If there is an equation $E=0$, it is true at $p$, and since $E/f\ne0$, we have $f=0$ at $p$.
+Each fact says that a geometric quantity (a minor, a value $h_d(X_z)$ or $Q(X_z,X_{z'})$, a discriminant, \dots) has a certain sign, and at $p$ this quantity is $g(q,x)$ times a positive number. As $p$ is regular, there is a form $\Theta$ with $\Theta(X_z,X_z)=0$ for $z\in Z$ and $\Theta(T_w,T_w)<0$ for $w\in W$. For small $r>0$ the positions $(h,Q+r\Theta)$ realize $(A,\kappa,Z,\emptyset)$, and the digons $w$ are small. For them the signs of the quantities, with a vertex of $w$ in place of $T_w$, are known from $A$ and $\kappa$. For $r\to0$ we get $g\ge0$ at $p$, and $g\ne0$. So $(q,x)$ is a common solution of the strict inequalities, which does not exist.
+\end{proof}
+
+\subsection*{The rule}
+\begin{lemma}[trees]\label{lem:trees}
+Let a tree be given whose root is the state $(B,\kappa,\emptyset,\emptyset,\mathbb A^{34})$. Suppose that at every state that is reached
+\begin{itemize}
+\item either a pencil is given that keeps the state, all samples are regular and satisfy the conditions of \cref{lem:single}, no resolution has an event of \cref{lem:firstdeg}(b) in its list, the ends of \cref{lem:degends} are excluded, and every event that is not impossible by \cref{lem:firstdeg}(a) leads to a state of the tree, with a list of regular points that contains a sample of every set $M^*$ of \cref{lem:newcomp};
+\item or a condition is given up as in \cref{lem:drop} and the new state is in the tree;
+\item or \cref{lem:final} can be applied for all samples.
+\end{itemize}
+Then $(B,\kappa)$ is dead.
+\end{lemma}
+\begin{proof}
+Let a state of the tree be realized by a generic point of its component $M$, and let one of its samples be a sample of $M$. In the third case this is a contradiction. In the other cases one of the next states has the same property: by \cref{lem:drop}, or by \cref{lem:degends,lem:firstdeg,lem:newcomp}, since a motion of $p$ must have a first event and this event is not excluded. As the tree is finite, no state is realized by a generic point of its component. For the root this is the assertion.
+\end{proof}
+
+In the $13$ certificates $60$ nodes are proved by trees, with together $353$ pencils and $15$ steps that give up a condition; in $5$ pencils a circle touches $a$ and $b$. The checker \code{degen.py} uses the prime $P=2^{60}-1815$.
+
+\begin{remark}[a second check with rational numbers]\label{rem:rational}
+In all states of the trees, with two exceptions up to the numbering, the conditions \eqref{eq:tied} are independent at the samples. Then $M=M_0(Z,W)$ is absolutely irreducible and has many rational points: take $h$ and $T_w$ with small rational coordinates and solve the linear equations \eqref{eq:tied} for $Q$. In the two exceptions ($|Z|=1$ and a circle that touches three others; $|Z|=4$, $|W|=3$ and a circle with two of the $X_z$ and two of the $T_w$) six of the conditions belong to one plane $c$ and say that a conic exists there; rational points are given by the parameters of the final state. So all tests can be made with rational points instead of samples modulo $P$. The step from $M$ to $M^*$ is then checked as follows. The polynomial $f_x$ is irreducible over $\Q(M)$, since $n_x=1$ or its discriminant is not a square in $\Q$ at one regular rational point of $M$; so there is only one $M^*$. Let $p'$ be a rational point, regular for $(Z',W')$, at which the conditions \eqref{eq:tied} for $(Z,W)$ are independent, with $f_x(p',0)=0$ and $f_x(p',t)$ not identically $0$. Then $p'\in M_0(Z,W)=M$, and the component of $C(Z',W')$ through $p'$ lies in $M$, has codimension $1$ there and is not mapped into itself by the pencil; by the proof of \cref{lem:newcomp}(a) it is $M^*$. This was done with an independent program for all $60$ nodes.
+\end{remark}

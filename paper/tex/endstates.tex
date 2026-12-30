@@ -1,0 +1,576 @@
+\section{The end positions of the motions of \texorpdfstring{\cref{sec:keyflow}}{Section 14} do not exist}\label{app:endstates}
+
+The motions of \cref{sec:keyflow} end in special positions: a chain in one of five states with five triple points (\cref{sec:chains}), a tree in one of $24$ states with triple points and points of contact (\cref{sec:degen}). Here we prove that these positions do not exist.
+
+\begin{theorem}\label{thm:end}
+None of the $5+24$ end states used by the certificates is realized by a position of six circles.
+\end{theorem}
+
+For the trees this is more than \cref{sec:degen} asks for. There it is enough that no generic point of a component $M$ realizes the state, and the certificate tests its genericity assumptions at samples modulo a prime. \Cref{thm:end} speaks about all positions, and its proof does not use these samples.
+
+All states are treated in the same way. A \emph{chart} gives every realization by a few real parameters; what the arrangement and the key say about a realization are strict inequalities between polynomials in the parameters, the \emph{facts} (\cref{sec:facts}); the unknown signs leave one case (in one state two); and the inequalities of this case have no common solution. For the $24$ states of the trees the last step is a proof by the rules of \cref{sec:rules}, written down in a file. For the five states of the chains it is an argument that is given in full in \cref{sec:five}; it uses $11$ statements about polynomials in five to seven positive variables, each proved by one identity, and in one state the positivity of the coefficients of four polynomials.
+
+\subsection{Positions, states, realizations}\label{sec:endpos}
+A \emph{position} consists of a quadratic form $Q$ of signature $(3,1)$ on $\R^4$, the choice of one nappe of the cone $Q\le0$ as the future, and six linear forms $h_0,\dots,h_5$ with $Q^*(h_c,h_c)>0$, where $Q^*$ is the dual form. The points of the sphere are the null rays in the future; vectors that stand for points of the sphere are always future vectors. The circle $c$ is the set of the points of the sphere with $h_c=0$, its disc the set with $h_c<0$. Linear forms are written $e,f,g$; for three of them $X(f,g,h)$ is the vector with
+\[e\bigl(X(f,g,h)\bigr)=\det[e,f,g,h]\qquad\text{for every linear form }e,\]
+so it spans the common line of the three planes. For $t=\{a<b<c\}$ let $X_t=X(h_a,h_b,h_c)$.
+
+A \emph{state} is $(A,\kappa,Z,W)$: a labelled arrangement $A$, a key $\kappa$, a set $Z$ of triangular faces and a set $W$ of digons of $A$. No two of these faces have a common vertex, and no $w\in W$ is contained in a $z\in Z$ (we write $z$, $w$ also for the sets of circles). A position \emph{realizes} the state if the three circles of each $z\in Z$ go through one point of the sphere (it is $X_z$ up to a factor), the two circles of each $w\in W$ touch at a point $T_w$, there is no other point on three circles and no other contact, the signs of the minors $\det[h_a,h_b,h_c,h_d]$ are $o\,\kappa(abcd)$ with a common sign $o=\pm1$, in particular no minor is $0$, and the cells of the position are the cells of $A$ where every face in $Z$ and $W$ has shrunk to a point. (This is what the definitions in \cref{sec:chains,sec:degen} say: if $Q$ is changed a little so that $A$ arises, all cells of the position remain, and at each point $X_z$ or $T_w$ one small triangle or digon appears, the face $z$ or $w$ of $A$.) (If they are the cells of the mirror image of $A$, a reflection of the sphere gives a realization; it changes all minors by the same sign.) The \emph{points of the position} are the $X_z$, the $T_w$ and the vertices of $A$ that belong to no face in $Z\cup W$. From $A$ one reads for each point and each circle not through it whether the point is in the disc, and for each circle the cyclic order of its points, when the circle is run with its disc on the left.
+
+Two consequences will be used often. No four circles go through one point, because no minor is $0$; so the points $X_z$, $T_w$ are different, and a circle $c$ goes through $X_z$ only if $c\in z$ and through $T_w$ only if $c\in w$. And realizations are \emph{stable}: if a realization is changed a little in such a way that the $z\in Z$ remain triple points on the sphere and the $w\in W$ remain contacts, it is still a realization, because everything else (sides, orders of points, crossing or not, signs of minors) is given by strict inequalities.
+
+\subsection{Facts}\label{sec:facts}
+
+\begin{lemma}\label{lem:vec}
+\begin{enumerate}[label=(\alph*)]
+\item If $F,F'\ne0$ lie in the closed future cone and not on one null ray, then $Q(F,F')<0$.
+\item Two circles with the forms $f,g$ cross, touch, or do not meet iff $Q^*(f,f)Q^*(g,g)-Q^*(f,g)^2$ is $>0$, $=0$, or $<0$.
+\item If no point of the sphere has $f>0$ and $g>0$, and the circles do not cross, then $Q^*(f,g)<0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) On the $Q$-orthogonal space of $F$ the form is positive definite if $Q(F,F)<0$, and positive semidefinite with the kernel $\R F$ if $Q(F,F)=0$. So $Q(F,F')\ne0$, and the pairs $(F,F')$ form a connected set that contains pairs $(F,F)$ with $Q(F,F)<0$.
+(b) The line of the two planes is the annihilator of $\langle f,g\rangle$. Since $Q$ has one negative direction, $Q$ is indefinite, degenerate, or definite on the line iff $Q^*$ is positive definite, degenerate, or indefinite on $\langle f,g\rangle$; and the line meets the sphere in two, one or no points.
+(c) By (b), $Q^*(f,g)^2\ge Q^*(f,f)Q^*(g,g)>0$. Suppose $Q^*(f,g)>0$. Then $Q^*(f+sg,f+sg)>0$ for all $s\ge0$, so for each $s\in[0,\infty)$ the region $C_s=\{f+sg>0\}$ of the sphere is a non-empty open disc. It is contained in the union of the disjoint open sets $\{f>0\}$ and $\{g>0\}$, so it lies in one of them, in the first one for $s=0$ and in the second one for large $s$, where $C_s$ comes close to $\{g>0\}$. The set of the $s$ with $C_s\cap\{f>0\}\neq\emptyset$ is open, and so is the set of the $s$ with $C_s\cap\{g>0\}\ne\emptyset$; they would divide $[0,\infty)$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:oprime}
+For each position there is a sign $o'=\pm1$ with the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item If $P_1,P_2,P_3$ are different points of the circle $c$ that follow each other in this cyclic order (when $c$ is run with its disc on the left), then $\det[v,P_1,P_2,P_3]=-o'n\,h_c(v)$ for all vectors $v$, with a number $n>0$.
+\item Let the circles $x,y$ cross; let $x$ enter the disc of $y$ at $E$ and leave it at $L$. Then there is $m>0$ such that for every linear form $d$
+\[X(h_x,h_y,d)=o'm\,\bigl(d(E)L-d(L)E\bigr).\]
+\item Let $x,y$ touch at $T$. Then there are $m>0$ and a vector $U$ on their common tangent, not a multiple of $T$, such that for every linear form $d$
+\[X(h_x,h_y,d)=o'm\,\bigl(d(U)T-d(T)U\bigr).\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Three different points of the sphere lie on one circle, and their cyclic order gives this circle a direction and so a disc. The left side and $h_c$ are linear forms in $v$ with the same kernel. The group $SO^+(3,1)$ is connected and carries every triple of points (up to positive factors of the vectors) to every other one, together with the circle and its disc, and it does not change determinants. So the sign of the factor is the same for all triples; call it $-o'$.
+
+(b) Take a point $b$ of $x$ in the disc of $y$. Then $E,b,L$ follow each other on $x$. For linear forms $d,e$ the product of the determinants $\det[e,h_x,h_y,d]$ and $\det[v,E,b,L]$ is the determinant of the values of the four forms at the four vectors. As $h_x$ is $0$ at $E,b,L$ and $h_y$ is $0$ at $E,L$, it is
+\[h_x(v)\,h_y(b)\,\bigl(d(E)e(L)-d(L)e(E)\bigr).\]
+By (a) the second factor is $-o'n\,h_x(v)$, and $h_y(b)<0$. So $e(X(h_x,h_y,d))=o'\frac{|h_y(b)|}n\,e\bigl(d(E)L-d(L)E\bigr)$ for all $e$.
+
+(c) Let $U$ be such that the points $T+\varepsilon U+O(\varepsilon^2)$ of $x$ follow $T$ for small $\varepsilon>0$, and let $b$ be another point of $x$. The order $T,b,T_\varepsilon$ is the opposite one, so $\det[v,T,b,T_\varepsilon]$ is a positive multiple of $o'h_x(v)$; after division by $\varepsilon$ we get $\det[v,T,b,U]=o'n\,h_x(v)$, and $n>0$ because $T,b,U$ are independent. As in (b), $o'n\,e(X(h_x,h_y,d))=h_y(b)\bigl(d(T)e(U)-d(U)e(T)\bigr)$. If $h_y(b)<0$ this is the claim; if $h_y(b)>0$ replace $U$ by $-U$.
+\end{proof}
+
+\begin{lemma}\label{lem:succ}
+For vectors $a,b$ write $a\succ b$ if $a=\lambda b+f$ with $\lambda>0$ and $f\neq0$ in the closed future cone. This relation is transitive, and $a\succ b$ implies $-b\succ-a$. If $a\succ b$, $Q(a,a)\ge0$, $Q(b,b)\ge0$ and $a,b$ are independent, then $Q(a,b)>0$.
+\end{lemma}
+\begin{proof}
+The first two statements are clear because the cone is convex and contains no line. For the third,
+\[2\lambda\,Q(a,b)=Q(a,a)+\lambda^2Q(b,b)-Q(f,f)\ge0 .\]
+If this is $0$, then $b$ and $f$ are null vectors with $Q(b,f)=0$, so $f$ is a multiple of $b$, and $a$ too.
+\end{proof}
+
+\begin{proposition}[facts]\label{prop:facts}
+Let a position realize $(A,\kappa,Z,W)$, with the signs $o$ and $o'$. All of the following inequalities are strict.
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[minor] $\sgn\det[h_a,h_b,h_c,h_d]=o\,\kappa(abcd)$.
+\item[side] If the circle $d$ does not go through the point $P$ of the position, then $h_d(P)<0$ if $A$ shows $P$ in the disc of $d$, and $h_d(P)>0$ if not. This includes, for two circles $x,y$ that are together in exactly one $z\in Z$, their second crossing: it is $P=Q(Y,Y)X_z-2Q(X_z,Y)Y$ for any vector $Y$ of the line of $x$ and $y$ that is not a multiple of $X_z$, and $P$ is in the future iff $X_z$ is.
+\item[ball] For $t\notin Z$: $Q(X_t,X_t)<0$ if all eight combinations of sides of the circles in $t$ occur at the faces of $A$, and $Q(X_t,X_t)>0$ if not.
+\item[line] Let $x,y$ cross or touch, with $E,L$ as in \cref{lem:oprime}, and $E=L=T$ if they touch. For another circle $d$ let $\sigma_d(E),\sigma_d(L)\in\{0,\pm1\}$ be the signs of $h_d$ there.
+If $\sigma_d(E)\sigma_d(L)<0$ or exactly one of them is $0$, then $\sigma o'X(h_x,h_y,h_d)$ is a future vector, $\sigma=\sigma_d(E)$, or $\sigma=-\sigma_d(L)$ if $\sigma_d(E)=0$.
+If $\sigma_d(E)=\sigma_d(L)=\sigma_d\ne0$, then $-\sigma_do'X(h_x,h_y,h_d)$ is a positive multiple of a vector $Y_d$ with $Q(Y_d,Y_d)>0$, and
+\begin{equation}\label{eq:line}
+E\succ Y_d\succ-L\ \ (\text{if $x,y$ cross}),\qquad
+Y_d\succ Y_e\ \text{ if }\ \sigma_d\sigma_e\,oo'\,\kappa(xyde)>0,\quad Y_e\succ Y_d\ \text{ if it is }<0
+\end{equation}
+for two circles $d,e$ of this kind. In particular $\sgn Q\bigl(X(h_x,h_y,h_d),X(h_x,h_y,h_e)\bigr)=\sigma_d\sigma_e$.
+\item[$oo'$] If $e$ has both ends $E,L$ on one side and $d$ has not, then $oo'$ is known: $o\,\kappa(xyde)=-o'\sgn\bigl(h_d(E)h_e(L)-h_d(L)h_e(E)\bigr)$.
+\item[causal] For $t\ne u$ such that $X_t$, $X_u$ are inside of the sphere or on it, let $f_t,f_u$ be the signs with $f_to'X_t$, $f_uo'X_u$ in the future; then $\sgn Q(X_t,X_u)=-f_tf_u$. If $\alpha o'X_t\succ\beta o'X_u$ follows from \eqref{eq:line} for all pairs $x,y$ by the rules $a\succ b\succ c\Rightarrow a\succ c$ and $a\succ b\Rightarrow-b\succ-a$, and neither of the two is inside, then $\sgn Q(X_t,X_u)=\alpha\beta$.
+\item[pair, real] $Q^*(h_x,h_x)Q^*(h_y,h_y)-Q^*(h_x,h_y)^2$ is $>0$ if $x,y$ cross and $<0$ if they do not meet; $Q^*(h_c,h_c)>0$.
+\item[inner] If $x,y$ do not cross, there are signs $s,s'$ such that no face of the position has $sh_x>0$ and $s'h_y>0$, and then $ss'\,Q^*(h_x,h_y)<0$. (For $\{x,y\}\in W$ the faces of the position are those of $A$ without this digon.)
+\item[order] For three points $P_1,P_2,P_3$ of the position that follow each other in this cyclic order on the circle $c$, the number $n$ with $\det[v,P_1,P_2,P_3]=n\,h_c(v)$ has the sign $-o'$.
+\item[future] If $f_to'X_t$ is in the future, inside of the sphere or on it, then $f_to'Q(X_t,P)<0$ for each point $P\neq X_t$ of the position.
+\end{description}
+\end{proposition}
+\begin{proof}
+\emph{minor} is the definition of the key; \emph{side} is the definition of the disc. For the second crossing, $Q(P,P)=0$ because $Q(X_z,X_z)=0$, and $Q(X_z,P)=-2Q(X_z,Y)^2$. This is not $0$: the line meets the sphere in two points, so $X_z$ is not $Q$-orthogonal to it. By \cref{lem:vec}(a), $P$ and $X_z$ lie in the same nappe.
+
+\emph{ball.} No $X_t$, $t\notin Z$, lies on the sphere. If $X_t$ is inside, each of the eight regions into which the three planes divide the ball contains points of the sphere, so all combinations of sides occur. If $X_t$ is outside, there is a plane through $X_t$ that does not meet the closed ball; its equation is $\sum_{i\in t}\lambda_ih_i$, positive on the ball, and no point of the sphere has $\lambda_ih_i\le0$ for all $i\in t$. This shows the claim for the faces of the position. A face $z\in Z$ of $A$ with $z\ne t$ has an edge on a circle $c\notin t$, and the face on the other side of this edge has the same sides for the circles in $t$; it is not in $Z\cup W$, because these faces have no common vertices. The same holds for a digon $w\not\subset t$. If $w=\{x,y\}\subset t=\{x,y,e\}$, then $X_t$ is outside, since it lies on the tangent at $T_w$ and is not $T_w$. In $A$ both crossings of $x$ and $y$ are vertices of the digon, so they are on the same side of $e$; on the other side of $e$ the circles $x$ and $y$ are two arcs, or fewer, without a common point, which divide it into at most three regions, so not all eight combinations occur.
+
+\emph{line.} Let the circles cross. By \cref{lem:oprime}(b), with $d=h_d$: if $\sigma_d(E)\sigma_d(L)<0$, then $h_d(E)L-h_d(L)E=\sigma_d(E)\bigl(|h_d(E)|L+|h_d(L)|E\bigr)$; if $h_d(E)=0$ it is $-h_d(L)E$, and if $h_d(L)=0$ it is $h_d(E)L$. If both signs are equal to $\sigma_d\ne0$, it is $-\sigma_dY_d$ with $Y_d=|h_d(L)|E-|h_d(E)|L$, which satisfies $E\succ Y_d\succ-L$ and lies outside because $Q(E,L)<0$. For two such circles let $\mu=|h_d(E)|/|h_e(E)|$. Then $Y_d-\mu Y_e$ is a multiple of $E$ with the factor
+\[\frac{|h_d(L)h_e(E)|-|h_d(E)h_e(L)|}{|h_e(E)|},\]
+whose sign is $\sigma_d\sigma_e\sgn\bigl(h_d(L)h_e(E)-h_d(E)h_e(L)\bigr)$. By \cref{lem:oprime}(b)
+\begin{equation}\label{eq:minorline}
+\det[h_x,h_y,h_d,h_e]=-h_e\bigl(X(h_x,h_y,h_d)\bigr)=-o'm\bigl(h_d(E)h_e(L)-h_d(L)h_e(E)\bigr),
+\end{equation}
+and this gives \eqref{eq:line}. If the circles touch, then $X(h_x,h_y,h_d)=-\sigma_do'mY_d$ with $Y_d=|h_d(T)|U-\sigma_dh_d(U)T$, and $Q(Y_d,Y_d)=h_d(T)^2Q(U,U)>0$, because $Q$ is positive semidefinite on the tangent with the kernel $\R T$. Here $Y_d/|h_d(T)|-Y_e/|h_e(T)|=\bigl(\frac{h_e(U)}{h_e(T)}-\frac{h_d(U)}{h_d(T)}\bigr)T$, and $\det[h_x,h_y,h_d,h_e]=-h_e(X(h_x,h_y,h_d))=o'm\,\bigl(h_d(T)h_e(U)-h_d(U)h_e(T)\bigr)$ gives the same rule. The last statement follows from \cref{lem:succ}, since one of $Y_d\succ Y_e$, $Y_e\succ Y_d$ holds ($\kappa$ has no zeros).
+
+\emph{$oo'$} is \eqref{eq:minorline}: the two products do not have the same sign, or one of them is $0$. (For all $29$ states this determines $oo'$, and it is $+1$.)
+
+\emph{causal} follows from \cref{lem:vec}(a) and \cref{lem:succ}. The vectors $X_t$ and $X_u$ are independent, since a common line of the planes in $t\cup u$ would make a minor $0$. If $E$ or $L$ is a point $X_z$, then it is the multiple $f_zo'X_z$ that occurs in \eqref{eq:line}.
+\emph{pair, real, inner} are \cref{lem:vec}(b),(c): the regions $sh_x>0$ and $s'h_y>0$ are disjoint, because a common point would lie in a face or on its boundary, and two open sets would meet in an open set.
+\emph{order} is \cref{lem:oprime}(a), \emph{future} is \cref{lem:vec}(a).
+\end{proof}
+
+\begin{remark}
+The proposition gives the facts at the special position itself. The limits of drawings from which the paper took them in \cref{sec:degen} are not needed.
+\end{remark}
+
+\subsection{Charts for states with triple points and contacts}\label{sec:charts}
+This is the parametrization used for the $24$ end states of the trees; the list of the steps is a part of each certificate. Four of the points $X_z$, $T_w$ are the basis $V_0,\dots,V_3$ of $\R^4$, as future vectors. So
+\[Q(V_i,V_j)=-q_{ij},\qquad q_{ij}>0\ (i\ne j),\quad q_{ii}=0,\qquad \det(-q_{ij})<0 .\]
+A vector is given by its coordinates and a linear form $f$ by its values $f(V_0),\dots,f(V_3)$. Conversely, for numbers $q_{ij}>0$ the matrix $(-q_{ij})$ has the signature $(3,1)$ iff its determinant is negative, because its principal $3\times3$ minors are $-2q_{12}q_{13}q_{23}$ and so on. The other points and the circles are constructed one after the other. Let $\varepsilon_i$ be the form ``$i$-th coordinate''. All vectors are polynomial vectors in the $q_{ij}$ and the parameters $x_0,x_1,\dots$; a common polynomial factor of the entries is always removed.
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[circle $c$] Let $R$ be the set of known points of $c$, and if $c$ touches a known circle $d$ at a known point $T_w$, possibly also a second vector $y=X(h_d,Q(T_w,\cdot),\varepsilon_i)$ of the tangent at $T_w$. Let $r=|R|\le3$ and choose $4-r$ places $\Phi\subset\{0,1,2,3\}$ with $V_\varphi\notin c$. If $r=3$, $h_c$ is the form that is $0$ on $R$. If $r<3$, let $B_\varphi$ be the form that is $0$ on $R$ and at the $V_\psi$, $\psi\in\Phi\setminus\{\varphi\}$; then $h_c=\sum_{\varphi\in\Phi}x_\varphi B_\varphi$ with one new parameter for each place.
+\item[point on $c$] Let $y$ be a known point of $c$ and $a,b$ two known vectors in the plane of $c$: points of $c$, or the intersection $h_c(V_j)V_i-h_c(V_i)V_j$ with the line $V_iV_j$. A new point of $c$ is a multiple of $Q(d,d)\,y-2Q(y,d)\,d$ with $d=ua+vb$ and two new parameters $u,v$.
+\item[second point] If $y$ is a known common point of the circles $c,d$, their other common point is a multiple of $Q(Y,Y)\,y-2Q(y,Y)\,Y$ with $Y=X(h_c,h_d,\varepsilon_i)$.
+\item[triple] $X_z=X(h_a,h_b,h_c)$ for three known circles, with the equation $E=Q(X_z,X_z)=0$.
+\item[four conditions] If four conditions are known for a circle, three of them define it and the fourth gives an equation $E=0$.
+\end{description}
+In each chart there is at most one equation. In five of the $24$ charts there is one; they are the states $6$, $24$, $63$ (a triple) and $12$, $13$ (a circle with four conditions).
+
+We shall use the following: \emph{three different points of the sphere are linearly independent, and so are two points $P,T$ and a second vector of a tangent at $T$}, since a line that is not tangent meets the sphere in at most two points, and a tangent in one. Hence
+\begin{enumerate}[label=(I\arabic*)]
+\item four different points of the sphere are independent if there is a circle that contains exactly three of them;
+\item a tangent at $T_w$, $w=\{c,d\}$, and two points $P,P'\neq T_w$ are independent if exactly one of $P,P'$ lies on $c$, or exactly one lies on $d$ (the tangent lies in both planes).
+\end{enumerate}
+
+\begin{proposition}\label{prop:chart}
+Let $p$ be a realization of one of the $24$ states. There is a realization $p'$, as close to $p$ as we like, and there are values of the parameters, $q_{ij}>0$ and $x_i\in\R$, for which all vectors constructed in the chart are non-zero multiples of the forms $h_c$ and points of $p'$. If the chart has an equation, it holds.
+\end{proposition}
+\begin{proof}
+Let the points of the basis be independent. We go through the steps and assume that the vectors constructed so far are non-zero multiples of the true ones; all we have to see is that the new vectors, before a common factor is removed, are not $0$. (Then the factor is not $0$ either.)
+
+\emph{Circle.} If the vectors in $R$ and the $V_\varphi$, $\varphi\in\Phi$, form a basis, then $B_\varphi(V_\varphi)\ne0$, a form that is $0$ on $R$ is given by its values at the $V_\varphi$, and $h_c=\sum x_\varphi B_\varphi$ with $x_\varphi=h_c(V_\varphi)/B_\varphi(V_\varphi)$. These numbers are not $0$ since $V_\varphi\notin c$. For $r=3$ only the independence of $R$ is needed, which was noted above. The vector $y$ of the tangent is $\mu\,(\varepsilon_i(T_w)U-\varepsilon_i(U)T_w)$, $\mu\ne0$, for any other vector $U$ of the tangent; so it is not $0$ and not a multiple of $T_w$ if the $i$-th coordinate of $T_w$ is not $0$. This is so if $T_w=V_i$, or if $T_w$ and the three $V_j$, $j\neq i$, are independent.
+
+\emph{Point.} Let $y,a,b$ be a basis of the plane of $c$. The new point is $X=\alpha y+d$ with $d=ua+vb$, and $d\ne0$ because $X\ne y$. From $0=Q(X,X)=2\alpha Q(y,d)+Q(d,d)$ and $Q(y,d)=Q(y,X)\ne0$ we see that $-2Q(y,d)X=Q(d,d)y-2Q(y,d)d$. The three vectors are a basis if they are three points of $c$. If $a$ is a point of $c$ and $b=h_c(V_j)V_i-h_c(V_i)V_j$, they are a basis if $y,a,V_i,V_j$ are independent: then $V_i,V_j$ do not both lie on $c$, so $b\ne0$, and $b$ is not in $\langle y,a\rangle$. If $a$ and $b$ are the intersections of the plane with the lines $V_iV_j$ and $V_iV_k$, $V_i\notin c$, and $y=V_l$ is the fourth vector of the basis, they are independent as well.
+
+\emph{Second point.} $Y$ is the point of the line of $c$ and $d$ with $i$-th coordinate $0$; it is not $0$ and not a multiple of $y$ if the $i$-th coordinate of $y$ is not $0$. The result is the other common point as in \cref{prop:facts}, \emph{side}. \emph{Triple.} No minor is $0$, so three planes are always independent.
+
+In all $24$ charts the sets that have to be independent are either the basis or satisfy (I1) or (I2), with the following exceptions; the program that checks the charts tests this.
+\begin{enumerate}[label=(\roman*)]
+\item The basis in the states $6$, $18$, $24$ and $145$. In these states the circles can be put into an order such that each circle $c$ has at most three conditions if we count its points $X_z,T_w$ and one tangent for each $w\ni c$ whose other circle comes before $c$. Start with $p$ and move the points $X_z$, $T_w$ a little on the sphere, each one in an arbitrary way. Then we can let the circles follow, in this order: the conditions for $c$ are independent, so there is a circle near the old one that satisfies the new conditions. By stability the result is a realization. Four points on the sphere can be made independent by an arbitrarily small change.
+\item In state $16$ the point $X_{234}$, and in the states $19$ and $20$ the point $X_{124}$, should not lie in the plane of three points of the basis ($X_{035},T_{01},T_{25}$, and $X_{034},T_{35},T_{01}$). This point was constructed as a point of the circle $2$ (circle $1$), which does not lie in that plane because $X_{035}$ ($X_{034}$) is not on it. So the point can be moved a little along this circle out of the plane; the circles that are constructed later have at most three conditions and can follow. The result is a realization.
+\item In state $12$ the circle $4$ goes through $X_{345},X_{145}$ and touches the circle $0$ at $T_{04}$; the vector $y$ of the tangent is taken in the plane $\varepsilon_1=0$, and it is not clear that $\varepsilon_1(T_{04})\neq0$. But the vector $h_4=X(X_{145},T_{04},y)$ is the same polynomial vector for each of the four planes $\varepsilon_i=0$, after removal of the common factor, and one of the $\varepsilon_i(T_{04})$ is not $0$. So $h_4\ne0$.
+\end{enumerate}
+If there is an equation, it holds because the last condition is true.
+\end{proof}
+
+\noindent\emph{Removing the equation.} In the five charts with an equation, the polynomial $E$ is a product of $f$ and some variables $q_{ij}$ and $x_i$ which are values $h_c(V_\varphi)$ of circles at points that are not on them:
+\[E_6=x_6x_9f,\quad E_{12}=q_{12}q_{23}f,\quad E_{13}=q_{23}f,\quad E_{24}=x_1x_7f,\quad E_{63}=x_4f .\]
+So $f=0$ at each realization. The polynomial $f$ has degree $1$ in one variable $t$ ($t=q_{01}$ for the states $6$, $12$, $24$, $t=q_{02}$ for $13$ and $t=x_4$ for $63$): $f=\mathcal A+\mathcal Bt$. If $\mathcal B\ne0$, we have $t=-\mathcal A/\mathcal B$, and an inequality $g>0$ becomes $\mathcal B^{n}g(-\mathcal A/\mathcal B)>0$ with an even $n\ge\deg_tg$, a polynomial inequality in the other parameters.
+
+\begin{lemma}\label{lem:Bneq0}
+The realization $p'$ in \cref{prop:chart} can be chosen with $\mathcal B\neq0$.
+\end{lemma}
+\begin{proof}
+In the states $6$, $24$, $63$ we have $\mathcal B=x_0x_1x_7x_9$, $\mathcal B=x_1x_7x_{10}x_{11}$, $\mathcal B=q_{02}q_{03}q_{23}x_0^2$, and all these parameters are values of circles at points that are not on them. In the states $12$ and $13$ the number of parameters is $14$. The circle $4$ goes through the points $P=X_{345}$ and $R=X_{145}$, which are not on the circle $0$, and touches the circle $0$ at $T_{04}$. For a point $T'$ of the circle $0$ let $\varphi(T')$ be the circle through $P,R,T'$; this is a map of a circle to the projective line of all circles through $P$ and $R$, given by quadratic functions, and it takes each value at most twice. Where $\varphi(T')$ touches the circle $0$, the derivative of $\varphi$ is $0$ and the second derivative is not. So if the circles $0,1,2,3,5$ and the points $P,R$ are changed a little, there is again exactly one such $T'$ near $T_{04}$, and it depends continuously on them. All parameters but the last two, $(x_6:x_7)$, which give $T_{04}$ on the circle $0$, can therefore be changed freely near $p$, and we get realizations. Their parameters form a set of dimension $13$ near $p$, the graph of a continuous function. The polynomials $\mathcal A$ and $\mathcal B$ have no common factor (this is tested), so the set $\mathcal A=\mathcal B=0$ has dimension at most $12$. As $f=0$ at the realizations, $\mathcal B$ is not $0$ at all of them.
+\end{proof}
+
+\subsection{Signs}\label{sec:signs}
+In a chart $h_c=o_c\cdot(\text{positive number})\cdot H_c$ with the polynomial vector $H_c$ and an unknown sign $o_c$. A point $P$ constructed in the chart is in the future iff $-Q(P,V_0)>0$ (if $P\ne V_0$). So each fact of \cref{prop:facts} is a statement about the sign of a product of polynomials, of some of the unknown signs $o_0,\dots,o_5,o,o'$, and of nothing else. The facts are applied to the points $X_z$, $T_w$ and the second crossings (\emph{side}, \emph{order}), to $V_0,\dots,V_3$ (\emph{future}), and to all triples and pairs of circles. (For a second crossing, $Y$ is the point of the line of the two circles in a plane $\varepsilon_i=0$ with $\varepsilon_i(X_z)\ne0$, which is known from (I1) for some $i$, or the resulting vector is the same for all $i$; the number $n$ in \emph{order} is read at a point $V_\varphi\notin c$.) In addition $q_{ij}>0$, $\det(-q_{ij})<0$, and $t=-\mathcal A/\mathcal B$ has the sign of $t$.
+
+At $p'$ all these inequalities hold and they are strict, so they hold in a neighbourhood of its parameters (of the parameters other than $t$, if there is an equation), with the same values of the unknown signs. In this neighbourhood we choose a point at which no parameter is $0$ and no irreducible factor of one of the polynomials is $0$. If in $h_c=\sum x_\varphi B_\varphi$ the first parameter is negative, we change the sign of $H_c$ and $o_c$; in the same way we can take $u>0$ in $d=ua+vb$. Now factor all polynomials. Each fact says that a product of irreducible polynomials, parameters and unknown signs is positive or negative, which is a linear equation over $\mathbb F_2$ for the signs. For each choice of the signs of the parameters, a polynomial whose monomials all get the same sign has this sign; if the linear equations for the other signs have no solution, the choice is impossible. For $23$ of the $24$ states one choice is left, for state $5$ there are two, and in each of these $25$ cases the sign of every irreducible polynomial is determined. After the substitution $x_i\to\pm x_i$ we have a list of polynomials that are positive at some point with positive coordinates. That this is impossible is proved by the certificate with the rules of the next section.
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{The $24$ end states of the trees. The last columns are the number of parameters (with the six $q_{ij}$), of facts, of different irreducible polynomials, and of lemmas in the proof (\cref{sec:rules}).}\label{tab:end}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{rrlllllrrrr}\toprule
+no. & map & key & $Z$ & $W$ & basis & rem. & par. & facts & pol. & lem.\\\midrule
+0 & 97866 & \code{+++-{}++-{}++++-{}-{}++} & 035 145 345 & 01 13 & 145 345 035 13 &  & 14 & 267 & 131 & 34\\
+3 & 186424 & \code{+++-{}-{}-{}-{}-{}-{}++++-{}+} & 023 124 235 345 & 01 04 & 023 124 345 04 &  & 14 & 333 & 107 & 68\\
+5 & 84087 & \code{+++++-{}+-{}-{}-{}-{}-{}+-{}-{}} & 012 124 345 & 05 13 & 012 124 05 13 &  & 16 & 286 & 140 & 31+1\\
+6 & 85507 & \code{++++-{}-{}+-{}-{}-{}-{}+++-{}} & 012 034 124 145 & 35 & 012 034 145 35 & i, $E$ & 17 & 316 & 125 & 122\\
+12 & 102582 & \code{+++-{}++-{}-{}-{}+-{}-{}-{}++} & 023 125 145 345 & 01 04 13 & 023 125 145 13 & iii, $E$ & 14 & 377 & 135 & 33\\
+13 & 102582 & \code{+++-{}++-{}-{}-{}++-{}-{}++} & 023 125 145 345 & 01 04 13 & 023 145 01 13 & $E$ & 14 & 377 & 135 & 620\\
+16 & 112898 & \code{++++-{}-{}-{}-{}-{}-{}-{}+++-{}} & 035 045 145 234 & 01 25 & 035 045 01 25 & ii & 14 & 367 & 148 & 25\\
+18 & 113420 & \code{++++-{}-{}-{}-{}-{}-{}-{}+++-{}} & 023 035 134 & 01 24 & 023 134 01 24 & i & 15 & 306 & 143 & 28\\
+19 & 85507 & \code{+++++-{}+-{}-{}-{}-{}-{}++-{}} & 034 124 & 01 05 35 & 034 35 05 01 & ii & 15 & 259 & 127 & 15\\
+20 & 85507 & \code{+++++-{}+-{}-{}-{}-{}+++-{}} & 034 124 & 01 05 35 & 034 35 05 01 & ii & 15 & 265 & 134 & 15\\
+21 & 84399 & \code{+++++-{}-{}-{}++-{}-{}+-{}+} & 124 & 05 15 25 & 124 05 15 25 &  & 15 & 229 & 152 & 409\\
+22 & 555995 & \code{+++-{}-{}-{}++++-{}-{}-{}+-{}} & 012 045 345 & 24 & 012 045 345 24 &  & 16 & 283 & 152 & 83\\
+23 & 430255 & \code{++++++-{}+++-{}-{}-{}++} & 145 345 & 01 24 & 145 345 01 24 &  & 17 & 260 & 169 & 243\\
+24 & 92707 & \code{+++-{}++-{}-{}+++-{}-{}-{}+} & 012 023 135 145 345 & -- & 012 023 145 345 & i, $E$ & 18 & 332 & 134 & 15\\
+33 & 434864 & \code{+++-{}++-{}-{}+++-{}-{}-{}+} & 012 023 034 125 345 & 24 & 023 034 345 24 &  & 14 & 339 & 129 & 31\\
+44 & 555995 & \code{+++-{}-{}-{}+++++-{}-{}+-{}} & 012 045 345 & 24 & 012 045 345 24 &  & 16 & 283 & 152 & 80\\
+63 & 84971 & \code{++++++++++-{}-{}-{}++} & 035 145 345 & 01 13 & 145 345 13 01 & $E$ & 16 & 270 & 134 & 44\\
+95 & 97865 & \code{+++-{}++-{}+++-{}-{}-{}++} & 012 035 145 345 & -- & 012 035 145 345 &  & 17 & 298 & 139 & 49\\
+112 & 82445 & \code{+++++-{}-{}-{}+-{}-{}-{}+-{}+} & 023 124 135 145 & -- & 023 124 135 145 &  & 17 & 302 & 143 & 164\\
+120 & 82445 & \code{+++++-{}-{}-{}++-{}-{}+-{}+} & 124 145 235 & 05 & 124 145 235 05 &  & 17 & 301 & 148 & 249\\
+128 & 320283 & \code{+++-{}-{}+-{}-{}+++-{}-{}++} & 023 125 345 & 05 & 023 125 345 05 &  & 16 & 322 & 139 & 593\\
+145 & 319687 & \code{+++-{}-{}+-{}-{}++-{}-{}-{}++} & 012 023 145 345 & -- & 012 023 145 345 & i & 18 & 303 & 149 & 21\\
+158 & 324487 & \code{+++-{}-{}+-{}-{}++-{}-{}-{}++} & 012 023 125 345 & -- & 012 023 125 345 &  & 17 & 307 & 144 & 158\\
+165 & 323697 & \code{+++-{}-{}+-{}-{}+++-{}-{}++} & 012 125 145 345 & -- & 012 125 145 345 &  & 16 & 278 & 153 & 27\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{The rules for inequalities}\label{sec:rules}
+The claims are of the form: \emph{the polynomials $f_1,\dots,f_m\in\Z[x_1,\dots,x_n]$ are not all positive at a point of the open orthant $x_1,\dots,x_n>0$.} A certificate is a list of \emph{lemmas} of this form and, for each of them, a tree of steps; the last claim is the one for the polynomials of the case. In the certificates every parameter is the square of a new positive variable.
+
+\emph{The meaning of a step.} Let $U$ be the set of facts of a lemma and suppose that they hold at some point of the orthant. They are strict inequalities, so they hold on an open set. In a proof only finitely many polynomials occur; so there is a point $y$ in this open set at which all facts of $U$ hold and no non-zero polynomial that occurs in the proof is $0$. All statements in the proof are statements about this one point $y$. A step adds statements that follow from true ones, or divides into cases of which one is true. If every branch ends with a contradiction, $y$ does not exist and the lemma is proved.
+
+A \emph{literal} is the statement that the product of some of the irreducible polynomials $p_1,p_2,\dots$ has a certain sign at $y$. A \emph{clause} says that at least one of several sets of literals is true.
+
+\begin{proposition}\label{prop:rules}
+The following steps are correct.
+\begin{enumerate}[label=(R\arabic*)]
+\item\label{R1} \emph{Factors.} If $f=c\prod p_i^{e_i}$, then $\sgn f(y)=\sgn c\prod\sgn p_i(y)^{e_i}$. A polynomial with coefficients of one sign has this sign. Factors with an even exponent can be left out.
+\item\label{R2} \emph{No choice.} Known signs are put into literals and clauses; alternatives with a false literal are removed; a clause without alternatives is a contradiction; literals that occur in all alternatives of a clause are true.
+\item\label{R3} \emph{Lemmas.} If all facts of a lemma proved before are true at $y$, this is a contradiction. If all but one are true and this one is a literal, its negation is true.
+\item\label{R4} \emph{Split} into the cases $p_i(y)>0$ and $p_i(y)<0$.
+\item\label{R5} \emph{Add.} Let $f(y)>0$, $b(y)>0$, $b=n+dX$ and $f=\sum_{j\le k}c_jX^j$ with $X=x_i^e$, where $n,d,c_j$ do not contain $x_i$. If $z,w$ are polynomials with $z(y),w(y)>0$, then $zf+wX^jb>0$ at $y$. (Used with $z=\pm d$, $w=\mp c_k$, $j=k-1$, or $z=\pm n$, $w=\mp c_0$, $j=0$, so that the highest or the lowest term cancels.)
+\item\label{R6} \emph{Elimination of $X=x_i^e$.} From the statements that contain $x_i$ take those that say one of the following about the number $X=y_i^e$, with polynomials $n,d,c_0,c_1,c_2$ without $x_i$ and $f=c_0+c_1X+c_2X^2$:
+\[\begin{array}{ll}
+\text{lower bound: }X>n/d,\ d>0; & \text{upper bound: }X<n/d,\ d>0;\\
+\text{right: }c_2>0,\ f(X)>0,\ f'(X)>0; & \text{left: }c_2>0,\ f(X)>0,\ f'(X)<0;\\
+\text{between: }c_2<0,\ f(X)>0. &
+\end{array}\]
+For each pair of them (and for the lower bound $X>0$) the clauses in \cref{lem:pairs} are true.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\ref{R1}--\ref{R5} are clear. For \ref{R3} note that a lemma speaks about all points of the orthant, so also about $y$; this remains true after an elimination, since $y$ keeps all its coordinates. In \ref{R6} a linear statement $c_0+c_1X>0$ is a lower or an upper bound. A statement $\alpha+\beta x_i^g>0$, where $g$ divides $e$ and $\alpha,\beta$ have known and different signs at $y$, is used in the form $\beta^mX>(-\alpha)^m$ or $\alpha^m>(-\beta)^mX$, $m=e/g$. For a quadratic polynomial the signs of $c_2$ and of $c_1+2c_2X$ at $y$ have to be known.
+\end{proof}
+
+Write $D=c_1^2-4c_0c_2$ and $v=-c_1/2c_2$ for the discriminant and the vertex of $f$, and $r_\pm=(-c_1\pm\sqrt D)/2c_2$ if $D>0$. For $c_2<0$ the smaller zero is $r_+$.
+
+\begin{lemma}\label{lem:pairs}
+Let $f=c_0+c_1X+c_2X^2$ and $g$ be quadratic polynomials as above.
+\begin{enumerate}[label=(\alph*)]
+\item lower $n/d$, upper $n'/d'$: $n'd-nd'>0$.
+\item lower $n/d$, left $f$: $f(n/d)>0$ and $f'(n/d)<0$. Upper $n/d$, right $f$: $f(n/d)>0$ and $f'(n/d)>0$.
+\item lower $n/d$, between $f$: $f(n/d)>0$ or $f'(n/d)>0$. Upper $n/d$, between $f$: $f(n/d)>0$ or $f'(n/d)<0$. Between $f$: $D(f)>0$.
+\item right $f$, left $g$: $v(f)<v(g)$;\quad $D(f)<0$ and $g(v(f))>0$, or $D(f)>0$ and $g(r_+(f))>0$;\quad $D(f)<0$, or $g'(r_+(f))<0$.
+\item between $f$, left $g$: $g(r)>0$ and $g'(r)<0$ for the smaller zero $r$ of $f$. Between $f$, right $g$: $g(r)>0$ and $g'(r)>0$ for the larger zero $r$ of $f$.
+\item between $f$, between $g$: $g(r)>0$ or $g'(r)>0$ for the smaller zero $r$ of $f$; and the same with $f$ and $g$ exchanged.
+\end{enumerate}
+Two bounds of the same side (two lower ones, two right ones, a lower and a right one, and so on) give nothing.
+\end{lemma}
+\begin{proof}
+(a) $n/d<X<n'/d'$. (b) $n/d<X<v$, and $f$ decreases to the left of $v$, so $f(n/d)>f(X)>0$; the other statement is the mirror image. (c) $f$ is positive at $X$ and $c_2<0$, so $D>0$. If $n/d\ge v$, then $f$ decreases between $n/d$ and $X$, so $f(n/d)>f(X)>0$; if $n/d<v$, then $f'(n/d)>0$. (d) We have $v(f)<X<v(g)$. If $D(f)>0$, then $X>r_+(f)$, because $f(X)>0$ and $X>v(f)$. The polynomial $g$ decreases to the left of $v(g)$, so it is larger than $g(X)>0$ at $v(f)$ and at $r_+(f)$, and has a negative derivative there. (e) $X$ lies between the zeros of $f$. The smaller zero lies below $X<v(g)$, where $g$ decreases; the larger one lies above $X>v(g)$, where $g$ increases. (f) Let $r<X$ be the smaller zero of $f$. If $r\ge v(g)$, then $g$ decreases between $r$ and $X$, so $g(r)>g(X)>0$; if $r<v(g)$, then $g'(r)>0$.
+\end{proof}
+
+These statements are written without $X$ as follows. $f(n/d)$ and $f'(n/d)$ are multiplied with $d^2$ and $d$. Let $r=(-c_1+s\sqrt D)/2c_2$, $s=\pm1$, $D>0$, and $h=h_0+h_1X+h_2X^2$. Since $r^2=(c_1^2-2c_0c_2-sc_1\sqrt D)/2c_2^2$,
+\begin{equation}\label{eq:root}
+2c_2^2\,h(r)=P+R\sqrt D,\qquad
+\begin{aligned}P&=2c_2^2h_0-c_1c_2h_1+(c_1^2-2c_0c_2)h_2,\\ R&=s\,(c_2h_1-c_1h_2),\end{aligned}
+\end{equation}
+and for $D>0$ the number $P+R\sqrt D$ is positive iff $P,R>0$, or $P>0$ and $P^2-R^2D>0$, or $R>0$ and $R^2D-P^2>0$ (if none of these polynomials is $0$ at $y$; if $R$ or $P$ is the polynomial $0$, the condition is $P>0$ or $R>0$). So each statement of \cref{lem:pairs} becomes a clause whose literals are signs of polynomials without $x_i$. In (d) and (e), $h=g$ or $h=\pm g'$.
+
+\subsection{The five states with five triple points}\label{sec:five}
+
+\emph{Coordinates.} One of the points $X_z$ is moved to $\infty$; its three circles are lines. No two of them are parallel (circles of one $z$ cross at $X_z$), and they have no common point besides $\infty$ (no minor is $0$). Two of the lines are the axes of oblique coordinates $(u,w)$, $c$ is the cosine of the angle between them, $-1<c<1$, and
+\[|(u,w)|^2=u^2+w^2+2c\,uw .\]
+In terms of \cref{sec:endpos}: a point is the vector $(1,u,w,|(u,w)|^2)$ and $\infty=(0,0,0,1)$; a circle is $H_0+H_1u+H_2w+H_3|(u,w)|^2=0$, where $H_3=0$ for lines; $2Q(P,P')=-|P-P'|^2$ for finite points. For a circle $K$ let $K(P)$ be the power of the point $P$. A circle that does not go through $\infty$ is given by its points on the axes, its power at $O=(0,0)$, or its coefficients $H_1,H_2$ (for $H_3=1$). If it meets an axis at the coordinates $x,x'$, then $xx'$ is the power at $O$.
+
+\emph{Tables.} For each state a table lists all points of the position: the points $X_z$, for two circles $x,y$ that are in one $z$ only their second crossing (called $xy$), and for two circles that cross and are in no $z$ both crossings (also called $xy$; one line if they have the same sides). It gives the coordinates, if they are simple, and the sides: \code{-} in the disc, \code{+} outside, \code{.}\ on the circle, for the circles $0,\dots,5$ in this order. The disc of a circle is its bounded side iff the sign at $\infty$ is $+$. Together with the coordinates the table shows the signs of the parameters and all inequalities called ``side''. (The programs do not use the crossings of two circles that are in no $z$, because their coordinates contain square roots. They take all other facts of \cref{prop:facts}, $319$ to $416$ for a state, and go through all signs of the parameters and all $o_0,\dots,o_5,o,o'$; for each state one case is left, the one below.)
+
+\emph{General position.} In each state the parameters form an open set, and all facts are strict. So if there is a realization, there is one at which none of finitely many given non-zero polynomials is $0$. This is used only to leave out cases like equality of two numbers.
+
+\begin{lemma}\label{lem:chord}
+Let $P,P'$ be two points at the distance $\delta$, outside of a circle $K$, with the powers $s^2,s'^2$, $s,s'>0$. The line $PP'$ crosses $K$ iff one of the numbers $\delta,s,s'$ is larger than the sum of the two others. Both crossings lie between $P$ and $P'$ if it is $\delta$, both lie beyond $P'$, seen from $P$, if it is $s$, and beyond $P$, seen from $P'$, if it is $s'$.
+\end{lemma}
+\begin{proof}
+On the line the power is $t^2+\beta t+s^2$ at the distance $t$ from $P$ towards $P'$, $\beta=(s'^2-s^2-\delta^2)/\delta$, and
+\[\delta^2(\beta^2-4s^2)=(\delta^2-s^2-s'^2)^2-4s^2s'^2=(\delta+s+s')(\delta-s-s')(\delta+s-s')(\delta-s+s').\]
+The three numbers $s+s'-\delta$, $\delta+s-s'$, $\delta-s+s'$ have positive sums in pairs, so at most one of them is negative, and the expression is positive iff one of them is. The products of the zeros $t_1,t_2$ and of $t_1-\delta,t_2-\delta$ are $s^2$ and $s'^2$, both positive, and the sums are $(\delta^2+s^2-s'^2)/\delta$ and $(s^2-s'^2-\delta^2)/\delta$. Their signs give the positions.
+\end{proof}
+
+\emph{Certificates.} Eleven times we need that certain inequalities between polynomials in positive variables contradict each other. In each case there is a file with an identity
+\begin{equation}\label{eq:fivecert}
+\sum_m c_m\,\mu_m\prod_{r\in S_m}r=-\Sigma,\qquad c_m\in\Z_{>0},
+\end{equation}
+where the $\mu_m$ are monomials, the $r$ are the inequalities $r>0$ (written as polynomials, after factors with coefficients of one sign and even powers have been removed) and $\Sigma$ has no negative coefficient. For positive values of the variables the left side would be positive and the right side is not. If an inequality is only known as $r\ge0$, there is a product without such a factor, or $\Sigma\neq0$. We cite such a statement as \code{[name]}, with the name of the file; \cref{tab:cert16} lists the sizes. (There are $16$ files. The other five, marked in the table, belong to the proofs in the repository. They are not needed here: two of the statements are proved by hand below, and three belong to cases that the table of sides excludes.) Variables that occur in these statements are always positive.
+
+\subsubsection{State 279344}
+Key \code{+++-{}-{}-{}+-{}-{}++++++}; $Z=\{012, 024, 045, 123, 135\}$.
+\begin{center}\small
+\begin{tabular}{lll@{\qquad}lll}\toprule
+point & place & sides & point & place & sides\\\midrule
+$X_{012}$ & $\infty$ & \code{...+++} & $45$ &  & \code{-{}-{}-{}+..}\\
+$X_{024}$ & $(a,0)$ & \code{.-{}.+.+} & $23$ & line $2$ & \code{-{}+..++}\\
+$X_{045}$ & $(A,0)$ & \code{.-{}-{}+..} & $15$ & $(0,k/B)$ & \code{-{}.-{}++.}\\
+$X_{123}$ & $(0,b)$ & \code{-{}...++} & $35$ &  & \code{-{}+-{}.+.}\\
+$X_{135}$ & $(0,B)$ & \code{-{}.-{}.+.} & $03$ & both & \code{.-{}-{}.-{}+}\\
+$01$ & $O$ & \code{..++++} & $14$ & both & \code{-{}.-{}+.-{}}\\
+$24$ & line $2$ & \code{-{}-{}.+.+} & $34$ & both & \code{-{}-{}-{}..+}\\
+$05$ & $(k/A,0)$ & \code{.-{}-{}+-{}.} &  &  & \\
+\bottomrule\end{tabular}\end{center}
+The circle $0$ is the $u$-axis, $1$ the $w$-axis, $2$ the line through $(a,0)$ and $(0,b)$. The circle $3$ goes through $(0,b)$, $(0,B)$ and has the coefficient $H_1=g$; $4$ goes through $(a,0),(A,0)$ and has $H_2=h$; $5$ goes through $(A,0),(0,B)$ and has the power $k$ at $O$. We choose $a,b>0$; then $A,B,k>0$ by the table.
+
+\emph{What the table shows.} $O$ is outside of the disc of $2$, and $(A,0)$, $(0,B)$ are in it; so $A>a$ and $B>b$. Let $v=\sqrt{bB}$; so $b<v<B$.
+
+The circle $3$ meets the $u$-axis at the zeros $x_1<x_2$ of $u^2+gu+bB$. These points are on the same side of $1$ as $(a,0)$ and in the disc of $4$, which is bounded and meets the axis between $a$ and $A$. So $a<x_1<x_2$, $x_1x_2=v^2$, and therefore $a<v$ and $-g=x_1+x_2>2v$.
+
+The circle $4$ meets the $w$-axis at the zeros $w_1,w_2$ of $w^2+hw+aA$. These points are on the same side of $0$ as $(0,b)$, in the disc of $2$, and not in the disc of $3$, which is bounded and meets the axis between $b$ and $B$. So $w_1,w_2>B$, $w_1w_2=aA>B^2$, and $(B-w_1)(B-w_2)>0$ gives $-h<(aA+B^2)/B$.
+
+The point $(k/A,0)$ is in the disc of $4$, so $k/A>a$, and $k>aA>B^2>v^2$.
+
+\emph{Two more sides.} That the crossing $24$ is on the side $w>0$ of the axis $0$, and the crossing $35$ on the side $u<0$ of the axis $1$ (not on the side of $(a,0)$), is
+\begin{align}
+&a^2-aA-bh-2abc>0,\label{f:279t}\\
+&2AB(k-bB)c>(B-b)B(A^2+k)-gA(k-B^2).\label{f:279u}
+\end{align}
+\emph{The circles $2$ and $5$ do not meet:}
+\begin{equation}\label{f:279x}
+(c-m)^2<W,\qquad m=\frac{a^2+b^2-U_1-U_2}{2ab},\quad W=\frac{U_1U_2}{a^2b^2},
+\end{equation}
+where $U_1=(a-A)(a-k/A)$ and $U_2=(b-B)(b-k/B)$ are the powers of $(a,0)$ and $(0,b)$ for the circle $5$. (The distance $\delta$ of these two points satisfies $\delta^2=a^2+b^2-2abc$, and by \cref{lem:chord} the circles do not meet iff $(\delta^2-U_1-U_2)^2<4U_1U_2$.)
+
+As $-h<(aA+B^2)/B$, \eqref{f:279t} gives
+\[c<c_1:=\frac{a^2-aA+b(aA+B^2)/B}{2ab},\]
+and since $k-bB>0$, $A(k-B^2)>0$ and $-g>2v$, \eqref{f:279u} gives
+\[c>c_2:=\frac{(B-b)B(A^2+k)+2Av(k-B^2)}{2AB(k-bB)} .\]
+So $c_2<1$ and $c_2<c_1$.
+
+\emph{$c_2<1$ implies $m<c_2$.} Let $\varkappa=\sqrt k$; so $\varkappa>B>v$. With $b=v^2/B$ one finds
+\begin{align*}
+1-c_2&=\frac{(B-v)\bigl(2A(k+vB)-(B+v)(A^2+k)\bigr)}{2AB(k-v^2)}, & c_2&=\frac{(B^2-v^2)\frac{A^2+k}A+2v(k-B^2)}{2B(k-v^2)},\\
+m&=\frac B{2v^2}\Bigl(\frac{A^2+k}A-\frac1a\Bigl(2k-v^2-\frac{kv^2}{B^2}\Bigr)\Bigr).
+\end{align*}
+By the first formula $\frac{A^2+k}A<\frac{2(k+vB)}{B+v}$, and $2k-v^2-kv^2/B^2>0$, $a<v$; with $\frac{A^2+k}A\ge2\varkappa$ in the second one,
+\[m<m':=\frac B{2v^2}\Bigl(\frac{2(k+vB)}{B+v}-\frac1v\Bigl(2k-v^2-\frac{kv^2}{B^2}\Bigr)\Bigr),\qquad c_2\ge c_2':=\frac{B^2+v\varkappa}{B(\varkappa+v)},\]
+and $m'<c_2'$, because
+\[c_2'-m'=\frac{(B-v)(\varkappa-v)(2B^2\varkappa^2+4B^2\varkappa v+B^2v^2+2B\varkappa^2v+4B\varkappa v^2+\varkappa^2v^2+2\varkappa v^3)}{2Bv^3(B+v)(\varkappa+v)} .\]
+
+So $m<c_2<c$ and $(c_2-m)^2<(c-m)^2<W$. This contradicts
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{[279344\_b]}] $1-c_2>0$, $c_1-c_2>0$ and $W-(c_2-m)^2>0$ do not hold together. Here
+\[B=v+r,\quad a=\frac{v^2}{v+e},\quad b=\frac{v^2}B,\quad A=\frac{B^2+p}a,\quad k=B^2+p+q,\]
+and the variables are $v,r,e,p,q$.\hfill$\square$
+\end{description}
+
+\subsubsection{State 98346}
+Key \code{+++-{}-{}+-{}-{}++++-{}++}; $Z=\{012, 023, 135, 145, 345\}$.
+\begin{center}\small
+\begin{tabular}{lll@{\qquad}lll}\toprule
+point & place & sides & point & place & sides\\\midrule
+$X_{135}$ & $\infty$ & \code{-{}.-{}.+.} & $03$ & $(0,g/b)$ & \code{.-{}-{}.++}\\
+$X_{012}$ & $(a,0)$ & \code{...+++} & $23$ & $(0,h/b)$ & \code{-{}-{}..++}\\
+$X_{023}$ & $(0,b)$ & \code{.-{}..++} & $13$ & $O$ & \code{-{}.-{}.++}\\
+$X_{145}$ & $(A,0)$ & \code{-{}.-{}+..} & $14$ & $(k/A,0)$ & \code{-{}.-{}+.+}\\
+$X_{345}$ & $(0,B)$ & \code{-{}-{}-{}...} & $34$ & $(0,k/B)$ & \code{-{}-{}-{}..+}\\
+$01$ & $(g/a,0)$ & \code{..++++} & $05$ & both & \code{.-{}-{}-{}+.}\\
+$12$ & $(h/a,0)$ & \code{-{}..+++} & $25$ & both & \code{-{}-{}.-{}+.}\\
+\bottomrule\end{tabular}\end{center}
+The circle $1$ is the $u$-axis, $3$ the $w$-axis, $5$ the line through $(A,0)$ and $(0,B)$. The circles $0$ and $2$ go through $(a,0)$ and $(0,b)$ and have the powers $g$ and $h$ at $O$; $4$ goes through $(A,0),(0,B)$ with the power $k$ at $O$. Again $a,b>0$, and the table gives $A,B,g,h,k>0$. We take $b$ as the unit of length and write $B$ for $B/b$, $g,h,k$ for $g/b^2,h/b^2,k/b^2$, and $\alpha=a^2/b^2$, $q=aA/b^2$, $x=ca/b$. The facts are
+\begin{align}
+&\alpha<q<k<B^2,\quad B>1,\quad 1<g<\alpha,\quad h<\alpha &&\text{(side)},\label{f:98a}\\
+&h(q-\alpha B)<z:=B(q-\alpha)-\alpha q(B-1),\label{f:98r}\\
+&4K^2x^2+4\Xi x+C<0,\quad K=k-h>0 &&\text{($2$ and $4$ do not meet)},\label{f:98p}\\
+&(2qBx-Z_g)^2>4W_g &&\text{($0$ and $5$ cross)}.\label{f:98q}
+\end{align}
+Here \eqref{f:98r} is the sum of the two facts for $Q(X_{025},X_{125})$ and $Q(X_{025},X_{235})$ (the line of $2$ and $5$), after division by positive factors; $c$ cancels in the sum. With $s_1=\alpha+h$, $s_2=1+h$, $\varrho_1=q+\alpha k/q$, $\varrho_2=B+k/B$,
+\begin{align*}
+Z_g&=q^2+\alpha B^2-(q-\alpha)(q-g)-\alpha(B-1)(B-g),\\ W_g&=\alpha(q-\alpha)(q-g)(B-1)(B-g),\\
+\Xi&=2h\varrho_1\varrho_2-(h+k)(\varrho_1s_2+\varrho_2s_1)+2ks_1s_2,\\
+C&=-4K^2\alpha-4h(\varrho_1^2+\alpha\varrho_2^2)+4(h+k)(\varrho_1s_1+\alpha\varrho_2s_2)-4k(s_1^2+\alpha s_2^2)+(\varrho_1s_2-\varrho_2s_1)^2 .
+\end{align*}
+We have $q^2B^2(\Xi^2-K^2C)=4R$ with
+\[R=(q-\alpha)(k-q)(q-h)(k\alpha-hq)(B-1)(k-B)(B-h)(k-hB).\]
+By \eqref{f:98p} the number $x$ lies in an open interval with the centre $x_0=-\Xi/2K^2$ and the half length $\rho$, $\rho^2=R/(qBK^2)^2$. By \eqref{f:98q} it does not lie in the closed interval with the centre $x_g=Z_g/2qB$ and the half length $\rho_g$, $\rho_g^2=W_g/(qB)^2$.
+
+\emph{Step 1: $g$ may be replaced by $1$ or by $\alpha$.} As a polynomial in $g$ the difference of the two sides of \eqref{f:98q} has the leading coefficient $(q-\alpha-\alpha(B-1))^2\ge0$, so it is convex; it is positive for some $g\in(1,\alpha)$, so also for $g=1$ or for $g=\alpha$, with the same values of the other parameters.
+
+\emph{Step 2: for $g\in\{1,\alpha\}$ the first interval is contained in the second one}, which is a contradiction. With $Y=2qBK^2(x_0-x_g)$ and
+\[E_g=4K^4W_g-4R-Y^2,\qquad F_g=E_g^2-16Y^2R\]
+we have $\rho_g^2-\rho^2-(x_0-x_g)^2=E_g/(2qBK^2)^2$ and $(\rho_g^2-\rho^2-(x_0-x_g)^2)^2-4(x_0-x_g)^2\rho^2=F_g/(2qBK^2)^4$. If $E_g\ge0$ and $F_g\ge0$, then $\rho_g^2\ge(\rho+|x_0-x_g|)^2$, as we want.
+
+The region of the parameters: $q\le\alpha B$ is not possible, since then $h<\alpha$ would give $0<z+h(\alpha B-q)\le z+\alpha(\alpha B-q)=-B(q-\alpha)(\alpha-1)<0$. So $q>\alpha B$ and, by \eqref{f:98r}, $0<h<z/(q-\alpha B)$. Write $z=qd_0-\alpha B$, $d_0=B-\alpha B+\alpha$. From $z>0$ we get $d_0>0$ and $q>q_0:=\alpha B/d_0$. With $q<k<B^2$ it follows that $q_0<B^2$, that is $\alpha V<B^2$ with $V=B^2-B+1$. Hence there are $\beta,\tau,\eta,\sigma,\theta>0$ with
+\begin{equation}\label{f:98s}
+B=1+\beta,\quad \alpha=\frac{1+\tau B^2/V}{1+\tau},\quad k=\frac{q_0+\eta B^2}{1+\eta},\quad q=\frac{q_0+\sigma k}{1+\sigma},\quad h=\frac\theta{1+\theta}\cdot\frac z{q-\alpha B}.
+\end{equation}
+The polynomials $E_g$ and $F_g/K^4$ (it is a polynomial) for $g=1$ and $g=\alpha$ are now multiplied by powers of the positive denominators, step by step from $h$ to $B$, and positive factors like $q-\alpha B$, $q-\alpha$, $k-q$, $d_0$, $B^2-\alpha V$ are removed. The result is four polynomials in $\beta,\tau,\eta,\sigma,\theta$ in which all coefficients are positive (up to $855\,341$ of them, found by the program). So $E_g,F_g>0$.\hfill$\square$
+
+\subsubsection{State 233621}
+Key \code{++++-{}-{}+-{}-{}-{}+++++}; $Z=\{012, 034, 135, 234, 245\}$.
+\begin{center}\small
+\begin{tabular}{lll@{\qquad}lll}\toprule
+point & place & sides & point & place & sides\\\midrule
+$X_{245}$ & $\infty$ & \code{-{}+.-{}..} & $13$ &  & \code{-{}.+.++}\\
+$X_{012}$ & $(-A,0)$ & \code{...+++} & $15$ & line $5$ & \code{-{}.-{}-{}-{}.}\\
+$X_{034}$ & $(0,B)$ & \code{.-{}-{}..+} & $35$ & line $5$ & \code{-{}+-{}.+.}\\
+$X_{135}$ & $N$ & \code{-{}.-{}.+.} & $23$ & line $2$ & \code{-{}+..++}\\
+$X_{234}$ & $O$ & \code{-{}-{}...+} & $25$ & $(a,0)$ & \code{-{}+.-{}-{}.}\\
+$01$ &  & \code{..++++} & $45$ & $(0,b)$ & \code{-{}-{}-{}-{}..}\\
+$02$ & $(-k/A,0)$ & \code{.-{}.+++} & $05$ & both & \code{.-{}-{}-{}+.}\\
+$12$ & $(h/A,0)$ & \code{-{}..-{}-{}+} & $14$ & one of two & \code{-{}.+-{}.+}\\
+$03$ &  & \code{.-{}-{}.++} & $14$ & one of two & \code{-{}.-{}-{}.-{}}\\
+$04$ & $(0,k/B)$ & \code{.-{}-{}+.+} &  &  & \\
+\bottomrule\end{tabular}\end{center}
+The circle $2$ is the $u$-axis, $4$ the $w$-axis, $O=X_{234}$, and $5$ is the line through $(a,0)$ and $(0,b)$, $a,b>0$, its crossings with $2$ and $4$. The table shows that $X_{012}=(-A,0)$, $X_{034}=(0,B)$ with $A,B>0$, and that $N=X_{135}$ lies on the line $5$ beyond $(0,b)$, seen from $(a,0)$. Let $d$ be the distance of $(a,0)$ and $(0,b)$, $e$ the distance of $(0,b)$ and $N$, and $G=d/e$; so $c=(a^2+b^2-d^2)/2ab$, and $a,b,d$ are the sides of a triangle (each one is smaller than the sum of the others). The circle $3$ goes through $O$, $(0,B)$, $N$; $0$ goes through $(-A,0)$, $(0,B)$ and has the power $k>0$ at $O$; $1$ goes through $(-A,0)$, $N$ and has the power $-h<0$ at $O$. The facts are
+\begin{align}
+&b>B,\quad B^2>k,\quad A^2>k,\quad aA>h,\quad b(b-B)>e^2 &&\text{(side)},\label{f:233a}\\
+&R_6(G)>0 &&\text{($Q(X_{035},X_{045})$)},\label{f:2336}\\
+&R_7(G,h)>0 &&\text{(side of $2$ at $01$)},\label{f:2337}
+\end{align}
+with $M(G)=b^2(1+G)-a^2+d^2+d^2/G$, $S=a^2+b^2-d^2$ and
+\begin{align*}
+R_6&=-2AB(Bb-k)M+2A^2B^2ab-A^2Bak+2AB^3b^2(1+G)-AB^2bk(1+2G)\\&\quad-Abk^2+2B^2abk-Bak^2+ABkS,\\
+R_7&=AB(A^2-k)M-\bigl[A^4Ba+A^3B^2b(1+G)+A^3bk(1+G)-A^2Bak+A^2Bk(1+G)S/a\bigr]\\
+&\quad-h\bigl[A^3BG-A^2Ba+A^2B(1+G)S/a+AB^2b(1+G)-ABkG+Abk(1+G)+Bak\bigr].
+\end{align*}
+(In \eqref{f:233a} the last inequality says that the second crossing of $3$ and $5$, at the distance $b(b-B)/e$ from $(0,b)$ on the side of $N$, is not in the disc of $1$, which contains the part of the line between $N$ and the crossing $15$ on the other side of the $w$-axis.)
+
+Let $p=(a+A)(a+k/A)$ and $s^2=(b-B)(b-k/B)$ be the powers of $(a,0)$ and $(0,b)$ for the circle $0$; $s>0$. Since $k/B<B$, $s>b-B$. The table shows that both crossings of $0$ and $5$ are outside of the disc of $4$, and $(a,0)$ is in it. So they lie beyond $(0,b)$, seen from $(a,0)$, and by \cref{lem:chord}
+\[\sqrt p>d+s .\]
+The function $R_7(G,h)$ is linear in $h$ and $0<h<aA$, so it is positive for $h=aA$ or for $h=0$ with the same $a,b,d,G,A,B,k$; the other inequalities do not contain $h$. For $h=aA$ we use $p>(d+s)^2>d^2+(b-B)(b-k/B)+2d(b-B)$:
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{[233621\_II\_h]}] $b>B$, $B^2>k$, $A^2>k$, $b(b-B)>e^2$, $R_6>0$, $R_7(G,aA)>0$ and $p>d^2+(b-B)(b-k/B)+2d(b-B)$ do not hold together; $a=x+y$, $b=x+z$, $d=y+z$, $G=d/e$; the variables are $x,y,z,e,A,B,k$.
+\end{description}
+Let $h=0$. Keep $a,b,d,A,B,k$ and vary $G>0$ (that is, $e=d/G$). The function $M$ is convex, so $R_6$ is concave, because $Bb>B^2>k$, and $R_7(G,0)$ is convex, because $A^2>k$; the other terms are linear in $G$. The coefficient of $G$ in $R_6$ (besides it there are only terms with $1$ and $1/G$) is $-2ABb(b-B)(Bb-k)<0$, so $R_6\to-\infty$ for $G\to\infty$. The inequality $b(b-B)\ge e^2$ is $G\ge d/\sqrt{b(b-B)}$. So the set of the $G$ with $b(b-B)\ge e^2$ and $R_6\ge0$ is a compact interval, and it contains the value of $G$ of our position. The convex function $R_7(G,0)$ is positive there, so it is positive at an end of the interval. At the end (i) $e^2=b(b-B)$, or (ii) $R_6=0$.
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{[233621\_II\_i]}] $R_7(G,0)>0$, $A^2>k$, $p>(d+s)^2$ and the triangle inequalities for $a,b,d$ do not hold together if $e^2=b(b-B)$. Here $b-B=v^2$, $b-k/B=t^2$, $t=v+q$, $b=\zeta^2$, $\zeta=t+n$, $e=\zeta v$, $s=vt$; the variables are $v,q,n,a,A,d$.
+\item[\code{[233621\_II\_ii]}] $R_6=0$, $b(b-B)\ge e^2$, $R_7(G,0)>0$, $A^2>k$, $p>(d+s)^2$, $R_8>0$, $\lambda>0$ and the triangle inequalities do not hold together. Here $b-B=v^2$, $t=v+q$, $b=t^2+j$, $k=Bj$, $s=vt$, $G=d/e$; the variables are $v,q,j,a,A,d,e$.
+\end{description}
+In the last statement $R_8=2(Bb-k)R_7(G,0)+(A^2-k)R_6$, in which $M$ cancels, so that $R_8$ is linear in $G$; its slope is $-\lambda$ with
+\[\lambda=2Abk(Bb-k)\Bigl(A^2+B^2+AB\,\frac{a^2+b^2-d^2}{ab}\Bigr)=2Abk(Bb-k)(A^2+B^2+2ABc)>0 ,\]
+and $R_8>0$ follows from $R_7(G,0)>0$ and $R_6=0$.\hfill$\square$
+
+\subsubsection{State 107525}
+Key \code{+++++-{}++-{}-{}-{}++++}; $Z=\{012, 034, 124, 145, 235\}$.
+\begin{center}\small
+\begin{tabular}{lll@{\qquad}lll}\toprule
+point & place & sides & point & place & sides\\\midrule
+$X_{145}$ & $\infty$ & \code{-{}.-{}-{}..} & $24$ & line $4$ & \code{-{}-{}.+.+}\\
+$X_{012}$ & $R=(0,-B)$ & \code{...+++} & $15$ & $V=(0,b)$ & \code{-{}.-{}-{}-{}.}\\
+$X_{034}$ & $P=(-A,0)$ & \code{.-{}-{}..+} & $45$ & $U=(a,0)$ & \code{-{}+-{}-{}..}\\
+$X_{124}$ & $O$ & \code{-{}..+.+} & $23$ &  & \code{-{}-{}..-{}+}\\
+$X_{235}$ & $N$ & \code{-{}-{}..-{}.} & $25$ & line $5$ & \code{-{}-{}.-{}-{}.}\\
+$01$ & $(0,-L)$ & \code{..++++} & $35$ & line $5$ & \code{-{}-{}-{}.-{}.}\\
+$02$ &  & \code{.-{}.+++} & $05$ & both & \code{.-{}-{}+-{}.}\\
+$03$ &  & \code{.-{}-{}.++} & $13$ & one of two & \code{-{}.-{}.-{}+}\\
+$04$ & $P'=(-K,0)$ & \code{.-{}-{}+.+} & $13$ & one of two & \code{-{}.-{}.++}\\
+$34$ & $(h/A,0)$ & \code{-{}+-{}..+} &  &  & \\
+\bottomrule\end{tabular}\end{center}
+The circle $4$ is the $u$-axis, $1$ the $w$-axis, $O=X_{124}$, and $5$ is the line through $U=(a,0)$ and $V=(0,b)$, $a,b>0$. The table shows that $P=X_{034}=(-A,0)$ and $R=X_{012}=(0,-B)$ with $A,B>0$, and that $N=X_{235}=(-X,Y)$ lies on the line $5$ beyond $V$, seen from $U$; so $X>0$ and $Y>b$. The circle $0$, which we call $q$, goes through $P$ and $R$ and has the power $k>0$ at $O$; its other points on the axes are $P'=(-K,0)$ and $(0,-L)$ with $AK=BL=k$. We write $q(x)$ for the power of the point $x$. The circle $2$ goes through $O$, $R$, $N$, the circle $3$ through $P$ and $N$, with the power $-h<0$ at $O$. Let $d=|UV|$, $e=|VN|$, $G=d/e$, so $X=a/G$, $Y=b(1+G)/G$. The facts are
+\begin{align}
+&A>K,\qquad B>L &&\text{(side)},\label{f:107a}\\
+&KX>|N|^2+BY &&\text{(side of $2$ at $P'$)},\label{f:107m}\\
+&e^2>b(b+B) &&\text{(side of $3$ at $25$)},\label{f:107r}\\
+&A\bigl(A\,q(N)-K|NP|^2\bigr)+h\bigl(q(N)-|NP|^2\bigr)>0 &&\text{(side of $4$ at $03$)}.\label{f:107s}
+\end{align}
+\eqref{f:107m} says that $N$ is inside of the circle $\mathcal M$ through $O$, $P'$ and $R$, whose power is $\mathcal M(x)=|x|^2+Ku+Bw$.
+
+\emph{Step 1.} The circle $q$ and the line $5$ cross, and both crossings lie beyond $V$, seen from $U$: by the table they are in the disc of $1$, and $U$ is not.
+
+\emph{Step 2: if $V'=(0,b')$ with $b'>0$, then $q>0$ on the segment from $V'$ to $N$.} At a point $(-x,y)$, $y>0$, put $t=K-x$ and $j=B-2Kc+K^2/B$; $j>0$, because $jB=(B-K)^2+2KB(1-c)$. One finds
+\[\begin{gathered}
+q-\mathcal M=At+Ly,\qquad \mathcal M=|(t,y)|^2+jy-\frac KA(At+Ly),\\ q=|(t,y)|^2+jy+\frac{A-K}A(At+Ly).
+\end{gathered}\]
+Where $q\le\mathcal M$, we have $\mathcal M\ge jy>0$; where $q>\mathcal M$, we have $q>0$. At $N$ is $\mathcal M<0$, so $q>\mathcal M$ there. At $V'$ is $t=K$, so $q>\mathcal M$ too. The function $q-\mathcal M$ is affine, so it is positive on the whole segment, and so is $q$.
+
+In particular (with $V'=V$) the crossings of $q$ and the line $5$ lie beyond $N$. Let $X_1$ be one of them.
+
+\emph{Step 3: $E:=A\,q(N)-K|NP|^2>0$.} The function $T(x)=q(x)-|xP|^2$ is affine, $T(U)=(a+A)(K-A)<0$ and $T(X_1)=-|X_1P|^2\le0$. As $N$ lies between $U$ and $X_1$, $T(N)<0$, and \eqref{f:107s} gives $AE>0$.
+
+\emph{Step 4: contradiction.} On the circle $q$ the function $k|Nx|^2-q(N)|x|^2$ is equal to an affine function $l$, because $|x|^2=q(x)-(A+K)u-(B+L)w-k$. We have
+\[l(P)=-AE<0,\qquad l(O)=k\bigl(2|N|^2-(A+K)X+(B+L)Y\bigr)<k\bigl((K-A)X+(L-B)Y\bigr)<0 .\]
+For $V'=(0,b')$ the number
+\[|V'N|^2-b'(b'+B)=|N|^2-b'(2Y-2cX+B)\]
+is positive at $b'=b$ by \eqref{f:107r}. Let $b'\in(b,Y]$ be its first zero, or $b'=Y$ if there is no zero in $(b,Y]$. There are $\alpha>0$, $\beta\ge0$ with $N-V'=\alpha(N-V)+\beta(P'-N)$, namely
+\[\alpha=\frac{b'X+K(Y-b')}{bX+K(Y-b)},\qquad \beta=\frac{(b'-b)X}{bX+K(Y-b)} .\]
+So the ray from $N$ in the direction $N-V'$ meets the segment $X_1P'$, which lies in the closed disc bounded by $q$. The part of the line $V'N$ in this disc is a segment (perhaps a point); it contains a point beyond $N$, seen from $V'$, and by step 2 no point between $V'$ and $N$; so it lies entirely beyond $N$. The distances of its ends from $V'$ have the product $q(V')=(b'+B)(b'+L)$, so their sum is at least $2\sqrt{(b'+B)(b'+L)}$.
+
+\emph{Step 4a: $b'=Y$.} The line $V'N$ is parallel to the $u$-axis, $|V'N|=X$, and $X^2\ge\mu^2:=Y(Y+B)$. On this line $q(-x,Y)=x^2-(A+K+2cY)x+(Y+B)(Y+L)$, so
+\begin{equation}\label{f:107cr}
+A+K+2cY\ge2\sqrt{(Y+B)(Y+L)} .
+\end{equation}
+Now keep $A,K,B,L,Y,c$ and vary $X$. Then
+\[E=(A-K)(X^2+Y^2-2cXY-AX)+A(B+L-2cK)Y\]
+is convex in $X$; \eqref{f:107cr} does not contain $X$; and $\mathcal M(N)=X^2-(K+2cY)X+\mu^2$ is negative between two numbers with the product $\mu^2$. So $\mu\le X<X_+$, where $X_+>\mu$ is the larger zero of $\mathcal M(N)$, and $E>0$ at $\mu$ or at $X_+$. The following statements say that this is impossible. Here $\sqrt{Y(Y+L)}=Y+p$, $\mu=Y+p+r$, so $\sqrt{(Y+B)(Y+L)}=\mu(Y+p)/Y$, and $A=BL/K$.
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{[107525\_a]}] $A>K$, \eqref{f:107cr}, $-1<c<1$ and $E>0$ do not hold together for $X=\mu+\varrho$, $2c=(X^2+\mu^2-KX)/XY$; the variables are $Y,p,r,\varrho,K$.
+\item[$(*)$] $A\ge K$, \eqref{f:107cr}, $-1<c<1$ and $E>0$ do not hold together for $X=\mu$.
+\end{description}
+
+\emph{Proof of $(*)$.} We may scale such that $Y=1$. Then $n:=\sqrt{1+L}$ and $\mu=\sqrt{1+B}$ satisfy $1<n<\mu$, and $\varkappa:=AK=BL=(\mu^2-1)(n^2-1)$. The number
+\[E=(A-K)(\mu^2+1-2c\mu-A\mu)+A(\mu^2+n^2-2)-2c\varkappa\]
+decreases with $c$, and \eqref{f:107cr} says $c\ge c_*:=\mu n-\frac12(A+K)$. As $c<1$, we have $A+K>2(\mu n-1)=(\mu-1)(n+1)+(\mu+1)(n-1)$; the product of these two numbers is $\varkappa$, so $A>(\mu-1)(n+1)$, the larger one.
+
+If $c_*<-1$, then in the same way $A>A_0:=(\mu+1)(n+1)$. Here $E<g(A):=E|_{c=-1}$ with $K=\varkappa/A$, and for $A\ge A_0$
+\begin{align*}
+g'(A)&=(\mu+1)^2-2\mu A+\frac{\varkappa(\mu+1)^2}{A^2}+\mu^2+n^2-2\\&<(\mu+1)^2-4\mu(\mu+1)+(\mu^2-1)+(2\mu^2-2)=-2(\mu+1)<0,
+\end{align*}
+because $\varkappa/A^2\le\varkappa/A_0^2<(\mu-1)/(\mu+1)$; and $g(A_0)=-(\mu+1)(n-1)(\mu^2-n^2)<0$. So $E<0$.
+
+If $c_*\ge-1$, then $A\le A_0$ and $E\le E|_{c=c_*}$. With $y=\mu A/(\mu^2-1)(n+1)$ this is $\frac{(\mu^2-1)^2(n-1)(n+1)^2}{\mu A^2}\,\Theta(y)$,
+\[\Theta(y)=(\mu^2-1)(n^2-1)y^3-(2n-1)(n+1)(\mu^2-1)y^2+\bigl(\mu^2(n^2+2n-2)-n^2\bigr)y-\mu^2(n-1),\]
+and $\frac\mu{\mu+1}<y\le\frac\mu{\mu-1}$. Let $y=\bigl(\frac\mu{\mu+1}+\lambda\frac\mu{\mu-1}\bigr)/(1+\lambda)$, $0<\lambda\le\infty$. Then $-\Theta(y)$ is a positive multiple of
+\[(\mu+1)^3(\mu^2-n^2)\lambda^3+(\mu+1)T_+\lambda^2+(\mu-1)T_-\lambda+(\mu-1)^3(\mu^2-n^2)\]
+with $T_\pm=3\mu^4+(n^2-4n+1)\mu^2\pm4(n-1)\mu-n^2$. Here $T_+>T_->(2n-1)^2\mu^2-4(n-1)\mu-n^2$, because $\mu>n$; the last expression increases with $\mu\ge1$ and is $4n(n-1)(n^2-1)>0$ for $\mu=n$. So $\Theta(y)<0$ and $E<0$.
+
+\emph{Step 4b: $b'<Y$.} Then $|V'N|=s$ with $s^2=b'(b'+B)$. Let $D=N-V'=(-X,Y-b')$ and let $X_1'=V'+\varrho D$ be a crossing of $q$ and the line $V'N$; $\varrho>1$.
+
+First, $l(R)\ge0$: the function $F(x)=B\,q(x)-L|xR|^2$ has $F(0,y)=(B-L)y(y+B)$; so $F=0$ is a circle for which $V'$ has the power $s^2$, and $F$ is negative inside. $F(X_1')=-L|X_1'R|^2\le0$, so $X_1'$ is inside or on this circle. The line $V'X_1'$ meets the circle at two distances from $V'$ with the product $s^2$, and the larger one is at least $|V'X_1'|>s$; so $N$, at the distance $s$, lies between them, $F(N)\le0$. And $l(R)=k|NR|^2-q(N)B^2=-B\,F(N)$.
+
+Second, $D=\frac1\varrho X_1'+\frac{b'}{\varrho B}R$. So $D$ is in the cone with the apex $O$ over the closed disc bounded by $q$, and the ray from $O$ in the direction $D$ meets $q$ in two points (or one, counted twice) at the distances $K_a\le A_a$ from $O$, $K_aA_a=k$. Let $P_a=\tau D$ be the farther one. Take the axis in the direction $-D$ instead of the $u$-axis. In these coordinates, with some cosine $c_a\in(-1,1)$, the point $N$ is $(-s,b')$, $q$ meets the axes at $-A_a,-K_a,-B,-L$, and by what was said before step 4a, applied to the line $V'N$, $A_a+K_a+2c_ab'\ge2\sqrt{(b'+B)(b'+L)}$. So $(*)$ can be applied with $b',s,A_a,K_a,c_a$ instead of $Y,\mu,A,K,c$; it gives $A_aq(N)-K_a|NP_a|^2\le0$. Hence $l(P_a)=k|NP_a|^2-q(N)A_a^2=-A_a\bigl(A_aq(N)-K_a|NP_a|^2\bigr)\ge0$.
+
+Third, $P=\xi P_a+\eta R$ with $\xi=A/\tau X>0$ and $\eta=A(Y-b')/XB>0$. The point $P/(\xi+\eta)$ lies on the segment $P_aR$, so in the closed disc bounded by $q$, and $P$ is the farther point of $q$ on the ray $OP$; so $\xi+\eta\ge1$. As $l$ is affine,
+\[l(P)=\xi\,l(P_a)+\eta\,l(R)-(\xi+\eta-1)\,l(O)\ge0,\]
+which contradicts $l(P)<0$.\hfill$\square$
+
+\subsubsection{State 305384}
+Key \code{+++-{}-{}-{}+-{}-{}+-{}++-{}+}; $Z=\{012, 024, 035, 134, 234\}$.
+\begin{center}\small
+\begin{tabular}{lll@{\qquad}lll}\toprule
+point & place & sides & point & place & sides\\\midrule
+$X_{024}$ & $\infty$ & \code{.-{}.+.+} & $05$ & $(-h/A,0)$ & \code{.-{}-{}+-{}.}\\
+$X_{012}$ & $(a,0)$ & \code{...+++} & $35$ &  & \code{-{}-{}-{}.-{}.}\\
+$X_{035}$ & $(-A,0)$ & \code{.-{}-{}.-{}.} & $13$ &  & \code{-{}.-{}.-{}+}\\
+$X_{134}$ & $(0,b)$ & \code{-{}.+..+} & $14$ & $(0,g/b)$ & \code{-{}.-{}+.+}\\
+$X_{234}$ & $(0,B)$ & \code{-{}+...+} & $23$ & line $2$ & \code{-{}-{}..-{}+}\\
+$01$ & $(g/a,0)$ & \code{..++++} & $15$ & both & \code{-{}.-{}+-{}.}\\
+$12$ & line $2$ & \code{-{}..-{}-{}+} & $25$ & both & \code{-{}-{}.-{}-{}.}\\
+$04$ & $O$ & \code{.-{}-{}+.+} & $45$ & both & \code{+-{}-{}+..}\\
+$03$ & $(-\chi/A,0)$ & \code{.-{}-{}.-{}-{}} &  &  & \\
+\bottomrule\end{tabular}\end{center}
+The circle $0$ is the $u$-axis, $4$ the $w$-axis, $2$ the line through $(a,0)$ and $(0,B)$. The circle $3$ goes through $(-A,0)$, $(0,b)$, $(0,B)$; $1$ goes through $(a,0)$, $(0,b)$ and has the power $g$ at $O$; $5$ goes through $(-A,0)$ and has the power $h$ at $O$ and the coefficient $H_2=k$. We choose $a,b>0$; the table gives $A,B,g,h>0$. Put $\chi=bB$, the power of $O$ for the circle $3$.
+
+\emph{What the table shows.} $O$ is in the disc of $2$ and $(0,b)$ is not, so $b>B$. $(g/a,0)$ is not in the disc of $2$ and $(0,g/b)$ is, so $g/a>a$ and $g/b<B$: $a^2<g<\chi$. The key says $g>h$ (the minor $0145$ is, up to a known sign, the difference of the powers of $O$ for the circles $1$ and $5$). $(-\chi/A,0)$ is in the disc of $5$, which is bounded and meets the $u$-axis between $-A$ and $-h/A$; as $\chi>h$, this means $h<\chi<A^2$. With $\chi>B^2$ we have $A>B$.
+
+The circle $5$ meets the $w$-axis at the zeros of $w^2+kw+h$, and these points are not on the same side of $0$ as $(0,b)$. So both zeros are negative, and $k>0$.
+
+The powers of $(a,0)$ and $(0,B)$ for the circle $5$ are $U_1=(a+A)(a+h/A)>0$ and $U_2=B^2+kB+h>0$. The crossings of the line $2$ and the circle $5$ are in the disc of $4$, and $(a,0)$ is not; so they lie beyond $(0,B)$, seen from $(a,0)$. By \cref{lem:chord} the distance $\ell$ of $(a,0)$ and $(0,B)$ satisfies $\sqrt{U_1}>\ell+\sqrt{U_2}$. So $\delta:=\sqrt{U_1}-\sqrt{U_2}>\ell>0$, and as $\ell^2=a^2+B^2-2aBc$,
+\[c>c_0:=\frac{a^2+B^2-\delta^2}{2aB} .\]
+
+\emph{Two more facts:} the side of $5$ at the crossing $13$, and $Q(X_{015},X_{135})$ (the line of $1$ and $5$), are $S>0$ and $L>0$ with
+\begin{align*}
+S={}&-2aA(\chi-g)(\chi-h)\,c+k(aA+\chi)(a\chi+Ag)\\
+&+g\,(aA^2b+aA^2B+AbB^2+Abh+abB^2-aBh)\\&-ab\,(A^2\chi-A^2h-aAB^2-aAh-B^2h-\chi h),\\
+L={}&-2abA(\chi-h)(g-h)\,c-abk\,(aA\chi+aAh+2\chi h)-gkAb\,(2aA+\chi+h)\\
+&-g\,(aA^2\chi+2aA^2b^2+aA^2h+2A\chi h+2Ab^2h+a\chi h-ah^2)\\
+&+ab\,(A^2b\chi-A^2bh-2aABh-2aAbh-b\chi h-2Bh^2-bh^2).
+\end{align*}
+Write $S=gs_1+s_0$ and $L=gl_1+l_0$. For all $c>-1$
+\begin{align*}
+s_1&=ab(A-B)^2+aB(A^2-h)+2aA(\chi-h)(1+c)+2aAh\\&\quad+A(bB^2+aAk+\chi k+bh)>0,\\
+-l_1&=2ab^2A(A-B)+ah(A^2-h)+2abA(\chi-h)(1+c)+2abAh+aA^2\chi+2abA^2k\\&\quad+Ab\chi k+2Ab^2h+a\chi h+2A\chi h+Abhk>0 .
+\end{align*}
+Hence
+\[E:=\frac{s_1L-l_1S}{ab(\chi-h)}=\frac{s_1l_0-l_1s_0}{ab(\chi-h)}>0,\qquad F:=a^2l_1+l_0>gl_1+l_0=L>0,\]
+and $E$ and $F$ do not contain $g$. $E$ is a polynomial; its coefficient of $c^2$ is $-4aA^2(\chi-h)^2<0$, so it is concave in $c$. $F$ is linear in $c$ with the coefficient $2abA(\chi-h)(h-a^2)$. Let $c_1$ be the larger one of $c_0$ and $-1$; we have $c>c_1$, and may assume $c_0\ne-1$. If $\partial E/\partial c\le0$ at $c_1$, then $E(c_1)\ge E(c)>0$. If moreover $h<a^2$, then $F(c_1)>F(c)>0$. So the following three statements, for $c_1=c_0$ and for $c_1=-1$, exclude the state. In all of them $k>0$, $\chi>h$, $\chi>a^2$, $\chi>B^2$ and $\sqrt{U_2}>0$ may be used.
+\begin{description}[leftmargin=6mm,style=sameline]
+\item[\code{[305384\_2d]}, \code{[305384\_3d]}] $\partial E/\partial c>0$ at $c_1$ is impossible.
+\item[\code{[305384\_2h]}, \code{[305384\_3h]}] $h>a^2$ and $E(c_1)>0$ do not hold together.
+\item[\code{[305384\_2a]}, \code{[305384\_3a]}] $h<a^2$, $E(c_1)>0$ and $F(c_1)>0$ do not hold together.
+\end{description}
+The variables: $h/A=\omega$, $a+\omega=\varkappa$, $a+A=(1+\nu)^2\varkappa$ with $\nu>0$, because $A>h/A$; so $\sqrt{U_1}=(1+\nu)\varkappa$, $\sqrt{U_2}=\sqrt{U_1}-\delta$ and $k=(U_2-B^2-h)/B$. In the statements \code{2} is $c_1=c_0\in(-1,1)$, so $a,B,\delta$ are the sides of a triangle, $a=x+y$, $B=x+z$, $\delta=y+z$; the variables are $x,y,z,\omega,\nu,\chi$. In the statements \code{3} is $c_1=-1>c_0$, that is $\delta=a+B+\epsilon$; the variables are $a,B,\omega,\nu,\epsilon,\chi$.\hfill$\square$
+
+\begin{table}[ht]
+\centering\small
+\caption{The $16$ certificates for the five states: number of variables, of inequalities that are used, of products in \eqref{eq:fivecert}, and of coefficients of $\Sigma$. The files marked with $*$ are not needed for the proofs in the text.}\label{tab:cert16}
+\begin{tabular}{lrrrr@{\qquad}lrrrr}\toprule
+name & var. & ineq. & products & coeff. & name & var. & ineq. & products & coeff.\\\midrule
+\code{279344\_a}$^*$ & 5 & 2 & 14 & 167 & \code{305384\_1a}$^*$ & 6 & 2 & 153 & 1\,286\\
+\code{279344\_b} & 5 & 3 & 283 & 1\,993 & \code{305384\_1b}$^*$ & 6 & 2 & 98 & 809\\
+\code{233621\_I}$^*$ & 7 & 3 & 127 & 237 & \code{305384\_2d} & 6 & 6 & 2\,467 & 824\\
+\code{233621\_II\_h} & 7 & 7 & 4\,219 & 754 & \code{305384\_2h} & 6 & 7 & 771 & 469\\
+\code{233621\_II\_i} & 6 & 6 & 5\,807 & 1\,047 & \code{305384\_2a} & 6 & 7 & 20\,128 & 3\,479\\
+\code{233621\_II\_ii} & 7 & 11 & 15\,108 & 2\,082 & \code{305384\_3d} & 6 & 5 & 1\,016 & 706\\
+\code{107525\_a} & 5 & 5 & 925 & 182 & \code{305384\_3h} & 6 & 6 & 9\,843 & 1\,816\\
+\code{107525\_b}$^*$ & 5 & 4 & 937 & 267 & \code{305384\_3a} & 6 & 8 & 44\,983 & 5\,282\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{What is computed}\label{sec:endcheck}
+\begin{proof}[Proof of \cref{thm:end}]
+The five states of the chains are excluded in \cref{sec:five}, up to the following computations: the facts leave one case of signs; each inequality called a fact in the text is one (a polynomial with the same sign for all values of the parameters in this case); the identities; the positivity of the coefficients in state $98346$; the $11$ identities \eqref{eq:fivecert}.
+For the $24$ states of the trees the computation (i) constructs the chart and tests the conditions in the proof of \cref{prop:chart}, (ii) builds the facts of \cref{prop:facts} as polynomials and factors them, (iii) goes through the signs as in \cref{sec:signs}, and (iv) checks for the $25$ remaining cases that the certificate refutes the inequalities by the rules of \cref{sec:rules}; these are $3\,158$ lemmas. A realization would give, by \cref{prop:chart,lem:Bneq0} and \cref{sec:signs}, a common solution of the inequalities of one of these cases.
+\end{proof}
+
+These computations are done in the repository by \code{fivept.py}, \code{touchpt.py} and \code{posit.py}. They were repeated by a second set of programs, written for a review from the text above and from the format of the certificates, without use of the first one (folder \code{independent/a6-verify/endstates}): \code{arr.py} (arrangements), \code{facts.py} (\cref{prop:facts}), \code{chart.py} and \code{system.py} (\cref{sec:charts,sec:signs}), \code{refute.py} (\cref{sec:rules}), \code{five.py} and \code{check\_five.py} (\cref{sec:five}). Both use the FLINT library for the multiplication and factorization of polynomials; every factorization is tested by multiplication. All facts of the $24$ states agree in both programs, and all certificates were accepted by both.

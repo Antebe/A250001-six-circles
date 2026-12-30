@@ -24,7 +24,7 @@
 \emergencystretch=2em
 \title[The number of arrangements of six circles]{The number of arrangements of six circles in the plane}
 \author{Andre Shportko}
-\date{28 December 2026}
+\date{29 December 2026}
 \begin{document}
 \begin{abstract}
 Two circles in the plane may be disjoint, one inside the other, or cross in two points; tangencies and points on three circles are not allowed.
@@ -34,7 +34,7 @@ The values $a(1),\dots,a(5)=1,3,14,173,16951$ are known. We give a computer-assi
 There are $609\,423$ connected arrangements of six pseudocircles on the sphere. We give a drawing with circles for $600\,662$ of them, checked in integer arithmetic, and a proof for each of the other $8\,761$ that no drawing exists.
 These proofs use continuous motions of circles, angle sums in hyperbolic space, sign and logarithm arguments in the Lorentz model, distances of geodesics, and positivity certificates for polynomials; all identities and inequalities in the certificates are checked in exact arithmetic.
 A generating function then gives $a(6)$.
-The entry A250001 of the OEIS words the equivalence by motions of the circles. We show that this makes a difference for every $n\ge6$: one arrangement of six circles has two drawings that no motion connects, and the number of classes under motions is at least $17\,299\,687$.
+The entry A250001 of the OEIS words the equivalence by motions of the circles. We show that this makes a difference for every $n\ge6$: four arrangements of six circles on the sphere have two drawings that no motion connects, three have a symmetry that no motion realizes, and the number of classes under motions is at least $17\,299\,816$.
 This text states every step, proves the lemmas on which the certificates rest, and says what the programs check.
 The proof has not yet been reviewed by anybody outside the project.
 \end{abstract}
@@ -52,4 +52,6 @@ The proof has not yet been reviewed by anybody outside the project.
 \input{refs}
 \appendix
 \input{app}
+\input{trees}
+\input{endstates}
 \end{document}

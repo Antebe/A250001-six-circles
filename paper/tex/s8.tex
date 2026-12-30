@@ -1,12 +1,20 @@
-\section{Two drawings that no motion connects}\label{sec:islands}
+\section{Counting by motions}\label{sec:islands}
 
-This section is not needed for \cref{thm:main}. It answers the question of \cref{rem:motion}: counted by motions there are more arrangements of six circles than counted by homeomorphisms.
+This section is not needed for \cref{thm:main}. It answers the question of \cref{rem:motion}: counted by motions there are more arrangements of six circles than counted by homeomorphisms. There are two reasons. The drawings of an arrangement can fall into parts that no motion connects, and an arrangement can have a symmetry that no motion realizes.
 
 \begin{theorem}\label{thm:islands}
-The two arrangements in \cref{fig:islands} are equivalent, but no motion takes one to the other, also not after a reflection. For the number $a_{\mathrm m}(6)$ of classes under motions this gives
-\[a_{\mathrm m}(6)\ \ge\ a(6)+30\ =\ 17\,299\,687 ,\]
-and $a_{\mathrm m}(n)>a(n)$ for all $n\ge6$.
+For the number $a_{\mathrm m}(6)$ of classes under motions
+\[a_{\mathrm m}(6)\ \ge\ a(6)+159\ =\ 17\,299\,816 ,\]
+and $a_{\mathrm m}(n)>a(n)$ for all $n\ge6$. More precisely:
+\begin{enumerate}[label=(\alph*)]
+\item The arrangements on the sphere with the indices $208945$, $209181$, $507840$, $507844$ have no automorphism except the identity, and each of them has two drawings that no motion connects, also not after a reflection. They have $30$, $30$, $32$ and $32$ faces.
+\item The arrangements $92634$, $95335$, $84467$ have exactly one automorphism $g$ different from the identity. No motion takes a drawing with labelled circles to the same drawing with the labels changed by $g$ (after a reflection if $g$ reverses the orientation). They have $26$, $24$ and $28$ faces, and $g$ has $15$, $13$ and $15$ orbits on them.
+\end{enumerate}
 \end{theorem}
+The gain in (a) is the number of faces, in (b) the number of faces minus the number of orbits: $30+30+32+32+11+11+13=159$. The proof begins with one example of (a) in full, then come the other three, then (b), and at the end the counting.
+
+\subsection{Two drawings that no motion connects}\label{sec:twodrawings}
+\Cref{fig:islands} shows two drawings of the arrangement $208945$.
 
 \begin{figure}[ht]
 \centering
@@ -35,8 +43,7 @@ circle & left & right\\\midrule
 \caption{Two drawings of the arrangement with index $208945$ (centre $x,y$; radius). A homeomorphism of the plane takes each circle on the left to the circle with the same number on the right.}\label{fig:islands}
 \end{figure}
 
-\subsection{What stays constant}
-All pairs of circles cross except $2$ and $3$. Let $c_i\in\R^{3,1}$ be the vector of the circle $i$ as in \cref{sec:model}, with the sign for which $h_i(x)=\ip x{c_i}$ is positive inside of the circles $2,4,6$ and outside of the circles $1,3,5$. If $i$ and $j$ cross, the plane $P_{ij}=\{h_i=h_j=0\}$ contains exactly two rays of future null vectors, the two crossing points of $i$ and $j$. The signs of the other $h_k$ at the two points, for both drawings and with a suitable order of the two points, are
+\emph{What stays constant.} All pairs of circles cross except $2$ and $3$. Let $c_i\in\R^{3,1}$ be the vector of the circle $i$ as in \cref{sec:model}, with the sign for which $h_i(x)=\ip x{c_i}$ is positive inside of the circles $2,4,6$ and outside of the circles $1,3,5$. If $i$ and $j$ cross, the plane $P_{ij}=\{h_i=h_j=0\}$ contains exactly two rays of future null vectors, the two crossing points of $i$ and $j$. The signs of the other $h_k$ at the two points, for both drawings and with a suitable order of the two points, are
 \begin{equation}\label{eq:sides}
 \begin{array}{ll@{\qquad}ll}
 12:& h_3{+}{+},\ h_4{+}{+},\ h_5{+}{-} & 13:& h_2{-}{-},\ h_4{-}{-},\ h_5{+}{+},\ h_6{-}{-}\\
@@ -105,17 +112,201 @@ are negative.
 To check them, compare the coefficients of the ten numbers $\ip{e_i}{e_j}$ for the basis vectors $e_i$; they are polynomials in $\alpha,\beta,\gamma$ with integer coefficients. By Step 4 every summand in \eqref{eq:wallone} except the one with $N_{456}$ is positive, and this one is $\ge0$ if $\beta\ge\gamma$. The same is true for \eqref{eq:walltwo} if $\beta\le\gamma$. So one of the two sums is positive, a contradiction.
 \end{proof}
 
-\subsection{Numbers, reflections and the outer face}
-\begin{proof}[Proof of \cref{thm:islands}]
-In both drawings the crossing points follow each other in the same order on each circle, and the outer faces correspond. So the drawings are equivalent. The table of all $112$ sides (for $14$ crossing pairs, two points and four other circles) is the same too. Consider all ways to renumber the circles, to exchange the inside of some of them with the outside, and to reflect. A program tried all $6!\cdot2^6\cdot2$ combinations: only the identity takes the table to itself. So the arrangement $T$ on the sphere has no automorphism except the identity, and each equivalence between the two drawings respects the numbers, the insides and the orientation.
+\subsection{Three more arrangements of this kind}\label{sec:morewalls}
+The proof of \cref{prop:wall} can be made into a test that a program can do. From here on the circles are numbered $0,\dots,5$ as in the data files, and $h_i$ is positive inside of the circle $i$.
 
-$T$ is connected with $28$ vertices and $56$ edges, hence it has $30$ faces. Taking each of them as the outer face gives $30$ pairwise inequivalent arrangements in the plane. For a face $F$ let $M_1$ and $M_2$ be Moebius transformations that preserve the orientation and take a point of $F$ in the left and in the right drawing to $\infty$. The images $L_F$ and $R_F$ are equivalent arrangements in the plane. Suppose that motions and reflections take $L_F$ to $R_F$. A reflected motion is a motion, so there is a motion from $L_F$ to $R_F$ or to a mirror image of $R_F$. It gives an equivalence; by the last paragraph there is no mirror image, and the numbers and the insides are respected. The group of Moebius transformations that preserve the orientation is connected, so $M_1$ and $M_2^{-1}$ can be replaced by motions on the sphere. Together we get a motion on the sphere from the left drawing to the right one that respects numbers and insides, and $\br{c_1c_2c_3c_4}$ is zero at some moment, against \cref{prop:wall}. So each of these $30$ classes contains at least two classes under motions, and all other classes contain at least one.
-
-For $n>6$ add $n-6$ small circles that lie in the outer face and outside of each other to the two drawings. The results are equivalent. A motion between them would, up to a reflection, move the six circles that cross other circles as above.
+\begin{lemma}\label{lem:wallframe}
+Let $\{a,b,c,d,e,f\}=\{0,\dots,5\}$, and suppose that there are six circles with a given table of sides and $\br{c_ac_bc_cc_d}=0$. Then there are also such circles for which, after multiplication of the $c_i$ by positive numbers,
+\[h_d=s_1h_a+s_2h_b+s_3h_c,\qquad h_f=m_1h_a+m_2h_b+m_3h_c+u\,h_e,\qquad s_i,u\in\{1,-1\},\]
+and $m=(m_1,m_2,m_3)$ is an interior point of one of the $24$ cones into which $\R^3$ is divided by the six planes spanned by $0$ and two of the vectors $e_1,e_2,e_3,s$. For given $s$, $u$ and given cone the cyclic order of the lines $h_k=0$ in each plane $P_{ij}$ does not depend on $m$.
+\end{lemma}
+\begin{proof}
+A circle is a point $(x,y,x^2+y^2-r^2)$ of $\R^3$, and the determinant is $0$ iff the points of $a,b,c,d$ lie in a plane. Small changes do not change the table. Move the four points a little in their plane, such that no three of them are on a line, and then the other two such that none of the other fourteen determinants is $0$. In the relation of $c_a,c_b,c_c,c_d$ no coefficient is $0$, and they can be made $\pm1$ by positive factors. The coefficient of $h_e$ in $h_f$ is not $0$, since $c_a,c_b,c_c,c_f$ are independent; a positive factor for $c_e$ makes it $\pm1$. The six determinants with $e$, $f$ and two of $a,b,c,d$ are, up to the sign, the determinants of $m$ and two of the vectors $e_1,e_2,e_3,s$; they are not $0$, so $m$ is not on the six planes. The last statement is shown as \cref{lem:chamber}.
 \end{proof}
 
-The program \code{src/check\_two\_islands.py} repeats the finite part of this proof with integers: the two drawings, the table \eqref{eq:sides}, the uniqueness of the numbers, the two determinants, and the identities \eqref{eq:wallone} and \eqref{eq:walltwo}. It uses no other file.
+So there are $8\cdot24\cdot2=384$ combinations. In each of them the table says for every crossing pair $i,j$ in which sectors of $P_{ij}$ the two crossing points lie. If for one pair there is no such sector, the combination is impossible. Otherwise the sectors determine the signs of many products of the vectors $X_{ijk}$: $\ip{X_{ijk}}{X_{ijk}}$ is negative if $k$ separates the two crossing points and positive if not, or if two of the three circles do not cross; for two circles $k,l$ the sign of $\ip{X_{ijk}}{X_{ijl}}$ is given by \cref{lem:quadrant} if both separate the crossing points or none of them does; and two vectors that are, with suitable signs, positive combinations of two crossing points have a negative product. The coordinates $t_1,t_2,t_3>0$ of $m$ with respect to the three edges of the cone are free. A combination is excluded if a sum of such products with their signs, multiplied by polynomials in $t$ with positive coefficients, is identically $0$.
 
-\begin{remark}
-We do not know the exact value of $a_{\mathrm m}(6)$. A numerical comparison of drawings from many random starts, for $595\,048$ of the $600\,662$ connected arrangements on the sphere, joined all drawings of each arrangement except this one, whose drawings fell into two parts. This suggests that only few classes are split, but it proves nothing about the others.
+\begin{proposition}\label{prop:morewalls}
+For six circles with the table of sides of the drawings in \cref{tab:pairs}, the determinant of the four circles named there is not $0$.
+\end{proposition}
+\begin{proof}
+For $507840$ and $507844$ the table leaves one of the $384$ combinations, for $209181$ it leaves two. The identities that exclude these four combinations are in \cref{app:walls}.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Pairs of drawings (centre $x,y$; radius) with the same table of sides and different signs of the determinant of the rows $(x,y,x^2+y^2-r^2,1)$ of the four circles. Above: the first drawings, below: the second ones.}\label{tab:pairs}
+\begin{tabular}{cccc}\toprule
+circle & $209181$, circles $1,2,4,5$ & $507840$, circles $0,1,2,4$ & $507844$, circles $0,1,2,4$\\\midrule
+0 & $1037964,781808;\ 9404$ & $1005983,594796;\ 37540$ & $63121,99837;\ 32397$\\
+1 & $1483830,524288;\ 524288$ & $1027203,590135;\ 59144$ & $154850,65536;\ 65536$\\
+2 & $1133107,939519;\ 184120$ & $753313,520488;\ 295505$ & $71109,90039;\ 31897$\\
+3 & $524288,817136;\ 524288$ & $990452,636676;\ 44806$ & $64797,70965;\ 34192$\\
+4 & $1137367,942060;\ 179174$ & $1069080,632093;\ 39405$ & $79822,88487;\ 40744$\\
+5 & $1071610,797852;\ 29669$ & $524288,524288;\ 524288$ & $52049,83483;\ 52049$\\
+\midrule
+0 & $903149,544916;\ 144913$ & $903990,301117;\ 83911$ & $94574,103480;\ 17769$\\
+1 & $925915,526301;\ 174262$ & $1045600,348200;\ 233051$ & $129132,94572;\ 17924$\\
+2 & $1293883,840353;\ 524288$ & $813615,190678;\ 89703$ & $114468,102432;\ 4673$\\
+3 & $524288,524288;\ 524288$ & $796071,524015;\ 255893$ & $93378,66362;\ 37900$\\
+4 & $1037343,922105;\ 255438$ & $928061,439435;\ 184165$ & $168981,129501;\ 65536$\\
+5 & $977169,597467;\ 86563$ & $524288,524288;\ 524288$ & $65536,65536;\ 65536$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As for $208945$, the two drawings of each pair have the same order of the crossing points on every circle, and a program tried all $6!\cdot2^6\cdot2$ ways to renumber, to exchange inside and outside, and to reflect: only the identity takes the table to itself. These statements, the $384$ combinations and the identities were checked with three separately written programs (\code{motion/}).
+
+\subsection{Symmetries that no motion realizes}\label{sec:symmetries}
+Now let $T$ have one automorphism $g$ besides the identity. If a drawing can be moved to itself such that the labels of the circles are changed by $g$, we say that a motion \emph{realizes} $g$; if $g$ reverses the orientation, the drawing is reflected at the end. For $95335$ and $84467$ the automorphism exchanges $1$ with $5$ and $2$ with $3$, fixes $0$ and $4$ and preserves the orientation; for $92634$ it exchanges $0$ with $4$, $1$ with $3$ and $2$ with $5$ and reverses the orientation. Drawings are in \cref{tab:sym}.
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Drawings of the three arrangements (centre $x,y$; radius).}\label{tab:sym}
+\begin{tabular}{cccc}\toprule
+circle & $95335$ & $84467$ & $92634$\\\midrule
+0 & $4566,4566;\ 4566$ & $2885,2885;\ 2885$ & $1737,2037;\ 248$\\
+1 & $8308,10484;\ 2437$ & $2714,8480;\ 2713$ & $1407,1787;\ 167$\\
+2 & $11843,11627;\ 5761$ & $5616,5396;\ 2780$ & $2135,1306;\ 847$\\
+3 & $7449,8091;\ 103$ & $4331,4799;\ 1335$ & $2088,1074;\ 1074$\\
+4 & $11953,11952;\ 5830$ & $5526,7002;\ 1172$ & $778,2383;\ 778$\\
+5 & $7571,8092;\ 67$ & $9164,6102;\ 4171$ & $1322,1768;\ 80$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In these arrangements the two crossing points of each pair have the same position with respect to the other four circles. So we say that ``the crossings of $i,j$ are inside of $k$''. If the circle $j$ crosses the circle $i$, the part of circle $i$ in the disc of $j$ is an arc, \emph{the arc of $j$ on $i$}. If the crossings of $i,j$ are outside of $k$ and those of $i,k$ outside of $j$, then the closed arc of $j$ on $i$ is outside of $k$, because circle $k$ does not meet it.
+
+\begin{proposition}\label{prop:conc}
+In every drawing of $95335$ and of $84467$ the vectors $c_0,c_1,c_4,c_5$ are linearly independent.
+\end{proposition}
+\begin{proof}
+Let $E$ be the outside of circle $2$ and $D$ the disc of circle $3$. The proof uses the following facts, which can be read from \cref{tab:sym} and hold for both arrangements.
+\begin{enumerate}[label=(\arabic*)]
+\item The closed discs of $0$ and $4$ are disjoint, and each of the circles $1,2,3,5$ crosses $0$ and $4$.
+\item The closed disc of $3$ lies in the open disc of $2$. So $E\cap D=\emptyset$.
+\item On circle $0$ the arc of $1$ lies in $E$ and the arc of $5$ in $D$.
+\item On circle $4$ the arc of $1$ does not meet $E$, and the arc of $5$ does not meet $D$.
+\item The circles $1$ and $5$ cross.
+\end{enumerate}
+Suppose that the four vectors are dependent. Then the planes of these circles have a common point $X$ in projective space. It lies on the line of the planes $0$ and $4$, which does not meet the closed ball by (1). So $X$ is outside of the closed ball, and its polar plane cuts the sphere in a circle $K$ that is orthogonal to $0,1,4$ and $5$.
+
+\emph{Coordinates.} By a Moebius transformation $0$ and $4$ become concentric circles $|w|=a$ and $|w|=B$ in the plane, $a<B$, the disc of $0$ is $|w|<a$ and that of $4$ is $|w|>B$. Then $K$ is a line through $0$; let it be the real axis. A disc whose boundary crosses $K$ meets $K$ in one open arc. The crossings of $0$ and $1$ are not on $K$, because these circles are orthogonal to $K$ and would touch there. So they are mirror images of each other, and the arc of $1$ on circle $0$ contains exactly one of the points $\pm a$. In the same way each of the discs of $1$ and $5$ contains exactly one of $\pm a$ and exactly one of $\pm B$. By (2) and (3) the arcs of $1$ and $5$ on circle $0$ are disjoint; so we may assume that $-a$ is in the disc of $1$ and $a$ in that of $5$. If $B$ were in the disc of $1$, then the arc of $K$ in this disc would contain $-a$ and $B$, but neither $a$ nor $-B$, which separate them on $K$. So $-B$ is in the disc of $1$, and in the same way $B$ is in the disc of $5$. Hence the arc of $K$ in the disc of $1$ has one end point $u_1$ in $(-a,a)$ and the other one, $v_1$, on the arc $J$ of $K$ that leads from $B$ through $\infty$ to $-B$; for the disc of $5$ there are end points $u_5\in(-a,a)$ and $v_5\in J$.
+
+\emph{Step 1: on the way from $B$ through $\infty$ to $-B$ the point $v_1$ comes before $v_5$.} Outside of the discs of $0$ and $4$ circle $1$ consists of two arcs. Each of them leads from a crossing with $0$, which is in $E$ by (3), to a crossing with $4$, which is not in $E$ by (4). So each of them contains a crossing of $1$ and $2$, and circle $2$ does not meet the part of circle $1$ in the disc of $0$. It does not meet the arc of $1$ on circle $0$ either, and it does not lie in the disc of $0$. So the part of the disc of $1$ in the disc of $0$ lies in $E$. In the same way the part of the disc of $5$ in the disc of $0$ lies in $D$. Hence these parts are disjoint, and $u_1<u_5$. If $v_5$ came before $v_1$, or $v_1=v_5$, the arcs of $K$ in the two discs would be disjoint. But circles orthogonal to $K$ with disjoint arcs do not cross, against (5).
+
+\emph{Step 2: circle $1$.} Let $H$ be the disc $|w|<B$ as a model of the hyperbolic plane; $k=(-B,B)$ is one of its geodesics. The inversion in circle $4$ takes $J$ to $k$; let $v_1^*,v_5^*\in k$ be the images of $v_1,v_5$. By step 1
+\begin{equation}\label{eq:starorder}
+v_5^*<v_1^* .
+\end{equation}
+Let $\gamma$ be the geodesic of $H$ that joins the two crossings of $1$ and $4$. It is orthogonal to $K$, because the crossings are mirror images of each other. The product of the inversions in $\gamma$ and in circle $4$ is an involution that fixes just these two crossings, and it takes every circle through them to itself, so also circle $1$. It takes $K$ to itself, too, and fixes no point of $K$; so it exchanges $u_1$ and $v_1$. Therefore the inversion in $\gamma$ exchanges $u_1$ and $v_1^*$: \emph{$\gamma$ is the perpendicular bisector of $u_1$ and $v_1^*$.} The arc of $1$ on circle $4$ is the one cut off by $\gamma$ on the side of $-B$.
+
+\emph{Step 3: circle $2$} (see \cref{fig:line}). By (3) and step 1 the points $-a$ and $u_1$ are in $E$, and $u_5$ and $a$ are in $D$; by (4) $-B$ is not in $E$ and $B$ not in $D$, nor are these points on the circles $2$, $3$. As $E\cap D=\emptyset$, the arcs of $K$ in $E$ and $D$ are intervals $(e,e')$ and $(d,d')$ with
+\[-B<e<-a<u_1<e'\le d<u_5<a<d'<B .\]
+Let $\beta$ be the perpendicular bisector of $e$ and $e'$ in $H$. The inversion in $\beta$ exchanges two points of circle $2$, so $\beta$ is orthogonal to circle $2$, and it is orthogonal to circle $4$. So this inversion exchanges the two crossings of $2$ and $4$. (None of them is on $\beta$, because the circles would touch there.) One of them lies on the side of $\beta$ on which $-B$ lies. By (4) it is not in the disc of $1$, so it is not on the side of $\gamma$ on which $-B$ lies. As $\beta$ and $\gamma$ are orthogonal to $k$, they do not cross, and $\gamma$ meets $k$ before $\beta$, seen from $-B$: the midpoint of $u_1$ and $v_1^*$ comes before the midpoint of $e$ and $e'$. Since $e<u_1$, this gives $v_1^*<e'$. The same argument for the circles $3$ and $5$, seen from $B$, gives $d<v_5^*$. Together $v_1^*<e'\le d<v_5^*$, against \eqref{eq:starorder}.
+\end{proof}
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1.05cm]
+\draw[->] (-6.6,0)--(6.6,0);
+\foreach \x/\n in {-5.2/$-B$,-4.1/$e$,-2.9/$-a$,-1.8/$u_1$,-0.7/$e'$,0.7/$d$,1.8/$u_5$,2.9/$a$,4.1/$d'$,5.2/$B$} {\draw (\x,-.08)--(\x,.08); \node[below] at (\x,-.1) {\n};}
+\draw[thick] (-6.5,.45)--(-1.8,.45); \node[above] at (-4.6,.42) {disc of $1$};
+\draw[thick] (-4.1,1.15)--(-0.7,1.15); \node[above] at (-2.4,1.12) {$E$ (outside of $2$)};
+\draw[thick] (0.7,1.15)--(4.1,1.15); \node[above] at (2.4,1.12) {$D$ (disc of $3$)};
+\draw[thick] (1.8,.45)--(6.5,.45); \node[above] at (4.6,.42) {disc of $5$};
+\end{tikzpicture}
+\caption{The order of the points on the circle $K$ in the proof of \cref{prop:conc}, if the four vectors were dependent. The discs of $1$ and $5$ go on to the points $v_1$ and $v_5$ beyond $-B$ and $B$ and have to overlap there.}\label{fig:line}
+\end{figure}
+
+\begin{proposition}\label{prop:logpolar}
+In every drawing of $92634$ the vectors $c_1,c_2,c_3,c_5$ are linearly independent.
+\end{proposition}
+\begin{proof}
+The circles $1$ and $3$ cross in two points $p,q$, which divide circle $1$ into the arcs $R_1^+,R_1^-$ and circle $3$ into $R_3^+,R_3^-$. The following facts are read from \cref{tab:sym}.
+\begin{enumerate}[label=(\arabic*)]
+\item $p$ and $q$ are outside of $0,2,4,5$.
+\item The discs of $2$ and $5$ are disjoint.
+\item The circles $0$ and $4$ cross, and their crossings are outside of $1$ and $3$.
+\item On the way from $p$ to $q$ one meets, in this order, on $R_1^+$ the circles $2,0,0,2$, on $R_1^-$ the circles $5,5,4,4$, on $R_3^-$ the circles $2,2,0,0$, and on $R_3^+$ the circles $5,4,4,5$.
+\item $R_1^+$ is inside of $3$ and $R_1^-$ outside; $R_3^+$ is inside of $1$ and $R_3^-$ outside.
+\end{enumerate}
+\emph{Coordinates.} A Moebius transformation takes $p$ to $0$ and $q$ to $\infty$. Then $1$ and $3$ are lines through $0$ and the four arcs are rays. Let $w=e^{\varrho+i\eta}$. A disc with the centre $z$ and a radius $r<|z|$ is given by
+\begin{equation}\label{eq:lp}
+\cosh(\varrho-\lambda)<\kappa\cos(\eta-\omega),\qquad \lambda=\tfrac12\log(|z|^2-r^2),\quad\omega=\arg z,\quad\kappa=|z|e^{-\lambda}>1 .
+\end{equation}
+It meets the rays with $|\eta-\omega|<\beta$, where $\cos\beta=1/\kappa$ and $\beta<\pi/2$; this interval is its \emph{range}. On such a ray it is the interval $|\varrho-\lambda|<W(\eta)$ with $\cosh W(\eta)=\kappa\cos(\eta-\omega)$. By (1) the discs of $0,2,4,5$ are of this kind; write $\lambda_i,W_i$ for them.
+
+After a rotation and perhaps a reflection $R_1^+$ is the ray $\eta=0$ and $R_3^-$ the ray $\eta=\alpha$ with $0<\alpha<\pi$; then $R_1^-$ is $\eta=\pi$ and $R_3^+$ is $\eta=\pi+\alpha$. By (4) the discs of $2$ and $0$ meet the rays $0$ and $\alpha$, but not $\pi$ and $\pi+\alpha$; for $5$ and $4$ it is the other way round. So the ranges are (see \cref{fig:logpolar})
+\[2:(-\xi_2,\alpha+\zeta_2),\quad 0:(-\xi_0,\alpha+\zeta_0),\quad 5:(\pi-\zeta_5,\pi+\alpha+\xi_5),\quad 4:(\pi-\zeta_4,\pi+\alpha+\xi_4)\]
+with $0<\xi_i,\zeta_i<\pi-\alpha$, and $\alpha+\xi_i+\zeta_i<\pi$, because the length of a range is less than $\pi$.
+
+\emph{Two remarks on these discs.} (i) For a given $\lambda$ a disc is determined by its range, and if the range of one disc contains the range of another one with the same $\lambda$, then it contains this disc: both are orthogonal to the circle $|w|=e^\lambda$ and are half-planes of the hyperbolic plane inside of it. (ii) At the two ends of its range a disc touches the rays, at the height $\varrho=\lambda$.
+
+\emph{Claim: $\xi_2>\zeta_0$ and $\xi_5>\zeta_4$.} Let $Q$ be the disc with the range $(-\xi_2,\alpha)$ and $\lambda_Q=\lambda_2+W_2(\alpha)$. By (ii) it touches the ray $\alpha$ in the upper end $T$ of the chord of disc $2$. Compare the upper arcs of the circles $Q$ and $2$ over the interval $(-\xi_2,\alpha)$. Near $-\xi_2$ the arc of $Q$ is higher, by (ii) and because $\lambda_Q>\lambda_2$. Near $\alpha$ it is higher as well: both arcs end in $T$, but $Q$ is tangent to the ray there and circle $2$ is not. If it were lower on the ray $0$, the two circles would have two more common points, three with $T$, which is impossible. So
+\begin{equation}\label{eq:steep}
+W_Q(0)\ \ge\ W_2(0)-W_2(\alpha) .
+\end{equation}
+By (4) the interval of disc $0$ on the ray $0$ lies in that of disc $2$, and on the ray $\alpha$ it lies above it:
+\[\lambda_0+W_0(0)<\lambda_2+W_2(0),\qquad \lambda_0-W_0(\alpha)>\lambda_2+W_2(\alpha).\]
+Hence $W_2(0)-W_2(\alpha)>W_0(0)+W_0(\alpha)>W_0(\alpha)$, and $W_Q(0)>W_0(\alpha)$. The reflection $\eta\mapsto\alpha-\eta$ takes disc $0$ to a disc with the range $(-\zeta_0,\alpha+\xi_0)$, for which $W$ has the value $W_0(\alpha)$ on the ray $0$. If $\xi_2\le\zeta_0$, this range would contain the one of $Q$, and (i), after a shift of $\varrho$, would give $W_0(\alpha)\ge W_Q(0)$, a contradiction. So $\xi_2>\zeta_0$. The same argument with $5$, $4$ and the rays $\pi+\alpha$, $\pi$ in place of $2$, $0$ and $0$, $\alpha$ gives $\xi_5>\zeta_4$.
+
+\emph{End of the proof.} By (5) the sector between the rays $\alpha$ and $\pi$ is the only one of the four that is outside of $1$ and $3$. By (3) the crossings of $0$ and $4$ lie in this sector, so $\alpha+\zeta_0\ge\pi-\zeta_4$. With the claim, $\xi_2+\xi_5>\zeta_0+\zeta_4\ge\pi-\alpha$. So the ranges of $2$ and $5$ have a common direction $\eta$ between $\pi+\alpha$ and $2\pi$. If $\lambda_2=\lambda_5$, the point with the coordinates $(\lambda_2,\eta)$ would be in both discs, against (2). So $\lambda_2\ne\lambda_5$. The rows of the lines $1$, $3$ and of the circles $2$, $5$ in the determinant are $(*,*,0,0)$ and $(*,*,e^{2\lambda_i},1)$, so $\br{c_1c_2c_3c_5}=0$ if and only if $\lambda_2=\lambda_5$.
+\end{proof}
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\begin{scope}\clip (-1.701,-4.340) rectangle (11.907,1.540);
+\draw[thick] plot[smooth cycle] coordinates {(-0.183,-2.016) (-0.191,-1.778) (-0.214,-1.550) (-0.251,-1.340) (-0.304,-1.150) (-0.371,-0.980) (-0.452,-0.830) (-0.546,-0.696) (-0.653,-0.577) (-0.773,-0.471) (-0.904,-0.378) (-1.046,-0.295) (-1.198,-0.223) (-1.359,-0.160) (-1.528,-0.107) (-1.703,-0.062) (-1.885,-0.025) (-2.071,0.003) (-2.260,0.023) (-2.452,0.035) (-2.645,0.039) (-2.839,0.035) (-3.031,0.023) (-3.220,0.003) (-3.406,-0.025) (-3.588,-0.062) (-3.763,-0.107) (-3.932,-0.160) (-4.093,-0.223) (-4.244,-0.295) (-4.386,-0.378) (-4.518,-0.471) (-4.637,-0.577) (-4.745,-0.696) (-4.839,-0.830) (-4.920,-0.980) (-4.987,-1.150) (-5.040,-1.340) (-5.077,-1.550) (-5.100,-1.778) (-5.108,-2.016) (-5.108,-2.016) (-5.100,-2.254) (-5.077,-2.482) (-5.040,-2.692) (-4.987,-2.882) (-4.920,-3.052) (-4.839,-3.203) (-4.745,-3.336) (-4.637,-3.455) (-4.518,-3.561) (-4.386,-3.654) (-4.244,-3.737) (-4.093,-3.809) (-3.932,-3.872) (-3.763,-3.926) (-3.588,-3.971) (-3.406,-4.007) (-3.220,-4.035) (-3.031,-4.055) (-2.839,-4.067) (-2.645,-4.071) (-2.452,-4.067) (-2.260,-4.055) (-2.071,-4.035) (-1.885,-4.007) (-1.703,-3.971) (-1.528,-3.926) (-1.359,-3.872) (-1.198,-3.809) (-1.046,-3.737) (-0.904,-3.654) (-0.773,-3.561) (-0.653,-3.455) (-0.546,-3.336) (-0.452,-3.203) (-0.371,-3.052) (-0.304,-2.882) (-0.251,-2.692) (-0.214,-2.482) (-0.191,-2.254)};
+\draw[thick] plot[smooth cycle] coordinates {(9.996,-2.016) (9.988,-1.778) (9.965,-1.550) (9.927,-1.340) (9.875,-1.150) (9.808,-0.980) (9.727,-0.830) (9.633,-0.696) (9.525,-0.577) (9.406,-0.471) (9.274,-0.378) (9.132,-0.295) (8.981,-0.223) (8.820,-0.160) (8.651,-0.107) (8.476,-0.062) (8.294,-0.025) (8.108,0.003) (7.919,0.023) (7.727,0.035) (7.533,0.039) (7.340,0.035) (7.148,0.023) (6.959,0.003) (6.772,-0.025) (6.591,-0.062) (6.416,-0.107) (6.247,-0.160) (6.086,-0.223) (5.934,-0.295) (5.792,-0.378) (5.661,-0.471) (5.541,-0.577) (5.434,-0.696) (5.340,-0.830) (5.259,-0.980) (5.192,-1.150) (5.139,-1.340) (5.101,-1.550) (5.079,-1.778) (5.071,-2.016) (5.071,-2.016) (5.079,-2.254) (5.101,-2.482) (5.139,-2.692) (5.192,-2.882) (5.259,-3.052) (5.340,-3.203) (5.434,-3.336) (5.541,-3.455) (5.661,-3.561) (5.792,-3.654) (5.934,-3.737) (6.086,-3.809) (6.247,-3.872) (6.416,-3.926) (6.591,-3.971) (6.772,-4.007) (6.959,-4.035) (7.148,-4.055) (7.340,-4.067) (7.533,-4.071) (7.727,-4.067) (7.919,-4.055) (8.108,-4.035) (8.294,-4.007) (8.476,-3.971) (8.651,-3.926) (8.820,-3.872) (8.981,-3.809) (9.132,-3.737) (9.274,-3.654) (9.406,-3.561) (9.525,-3.455) (9.633,-3.336) (9.727,-3.203) (9.808,-3.052) (9.875,-2.882) (9.927,-2.692) (9.965,-2.482) (9.988,-2.254)};
+\node at (7.533,-2.016) {5};
+\draw[thick] plot[smooth cycle] coordinates {(1.541,0.162) (1.536,0.209) (1.523,0.256) (1.500,0.302) (1.469,0.348) (1.429,0.392) (1.381,0.435) (1.325,0.476) (1.260,0.515) (1.189,0.551) (1.111,0.585) (1.026,0.617) (0.936,0.646) (0.840,0.671) (0.739,0.694) (0.634,0.713) (0.526,0.729) (0.415,0.742) (0.302,0.751) (0.188,0.756) (0.072,0.758) (-0.043,0.756) (-0.157,0.751) (-0.270,0.742) (-0.381,0.729) (-0.490,0.713) (-0.594,0.694) (-0.695,0.671) (-0.791,0.646) (-0.881,0.617) (-0.966,0.585) (-1.044,0.551) (-1.116,0.515) (-1.180,0.476) (-1.236,0.435) (-1.284,0.392) (-1.324,0.348) (-1.356,0.302) (-1.378,0.256) (-1.392,0.209) (-1.396,0.162) (-1.396,0.162) (-1.392,0.114) (-1.378,0.068) (-1.356,0.021) (-1.324,-0.024) (-1.284,-0.068) (-1.236,-0.111) (-1.180,-0.152) (-1.116,-0.191) (-1.044,-0.228) (-0.966,-0.262) (-0.881,-0.293) (-0.791,-0.322) (-0.695,-0.348) (-0.594,-0.370) (-0.490,-0.390) (-0.381,-0.406) (-0.270,-0.418) (-0.157,-0.427) (-0.043,-0.433) (0.072,-0.434) (0.188,-0.433) (0.302,-0.427) (0.415,-0.418) (0.526,-0.406) (0.634,-0.390) (0.739,-0.370) (0.840,-0.348) (0.936,-0.322) (1.026,-0.293) (1.111,-0.262) (1.189,-0.228) (1.260,-0.191) (1.325,-0.152) (1.381,-0.111) (1.429,-0.068) (1.469,-0.024) (1.500,0.021) (1.523,0.068) (1.536,0.114)};
+\node at (0.072,0.162) {2};
+\draw[thick] plot[smooth cycle] coordinates {(11.720,0.162) (11.715,0.209) (11.702,0.256) (11.679,0.302) (11.648,0.348) (11.608,0.392) (11.560,0.435) (11.503,0.476) (11.439,0.515) (11.368,0.551) (11.290,0.585) (11.205,0.617) (11.114,0.646) (11.018,0.671) (10.918,0.694) (10.813,0.713) (10.705,0.729) (10.594,0.742) (10.481,0.751) (10.366,0.756) (10.251,0.758) (10.136,0.756) (10.021,0.751) (9.908,0.742) (9.797,0.729) (9.689,0.713) (9.584,0.694) (9.484,0.671) (9.388,0.646) (9.297,0.617) (9.213,0.585) (9.134,0.551) (9.063,0.515) (8.999,0.476) (8.943,0.435) (8.894,0.392) (8.854,0.348) (8.823,0.302) (8.801,0.256) (8.787,0.209) (8.783,0.162) (8.783,0.162) (8.787,0.114) (8.801,0.068) (8.823,0.021) (8.854,-0.024) (8.894,-0.068) (8.943,-0.111) (8.999,-0.152) (9.063,-0.191) (9.134,-0.228) (9.213,-0.262) (9.297,-0.293) (9.388,-0.322) (9.484,-0.348) (9.584,-0.370) (9.689,-0.390) (9.797,-0.406) (9.908,-0.418) (10.021,-0.427) (10.136,-0.433) (10.251,-0.434) (10.366,-0.433) (10.481,-0.427) (10.594,-0.418) (10.705,-0.406) (10.813,-0.390) (10.918,-0.370) (11.018,-0.348) (11.114,-0.322) (11.205,-0.293) (11.290,-0.262) (11.368,-0.228) (11.439,-0.191) (11.503,-0.152) (11.560,-0.111) (11.608,-0.068) (11.648,-0.024) (11.679,0.021) (11.702,0.068) (11.715,0.114)};
+\node at (10.251,0.162) {2};
+\draw plot[smooth cycle] coordinates {(2.403,0.679) (2.399,0.716) (2.388,0.752) (2.369,0.788) (2.343,0.823) (2.311,0.857) (2.271,0.890) (2.224,0.922) (2.172,0.952) (2.113,0.981) (2.049,1.007) (1.979,1.032) (1.904,1.054) (1.825,1.075) (1.743,1.092) (1.656,1.107) (1.567,1.120) (1.476,1.130) (1.383,1.137) (1.289,1.141) (1.194,1.142) (1.099,1.141) (1.005,1.137) (0.912,1.130) (0.820,1.120) (0.731,1.107) (0.645,1.092) (0.562,1.075) (0.483,1.054) (0.409,1.032) (0.339,1.007) (0.275,0.981) (0.216,0.952) (0.163,0.922) (0.117,0.890) (0.077,0.857) (0.044,0.823) (0.019,0.788) (0.000,0.752) (-0.011,0.716) (-0.015,0.679) (-0.015,0.679) (-0.011,0.643) (0.000,0.607) (0.019,0.571) (0.044,0.536) (0.077,0.501) (0.117,0.468) (0.163,0.437) (0.216,0.406) (0.275,0.378) (0.339,0.351) (0.409,0.327) (0.483,0.304) (0.562,0.284) (0.645,0.266) (0.731,0.251) (0.820,0.239) (0.912,0.229) (1.005,0.222) (1.099,0.218) (1.194,0.216) (1.289,0.218) (1.383,0.222) (1.476,0.229) (1.567,0.239) (1.656,0.251) (1.743,0.266) (1.825,0.284) (1.904,0.304) (1.979,0.327) (2.049,0.351) (2.113,0.378) (2.172,0.406) (2.224,0.437) (2.271,0.468) (2.311,0.501) (2.343,0.536) (2.369,0.571) (2.388,0.607) (2.399,0.643)};
+\node at (2.198,0.836) {0};
+\draw plot[smooth cycle] coordinates {(12.581,0.679) (12.578,0.716) (12.566,0.752) (12.548,0.788) (12.522,0.823) (12.489,0.857) (12.450,0.890) (12.403,0.922) (12.351,0.952) (12.292,0.981) (12.227,1.007) (12.158,1.032) (12.083,1.054) (12.004,1.075) (11.921,1.092) (11.835,1.107) (11.746,1.120) (11.655,1.130) (11.562,1.137) (11.467,1.141) (11.373,1.142) (11.278,1.141) (11.184,1.137) (11.090,1.130) (10.999,1.120) (10.910,1.107) (10.824,1.092) (10.741,1.075) (10.662,1.054) (10.588,1.032) (10.518,1.007) (10.454,0.981) (10.395,0.952) (10.342,0.922) (10.296,0.890) (10.256,0.857) (10.223,0.823) (10.197,0.788) (10.179,0.752) (10.168,0.716) (10.164,0.679) (10.164,0.679) (10.168,0.643) (10.179,0.607) (10.197,0.571) (10.223,0.536) (10.256,0.501) (10.296,0.468) (10.342,0.437) (10.395,0.406) (10.454,0.378) (10.518,0.351) (10.588,0.327) (10.662,0.304) (10.741,0.284) (10.824,0.266) (10.910,0.251) (10.999,0.239) (11.090,0.229) (11.184,0.222) (11.278,0.218) (11.373,0.216) (11.467,0.218) (11.562,0.222) (11.655,0.229) (11.746,0.239) (11.835,0.251) (11.921,0.266) (12.004,0.284) (12.083,0.304) (12.158,0.327) (12.227,0.351) (12.292,0.378) (12.351,0.406) (12.403,0.437) (12.450,0.468) (12.489,0.501) (12.522,0.536) (12.548,0.571) (12.566,0.607) (12.578,0.643)};
+\draw plot[smooth cycle] coordinates {(6.627,-0.192) (6.620,-0.061) (6.599,0.068) (6.564,0.192) (6.515,0.312) (6.453,0.424) (6.378,0.530) (6.290,0.628) (6.190,0.719) (6.079,0.801) (5.957,0.876) (5.825,0.944) (5.684,1.004) (5.534,1.057) (5.377,1.103) (5.214,1.142) (5.046,1.173) (4.873,1.198) (4.696,1.215) (4.518,1.226) (4.338,1.229) (4.159,1.226) (3.980,1.215) (3.804,1.198) (3.631,1.173) (3.462,1.142) (3.299,1.103) (3.142,1.057) (2.993,1.004) (2.852,0.944) (2.720,0.876) (2.598,0.801) (2.486,0.719) (2.387,0.628) (2.299,0.530) (2.223,0.424) (2.161,0.312) (2.112,0.192) (2.077,0.068) (2.056,-0.061) (2.049,-0.192) (2.049,-0.192) (2.056,-0.322) (2.077,-0.451) (2.112,-0.576) (2.161,-0.695) (2.223,-0.808) (2.299,-0.913) (2.387,-1.011) (2.486,-1.102) (2.598,-1.185) (2.720,-1.260) (2.852,-1.327) (2.993,-1.388) (3.142,-1.441) (3.299,-1.486) (3.462,-1.525) (3.631,-1.556) (3.804,-1.581) (3.980,-1.598) (4.159,-1.609) (4.338,-1.612) (4.518,-1.609) (4.696,-1.598) (4.873,-1.581) (5.046,-1.556) (5.214,-1.525) (5.377,-1.486) (5.534,-1.441) (5.684,-1.388) (5.825,-1.327) (5.957,-1.260) (6.079,-1.185) (6.190,-1.102) (6.290,-1.011) (6.378,-0.913) (6.453,-0.808) (6.515,-0.695) (6.564,-0.576) (6.599,-0.451) (6.620,-0.322)};
+\node at (4.338,-0.192) {4};
+\end{scope}
+\draw[gray] (0.000,-4.340)--(0.000,1.540); \node[above] at (0.000,1.540) {$R_1^+$};
+\draw[gray] (1.536,-4.340)--(1.536,1.540); \node[above] at (1.536,1.540) {$R_3^-$};
+\draw[gray] (5.089,-4.340)--(5.089,1.540); \node[above] at (5.089,1.540) {$R_1^-$};
+\draw[gray] (6.625,-4.340)--(6.625,1.540); \node[above] at (6.625,1.540) {$R_3^+$};
+\draw[gray] (10.179,-4.340)--(10.179,1.540); \node[above] at (10.179,1.540) {$R_1^+$};
+\draw[gray] (11.715,-4.340)--(11.715,1.540); \node[above] at (11.715,1.540) {$R_3^-$};
+\node[below] at (0.000,-4.340) {$0$};
+\node[below] at (1.536,-4.340) {$\alpha$};
+\node[below] at (5.089,-4.340) {$\pi$};
+\node[below] at (6.625,-4.340) {$\pi+\alpha$};
+\node[below] at (10.179,-4.340) {$2\pi$};
+\node[below] at (11.715,-4.340) {$2\pi+\alpha$};
+\draw[->] (-1.851,-1.000)--(-1.851,0.400) node[right] {$\varrho$};
+\end{tikzpicture}
+\caption{The drawing of $92634$ from \cref{tab:sym} in the coordinates $\eta$ (to the right) and $\varrho$ (upwards); the picture is periodic with period $2\pi$. The vertical lines are the four rays of the circles $1$ and $3$. The discs of $2$ and $5$ have common directions between $\pi+\alpha$ and $2\pi$, so their heights $\lambda_2$, $\lambda_5$ are different. The proof shows that this is so in every drawing.}\label{fig:logpolar}
+\end{figure}
+
+\subsection{Numbers, reflections and the outer face}
+\begin{proof}[Proof of \cref{thm:islands}]
+\emph{(a)} In both drawings of $208945$ the crossing points follow each other in the same order on each circle, and the outer faces correspond. So the drawings are equivalent. The table of all $112$ sides (for $14$ crossing pairs, two points and four other circles) is the same too. Consider all ways to renumber the circles, to exchange the inside of some of them with the outside, and to reflect. A program tried all $6!\cdot2^6\cdot2$ combinations: only the identity takes the table to itself. So the arrangement $T$ on the sphere has no automorphism except the identity, and each equivalence between the two drawings respects the numbers, the insides and the orientation. The same is true for the other three arrangements in (a).
+
+$T$ is connected. If it has $v$ vertices, it has $2v$ edges, hence $v+2$ faces: $30$, $30$, $32$, $32$ for the four arrangements. Taking each of them as the outer face gives pairwise inequivalent arrangements in the plane. For a face $F$ let $M_1$ and $M_2$ be Moebius transformations that preserve the orientation and take a point of $F$ in the first and in the second drawing to $\infty$. The images $L_F$ and $R_F$ are equivalent arrangements in the plane. Suppose that motions and reflections take $L_F$ to $R_F$. A reflected motion is a motion, so there is a motion from $L_F$ to $R_F$ or to a mirror image of $R_F$. It gives an equivalence; by the last paragraph there is no mirror image, and the numbers and the insides are respected. The group of Moebius transformations that preserve the orientation is connected, so $M_1$ and $M_2^{-1}$ can be replaced by motions on the sphere. Together we get a motion on the sphere from the first drawing to the second one that respects numbers and insides, and the determinant is zero at some moment, against \cref{prop:wall} and \cref{prop:morewalls}. So each of these $124$ classes contains at least two classes under motions.
+
+\emph{(b)} Let $T$ be one of the three arrangements in (b), and consider labelled drawings of $T$ on the sphere, that is, drawings $x$ with an isomorphism to $T$. Let $s(x)$ be the sign of the determinant $\br{c_0c_1c_4c_5}$ or $\br{c_1c_2c_3c_5}$ in \cref{prop:conc} or \cref{prop:logpolar}, multiplied by $-1$ if the isomorphism reverses the orientation. Here $c_i$ is the vector of the circle that corresponds to the circle $i$ of $T$, with the side that corresponds to the inside of $i$; so $s$ does not depend on where $\infty$ is. By the propositions $s$ is constant along motions on the sphere, and a reflection does not change it. If the labels are changed by $g$, then $s$ changes its sign: for $95335$ and $84467$ two rows of the determinant are exchanged, and the orientation and the insides of the four circles are kept; for $92634$ the two pairs of rows $1,3$ and $2,5$ are exchanged and all insides are kept, which does not change the determinant, and the isomorphism changes its orientation. So no motion realizes $g$.
+
+An unlabelled drawing of $T$ in the plane has exactly two labellings. Take the one with $s=+1$ and let $F$ be the face of $T$ in which $\infty$ lies. Motions in the plane and reflections do not change $F$, and with Moebius transformations one gets every face. So the drawings of $T$ in the plane belong to at least as many classes under motions as $T$ has faces, while the number of classes up to equivalence is the number of orbits of $g$. The differences are $26-15$, $24-13$ and $28-15$.
+
+All other classes contain at least one class under motions. This proves the bound.
+
+For $n>6$ add $n-6$ small circles that lie in the outer face and outside of each other to the two drawings of $208945$. The results are equivalent. A motion between them would, up to a reflection, move the six circles that cross other circles as above.
+\end{proof}
+
+The program \code{src/check\_two\_islands.py} repeats the finite part of the proof for $208945$ with integers: the two drawings, the table \eqref{eq:sides}, the uniqueness of the numbers, the two determinants, and the identities \eqref{eq:wallone} and \eqref{eq:walltwo}. It uses no other file. The programs for the other six arrangements are in \code{motion/}. There is also a second proof of \cref{prop:conc} and \cref{prop:logpolar}, by formulas instead of geometry (\code{motion/PROOF.md}).
+
+\begin{remark}\label{rem:exact}
+We do not know the exact value of $a_{\mathrm m}(6)$. A numerical search suggests that it is $17\,299\,816$. For $17\,723$ of the $17\,728$ drawable arrangements with a symmetry, and for two more, a motion that was checked in exact arithmetic realizes every automorphism; the remaining three are those in \cref{thm:islands}(b). For $6\,000$ arrangements without symmetry, chosen at random, all drawings found from many starts were joined by such motions. In all $582\,776$ arrangements without symmetry that the search reached, every determinant of four circles that was found with both signs was in the end also crossed by a motion, in most cases checked only in floating-point arithmetic, except in the four of \cref{thm:islands}(a). This proves nothing about drawings that the search did not find.
 \end{remark}

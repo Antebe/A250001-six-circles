@@ -165,7 +165,7 @@ class Way:
         elif kind == 'plane': f, n = (lambda t: bordered(form(t), [h(c, t)])), 2 * (c == b) if move else 0 if c in (a, b) else 1 if a == b or tuple(sorted((a, b, c))) in Z else 2
         f = poly(f, 3 if n else 1)
         if f == 0: raise Bad(f'{x} always')
-        if f.degree() > n: raise Bad(f'the degree of {x}')
+        if f.degree() != n: raise Bad(f'the degree of {x}')                                    # at every sample the full degree: a zero that is lost to infinity proves nothing about generic points
         for y in by:
             g = s.f(y)[0]
             if (f % g) != 0: raise Bad(f'a factor of {x}')
