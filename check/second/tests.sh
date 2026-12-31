@@ -12,7 +12,11 @@ t() {  # name, words that the last lines have to contain (a shell pattern), comm
   grep -qE "VIOLAT|WRONG|NOT IN |NOT FOUND|MISS|FAILS|DIFFERENT |Traceback|(false|violations|violated|wrong fact|wrong) [1-9]" "$O/$name.log" && { v="LOOK"; bad=1; }
   printf '%-22s %-5s %4ss  %s\n' "$name" "$v" $(($(date +%s) - s)) "$r"
 }
-L=9 t flow "*anomalies 0*" "$W/bin/geotest" "$D/arr_6.txt" "$D/arr_5.txt" "$D/wit_6.txt" "$O/classes.txt" $((200 * N)) 1
+cat > "$O/flow.sh" <<'END'
+"$1" "$2" "$3" "$4" "$5" "$6" 1 | awk '{print} /^[SOIPVLE] / {m += $2; c += $14 + $15 + $16 + $17 + $18 + $19} /^A UNRESOLVED/ {u++}
+END {printf "motions of real circles: %d, against the lists of the rules: %d, two events too close together to decide: %d\n", m, c, u}'
+END
+t flow "*against the lists of the rules: 0,*" sh "$O/flow.sh" "$W/bin/geotest" "$D/arr_6.txt" "$D/arr_5.txt" "$D/wit_6.txt" "$O/classes.txt" $((200 * N))
 t angle "*violated 0*" $PY "$C/angle/tests/angle_control.py" 1 $((1000 * N)) "$W/second/seq_6.txt"
 t hyp "*violations 0*" $PY "$C/hyp/hyp_check.py" num $((500 * N)) 1 "$W/second/seq_6.txt"
 t lorentz_signs "*'viol': 0,*" $PY "$C/lorentz/tests/test_signs.py" "$O/sample_ids.txt" "$O/sample.txt"
