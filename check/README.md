@@ -41,8 +41,9 @@ In the step `collapse` polynomial identities are tested modulo two random primes
 
     check/work/python check/damage.py second 10        # or: first 10
 
-changes certificates in one random place, or offers them for a drawable arrangement next to the right one. They have to be refused. A few changes are accepted because they do no harm: the same inequality under another name, or a larger factor
-for a term that is not needed. No certificate may be accepted for a drawable arrangement.
+changes certificates in one random place, or offers them for a drawable arrangement next to the right one. They have to be refused. A few changes are accepted because they do no harm: the same inequality under another
+name; a strict sign or a piece that the proof does not need; a field that only the search programs used; or another valid inequality, for which the checker computes the factors itself. Each accepted change is printed and has to be looked at.
+No certificate may be accepted for a drawable arrangement.
 
     sh check/second/tests.sh 1                         # 2 to 4 minutes; a larger number means more samples
 

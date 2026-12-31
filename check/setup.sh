@@ -21,5 +21,6 @@ for t in enum autos inherit flow verify verify_int angdump; do $CXX $O $OMP $INC
 cp "$W/bin/angdump" "$W/bin/angdump3"; cp "$W/bin/angdump" "$W/bin/angdump4"                       # the names that the programs call
 for t in tool flow2 ineq; do $CXX $O $OMP $INC -o "$W/bin/$t" "$T/$t.cpp" $LIB; done
 $CXX $O -o "$W/bin/jsplit" "$SIX/check/second/prod/jsplit.cpp" -lz
+$CXX $O $OMP $INC -I"$T" -o "$W/bin/geotest" "$SIX/check/second/flow/tests/geotest.cpp" $LIB          # only for check/second/tests.sh
 for t in angdump3 angdump4; do [ -e "$W/$t" ] || ln -s "bin/$t" "$W/$t"; done
 echo "ready: $W"
