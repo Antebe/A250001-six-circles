@@ -1,4 +1,4 @@
-"""limit.py: nodes of certs/keyflow that are dead because a chain of motions ends in a position with five triple points that does not exist ("why": "limit").
+"""limit.py: nodes of proofs/keyflow that are dead because a chain of motions ends in a position with five triple points that does not exist ("why": "limit").
 
 Setting (see keyverify.py).  p = (Q, h): a sphere Q = 0 and six planes.  A state is (A, k, Z): a labelled arrangement A, a key k and a set Z of triangular faces of A without common vertices, given by their circles and their sides (A can have several faces with the same circles;  Z has not).
 We write z also for the three circles.  p realizes the state if the three circles of every z in Z pass through one point, no other three do, no two circles touch, the key is k, and for all signs (e_z) a small change Q + r R with sign R(X_z) = e_z (X_z = the triple point)

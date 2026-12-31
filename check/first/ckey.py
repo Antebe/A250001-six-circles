@@ -2,7 +2,7 @@
 labels), up to a global sign (mirror image / orientation of the gauge map).  A realization has one key; in every gauge it lies in a case with that key.
 usage: ckey.py id [id ..]      prints, per chi mode, the key sets of the six gauges (free circle f, unit 5 or 4) and their intersection"""
 import sys, os, itertools, hyp_lp
-sys.path.insert(0, 'work_qlp'); import qlp, chi, pcert
+import qlp, chi, pcert
 from pcert import peval
 SUB = list(itertools.combinations(range(6), 4))
 

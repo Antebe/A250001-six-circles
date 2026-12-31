@@ -242,7 +242,7 @@ def code_str(e):
     return ''.join(chr(48 + (x >> 2)) + chr(48 + (x & 3)) for x in e)
 
 if __name__ == '__main__':
-    DATA = '/tmp/six-circles/six-circle-arrangements/data/'
+    import os; DATA = os.path.abspath(__file__).rsplit('/check/second/', 1)[0] + '/check/work/data/'
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     parents = open(DATA + 'arr_%d.txt' % (n - 1)).read().split()
     target = open(DATA + 'arr_%d.txt' % n).read().split()

@@ -1,5 +1,5 @@
 """touchpt.py: positions of six circles with triple points and circles that touch, and that do not exist: the last states of the trees of degen.py.
-proved(n) checks the proof ../certs/touchpt/n.json.gz and returns the lemma for degen.py: its state (A, key, Z, W), and a test for the samples of a set M of positions.
+proved(n) checks the proof proofs/keyflow/touchpt/n.json.gz and returns the lemma for degen.py: its state (A, key, Z, W), and a test for the samples of a set M of positions.
 
 What is shown: if the test accepts all samples of M, then no generic p in M realizes the state (degen.py, 1. and 2.).  Assume that p does.
 1. The chart.  X_z, z in Z, and T_w, w in W, are points of the sphere, all different.  We write X_z for both.  Four of them are the basis V0 .. V3, as vectors in the future (one of the two cones of Q <= 0), so Q(Vi, Vj) = -q_ij with q_ij > 0.  A circle is the vector of the values of its plane at V0 .. V3.
@@ -39,7 +39,7 @@ import keyverify as V, limit, fivept, degen, posit
 from limit import TRI, PAIRS, Bad
 from degen import Pr
 
-DIR = os.environ.get('TOUCHDIR', '../certs/touchpt')
+DIR = os.environ.get('TOUCHDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'keyflow', 'touchpt'))
 QI = {p: n for n, p in enumerate(itertools.combinations(range(4), 2))}; VAR = [f'q{i}{j}' for i, j in QI] + [f'x{i}' for i in range(24)]; C = fmpz_mpoly_ctx.get(VAR, Ordering.degrevlex); GEN = C.gens(); I1, O1 = C.constant(1), C.constant(0)
 UNIT = [[I1 if i == j else O1 for j in range(4)] for i in range(4)]
 from fivept import det3, cof, one

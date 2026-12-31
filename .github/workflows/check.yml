@@ -1,0 +1,33 @@
+# The quick steps of the check on a computer of GitHub (Linux).  It runs only when somebody starts it: Actions > check > Run workflow.
+# Left out are the steps that need hours or the 6 GB of the class prod; run those on a computer of your own (check/README.md).
+name: check
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: steps of check/second/run.sh
+        default: list enumerate drawings count five inherit angle hyp lorentz qlp endstates trees
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/prod/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update && sudo apt-get install -y g++ libgmp-dev zlib1g-dev xz-utils
+      - run: pip install -r requirements.txt
+      - run: sh check/setup.sh python3
+      - run: sh check/second/run.sh 4 $STEPS
+        env:
+          STEPS: ${{ inputs.steps }}
+      - run: python3 motion/check_split.py motion/split.json && python3 motion/check_symmetries.py arrangements/arr_6.txt.xz && python3 motion/check_208945.py

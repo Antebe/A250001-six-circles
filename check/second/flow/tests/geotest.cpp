@@ -1,6 +1,6 @@
 // geotest.cpp -- falsification test of the seven motion rules (paper, Section 6) on real drawings.
 // For a drawing of arrangement T (data/wit_6.txt) and every rule instance that the programs list (lists.h = flow2.cpp of the
-// independent check, instrumented), the motion of the paper is carried out with exact formulas for the times of all
+// second set, instrumented), the motion of the paper is carried out with exact formulas for the times of all
 // possible events (a moving circle through a vertex, two circles touching, a circle vanishing), the first one is taken,
 // the arrangement T' just after it is built from the circles, and it is checked
 //   (geo) the map just before the event is T itself (no event was missed),

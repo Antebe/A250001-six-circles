@@ -4,8 +4,8 @@ System of an arrangement: rows  sum_k coef_k x_k >= rhs  (rhs in {0, 1}) from hy
 plus the bound rows  d >= 0  of the distance variables.  A certificate is a list of rows with positive integer
 multipliers y such that  sum y * row = 0  identically and  sum y * rhs > 0   (=> the system is infeasible
 => the arrangement is not circularizable).
-usage: python3.13 hyp_cert.py make  < ids   > certfile      (float LP -> support -> exact rational null vector)
-       python3.13 hyp_cert.py check < certfile              (independent of the LP solver: integer arithmetic only)
+usage: python3 hyp_cert.py make  < ids   > certfile      (float LP -> support -> exact rational null vector)
+       python3 hyp_cert.py check < certfile              (independent of the LP solver: integer arithmetic only)
 certificate format:  H id nrows | y rhs coef:var coef:var ...   (var = tuple printed without spaces) | E
 """
 import sys, itertools

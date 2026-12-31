@@ -3,14 +3,15 @@ contacts of the state (another state, one that exists);  geom.state_of reads whi
 polynomials (system.py / five.py) and evaluated at the parameters: every sign has to be right.   Half of the samples are taken near the end state itself: from the signs of its case, moved by a random
 search that makes as many of its own inequalities true as possible.
 usage: test_charts.py SEED COUNT [names: touch0 .. five98346 ..]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, json, gzip, random, time, math
 from fractions import Fraction as Fr
 import mpmath as mp
 import numpy as np
 import arr, geom, facts, chart, system, five, refute
 from arr import Bad, C6
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); CERT = ROOT + '/six-circle-arrangements/certs/touchpt/'
-ST = json.load(open(HERE + '/data/states.json')); MAPS = arr.read_maps(); VAL = {}
+HERE = os.path.dirname(os.path.abspath(__file__)); CERT = SIX + '/proofs/keyflow/touchpt/'
+ST = json.load(open(SIX + '/check/second/endstates/data/states.json')); MAPS = arr.read_maps(); VAL = {}
 
 
 def ev(p, val):

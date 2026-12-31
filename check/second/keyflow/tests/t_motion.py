@@ -1,11 +1,13 @@
 """t_motion.py -- the motions of Section 14 carried out in real drawings (my own geometry, sim.py), compared with the list of
 events and ends of the checker (repository: keyverify.events) and with my own list (kf.events).
 usage: t_motion.py IDS_FILE OUT_JSONL [STRIDE OFFSET]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/keyflow'; _os.makedirs(OUT, exist_ok=True)
 import sys, os, json, time, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, kf, sim, simmp
 import mpmath as mp
-os.chdir(kf.SRC); sys.path[:0] = [kf.SRC, kf.SRC + '/work_qlp']
+os.chdir(SIX + '/check/work'); sys.path.insert(0, SIX + '/check/first')
 import keyverify as V
 
 PENCILS = [(a, b, d) for d in (0, 1) for a in range(6) for b in range(a, 6)] + [(a, b, d) for d in (2, 3) for a in range(6) for b in range(6) if a != b]
@@ -28,7 +30,7 @@ def tok_repo(B):
 
 def load_wit(ids):
     ids = set(ids); W = {}
-    for l in open(kf.REPO + '/data/wit_6.txt'):
+    for l in open(SIX + '/check/work/data/wit_6.txt'):
         p = l.split(); i = int(p[0])
         if i in ids:
             v = list(map(float, p[1:])); W[i] = [tuple(v[3 * k:3 * k + 3]) for k in range(6)]
@@ -112,10 +114,10 @@ def run_one(i, circ, out):
 if __name__ == '__main__':
     ids = [int(x) for x in open(sys.argv[1]).read().split()]
     if len(sys.argv) > 4: st, off = int(sys.argv[3]), int(sys.argv[4]); ids = ids[off::st]
-    W = load_wit(ids); out = open(sys.argv[2], 'a'); tot = {}; t = time.time()
+    W = load_wit(ids); out = open(sys.argv[2], 'w'); tot = {}; t = time.time()
     for n, i in enumerate(ids):
         if i not in W: continue
         s = run_one(i, W[i], out); out.flush()
         for k, v in s.items(): tot[k] = tot.get(k, 0) + v
         if n % 20 == 0: print(n, i, tot, f'{time.time() - t:.0f}s', flush=True)
-    print('TOTAL', tot, f'{time.time() - t:.0f}s', flush=True)
+    print('TOTAL', tot, 'events that are not listed:', tot.get('MISS', 0), f'{time.time() - t:.0f}s', flush=True)

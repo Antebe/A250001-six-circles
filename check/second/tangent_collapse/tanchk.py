@@ -1,5 +1,5 @@
-"""tanchk: my own checker for the tangent-length certificates (certs/tangent/<id>.json.gz), written for this review from paper
-section 12 (Lemma 12.1) and the row names of the files.  It uses no repository code: the arrangement is read from data/arr_6.txt
+"""tanchk: my own checker for the tangent-length certificates (proofs/tangent/<id>.json.gz), written for this review from paper
+section 12 (Lemma 12.1) and the row names of the files.  It uses none of the first programs: the arrangement is read from data/arr_6.txt
 (arr.py), the cases are enumerated by cases.py, every row is derived again here, the multipliers are found modulo primes and the
 identities are verified exactly in integers (linalg.verify).
 
@@ -24,8 +24,8 @@ TOOLS = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TOOLS)
 import frame as FR, cases as CS, arr, linalg
 
 PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]
-DATA = '/tmp/six-circles/six-circle-arrangements/data/arr_6.txt'
-CERTDIR = os.environ.get('CERTDIR', '/tmp/six-circles/six-circle-arrangements/certs/tangent')
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DATA = SIX + '/check/work/data/arr_6.txt'
+CERTDIR = os.environ.get('CERTDIR', SIX + '/proofs/tangent')
 P = FR.padd; M_ = FR.pmul; SC = FR.pscale
 sgn = CS.sgn
 

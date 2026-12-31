@@ -1,9 +1,10 @@
 """drawing.py -- a stored drawing (6 circles in the plane) as an arrangement map, and an isomorphism onto the map of a code.
-Uses the independent helper ROOT/independent-check/geom.py (rigorous: exact integers for crossing/disjoint, ball arithmetic for the
+Uses the independent helper ../../tools/geom.py (rigorous: exact integers for crossing/disjoint, ball arithmetic for the
 cyclic orders, an order is accepted only if all balls are disjoint).  Everything else here is mine."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys
 from fractions import Fraction
-sys.path.insert(0, '/tmp/six-circles/independent-check')
+sys.path.insert(0, SIX + '/check/second/tools')
 import geom
 from arr import opp, cw, ccw
 

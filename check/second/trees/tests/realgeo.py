@@ -5,6 +5,7 @@ or with balls (python-flint arb); a sign that is not certain raises Unsure and t
 rational_position(Z, W, rnd): six circles on the unit sphere, moved by Newton steps until the conditions hold, then rounded to small
 fractions, and Q solved exactly from the |Z| + 2|W| linear conditions: Q(X_z, X_z) = 0 and the double zeros T_w are exact.
 arrangement(P, e): the labelled arrangement (kf.LA) with the disc h_c < 0 on the left."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import itertools, math, random
 import numpy as np
 from flint import fmpq, arb, ctx

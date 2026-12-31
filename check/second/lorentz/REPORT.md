@@ -1,5 +1,9 @@
 # Referee report: the class "lorentz" (paper Section 8)
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 29 December 2026. Independent reviewer. I took no part in the original work. Everything I wrote or ran is in
 `a6-verify/lorentz/`. I only read the repository: HEAD 60b7646. The certificates of the class, `lbfp_check.py`,
 `bfp_signs.py`, `angdump.cpp` and the data are unchanged since the audit commit 4e32e01.

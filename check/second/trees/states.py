@@ -1,6 +1,6 @@
 """states.py -- the combinatorial side of a state (A, key, Z, W): special faces, cells of the position, resolutions, possible
 first events, ends of a motion, isomorphisms.  Written by the second referee from the proofs in TREES.tex.
-Used from the first referee (../keyflow/kf.py, no repository code): the class LA of labelled arrangements, flip / collapse / create,
+Used from ../keyflow/kf.py (none of the first programs): the class LA of labelled arrangements, flip / collapse / create,
 the list of the events of one drawing (kf.events) and the transport of keys.  kf.read_angdump calls ./angdump4 for the labelling.
 A name of a face is (circles in order, sides);  Z, W are frozensets of names."""
 import sys, os, itertools, collections
@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import kf
 from kf import LA, flip, collapse, create
 
-ROOT = kf.ROOT; REPO = kf.REPO
+PROOFS = kf.PROOFS
 
 
 class Refuse(Exception):

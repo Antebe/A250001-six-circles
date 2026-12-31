@@ -6,17 +6,18 @@ random boxes that contain x) is evaluated exactly at (Q, x), as the polynomial t
   strict rows (s, l, P, C, N, F, D) must be > 0;  V and Q2 must be >= 0;  the weights of the box must be > 0;
   the value of the polynomial times the removed factor c x^k must be the value from the definition (Gram numbers of the triple points);
   the planes, Q, tau and the 20 triple points of the chart must be those of the drawing (frame_check, exact, from the circles).
-With REPO=1 (cwd = repository src/) the same candidates are offered to the repository's tanverify.Box (comparison): the verdicts and the
+With REPO=1 (cwd = check/work) the same candidates are offered to the repository's tanverify.Box (comparison): the verdicts and the
 polynomials must be the same.
-usage: boxreal.py SOURCE N SEED      SOURCE: near (one flip from the maps of the class), near2 (two flips), random, own (drawable class maps)"""
+usage: boxreal.py random N SEED"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, json, random, itertools, collections, time
 from fractions import Fraction
 from math import gcd
+sys.path.append(SIX + '/check/second/tangent_collapse/tests')
 import boxrows as BR
 from boxrows import CS, TK, FR, arr, Bad, dec, enc
 import drawing as DW, realframe as RF, exframe as XF
 import flint
-ROOT = '/tmp/six-circles'
 TRI = FR.TRI; PAIRS = list(itertools.combinations(TRI, 2))
 GAUGES = [(0, 1, 2, 3, 5, 4), (0, 5, 1, 2, 3, 4), (0, 1, 2, 5, 3, 4), (5, 0, 1, 2, 3, 4), (0, 1, 2, 3, 4, 5), (0, 1, 5, 2, 3, 4)]      # the gauges of the 62 files
 Z = flint.fmpz
@@ -24,9 +25,7 @@ Z = flint.fmpz
 
 def lines_of(source, n, seed):
     rng = random.Random(seed)
-    if source == 'random': L = DW.read_lines(n, seed); rng.shuffle(L); return L
-    near = json.load(open(ROOT + '/a6-verify/keyflow/out/near.json')); ids = near[{'near': 'd1', 'near2': 'd2', 'own': 'd0'}[source]]
-    ids = set(ids if n >= len(ids) else rng.sample(ids, n)); L = [l for l in open(DW.WIT) if int(l.split(None, 1)[0]) in ids]; rng.shuffle(L); return L
+    assert source == 'random'; L = DW.read_lines(n, seed); rng.shuffle(L); return L
 
 
 class Point:

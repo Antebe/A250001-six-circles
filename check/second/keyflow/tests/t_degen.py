@@ -4,10 +4,12 @@ state and pencil that keeps it, the motion of the degenerate position is compute
 flat end of a circle touching a and b), and compared with the rules of degen.py (refusals, the ends of degen.can_end, the
 intersection of the lists of the resolutions; every resolution is a real drawing and its first event is computed too).
 usage: t_degen.py IDS OUT [SEED] [STEPS]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/keyflow'; _os.makedirs(OUT, exist_ok=True)
 import sys, os, json, time, math, random, itertools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, kf, sim
-os.chdir(kf.SRC); sys.path[:0] = [kf.SRC, kf.SRC + '/work_qlp']
+os.chdir(SIX + '/check/work'); sys.path.insert(0, SIX + '/check/first')
 import keyverify as V, degen
 from t_motion import repo_arr, load_wit, PENCILS
 
@@ -184,10 +186,15 @@ def walk(i, circ, rnd, out, steps):
 if __name__ == '__main__':
     ids = [int(x) for x in open(sys.argv[1]).read().split()]; seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     steps = int(sys.argv[4]) if len(sys.argv) > 4 else 4
-    Wt = load_wit(ids); out = open(sys.argv[2], 'a'); rnd = random.Random(seed); t = time.time()
+    Wt = load_wit(ids); out = open(sys.argv[2], 'w'); rnd = random.Random(seed); t = time.time()
     for n, i in enumerate(ids):
         if i in Wt:
             try: walk(i, Wt[i], random.Random(f'{seed}:{i}'), out, steps)
             except Exception as e: out.write(json.dumps({'id': i, 'kind': 'ERROR', 'err': f'{type(e).__name__}: {e}'}) + '\n')
             out.flush()
         if n % 10 == 0: print(n, i, f'{time.time() - t:.0f}s', flush=True)
+    out.close(); kinds = {}; wrong = 0
+    for l in open(sys.argv[2]):
+        r = json.loads(l); kinds[r['kind']] = kinds.get(r['kind'], 0) + 1
+        wrong += r['kind'] in ('event', 'end-singular', 'end-inf', 'flat-end') and r.get('ok') is False and not (r.get('refused') or r.get('exception') or r.get('common'))      # common: several listed events give the same arrangement
+    print('tests', sum(kinds.values()), kinds, 'events or ends that the lists do not allow:', wrong)

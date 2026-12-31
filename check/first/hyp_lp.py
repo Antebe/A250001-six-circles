@@ -10,7 +10,7 @@ Valid inequalities for the distances of pairwise disjoint geodesics of one slice
   separation      y separates x from z                 =>  d_xz >= d_xy + d_yz
   crossing lemma  a, b, c, e convex, in cyclic order   =>  d_ac + d_be >= d_ab + d_ce,  d_ac + d_be >= d_bc + d_ea
 The system is a cone, so strict inequalities are normalised to slack 1.  LP infeasible => not circularizable.
-usage: python3.13 hyp_lp.py [n=6] < ids        env SLICES=sep|all (default all = joint LP with shared rho)
+usage: python3 hyp_lp.py [n=6] < ids        env SLICES=sep|all (default all = joint LP with shared rho)
 output: id V status(INF|feas) [slice]
 """
 import sys, os, subprocess, itertools

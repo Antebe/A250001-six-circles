@@ -1,7 +1,7 @@
 """mycert: access to a certificate split by jsplit (skeleton + seekable entry file)"""
 import json, os, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
-CERTS = os.environ.get('MC_CERTDIR') or os.path.join('/tmp/six-circles/six-circle-arrangements', 'certs', 'prod')
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; CERTS = os.environ.get('MC_CERTDIR') or SIX + '/proofs/prod'
 
 class Split:
     def __init__(self, prefix):
@@ -27,7 +27,7 @@ class Split:
 
 def split(i, prefix, mode='full'):
     fn = os.path.join(CERTS, f'{i}.json.gz')
-    r = subprocess.run([os.path.join(HERE, 'jsplit'), mode, fn, prefix], capture_output=True, text=True)
+    r = subprocess.run([SIX + '/check/work/bin/jsplit', mode, fn, prefix], capture_output=True, text=True)
     if r.returncode: raise RuntimeError(r.stderr)
     return Split(prefix)
 

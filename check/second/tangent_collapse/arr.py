@@ -1,7 +1,7 @@
 """arr: my own combinatorics of connected arrangements of pseudocircles on the sphere, from the codes of data/arr_6.txt.
 A code has 8 characters per vertex: for the darts 4v + k (k = 0..3 counterclockwise around v; k and k + 2 on one curve) the
 vertex and the dart number at the other end of the edge (characters minus '0').  Written for this review; no repository code.
-Conventions chosen to be comparable with the repository's data (src/angdump.cpp), and checked against it:
+Conventions chosen to be comparable with the first programs (check/first/angdump.cpp), and checked against it:
   face 0 = the face to the left of dart 0; the disc of a curve is its side that does not contain face 0;
   C[k] = vertices of curve k in the order in which the disc is on the left; S[(v, k)] = 1 if v is in the disc of k."""
 import itertools
@@ -64,10 +64,11 @@ def read_codes(fn, ids):
     return out
 
 
-def angdump(ids, n=6, src='/tmp/six-circles/six-circle-arrangements/src'):
-    """the repository's data for comparison (runs src/angdump4; nothing is written)"""
-    import subprocess
-    out = subprocess.run(['./angdump4', str(n)], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, cwd=src).stdout
+def angdump(ids, n=6, work=None):
+    """the data of the first programs for comparison (runs angdump4 in check/work; nothing is written)"""
+    import os, subprocess
+    work = work or os.path.abspath(__file__).rsplit('/check/second/', 1)[0] + '/check/work'
+    out = subprocess.run(['./angdump4', str(n)], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, cwd=work).stdout
     res = {}; cur = None
     for ln in out.splitlines():
         p = ln.split()
@@ -86,7 +87,7 @@ def same_cyclic(a, b):
 
 
 def compare(A, B):
-    """my data A against the repository's B (dicts with N, V, C, X, S); returns a list of differences"""
+    """the data A of this file against B of the first programs (dicts with N, V, C, X, S); returns a list of differences"""
     out = []
     if A['N'] != B['N'] or A['V'] != B['V']: out.append('size')
     for k in A['C']:
@@ -98,9 +99,9 @@ def compare(A, B):
 
 
 if __name__ == '__main__':
-    import sys
+    import os, sys
     ids = [int(x.split()[1] if len(x.split()) > 1 else x) for x in sys.stdin if x.strip()]
-    codes = read_codes('/tmp/six-circles/six-circle-arrangements/data/arr_6.txt', ids)
+    codes = read_codes(os.path.abspath(__file__).rsplit('/check/second/', 1)[0] + '/check/work/data/arr_6.txt', ids)
     B = angdump(ids); bad = 0
     for i in ids:
         d = compare(Arrangement(codes[i]).cxs(), B[i])

@@ -13,6 +13,7 @@ Determinants: float64 Leibniz sums with the error bound 1e-12 * permanent(|M|) (
 arb balls (256 bits, from the exact dyadic data) where the float value is not clear.
 usage: test_signs.py IDS_FILE WIT_SUBSET_FILE [REPO_DUMP]  (WIT_SUBSET: lines of wit_6.txt for these ids)
 """
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, itertools
 import numpy as np
 from fractions import Fraction
@@ -21,7 +22,7 @@ sys.path.insert(0, HERE)
 import arr, signs, geo
 from geo import A as AR
 
-DATA = '/tmp/six-circles/six-circle-arrangements/data'
+DATA = SIX + '/check/work/data'
 PERMS = [(p, signs.parity(p)) for p in itertools.permutations(range(4))]
 
 
@@ -57,7 +58,7 @@ def arb_det(cols):
 
 
 def repo_tables(dumpfile):
-    sys.path.insert(0, os.path.join(HERE, '..', 'repo_run'))
+    sys.path.insert(0, SIX + '/check/first')
     saved = sys.stdin
     sys.argv = sys.argv[:1]
     import angle_cert3 as ac

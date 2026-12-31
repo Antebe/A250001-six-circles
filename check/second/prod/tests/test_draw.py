@@ -3,11 +3,13 @@ orientation rules) and in the repository's (describe + chi.passes_exact), the ke
 computed in Lorentz coordinates (gauge independence), and every constraint that a certificate may use in that case must hold at
 the drawing, evaluated exactly: all linear rows (mine and the repository's valid_rows), all D and N terms, both nappe terms of every
 (future inside point, arc) (mine and the repository's arc_rows), R terms for random integer vectors.
-Run with cwd = six-circle-arrangements/src, python -B.   usage: test_draw.py SELECTION.json OUT.jsonl [START END]"""
+Run with cwd = check/work, python -B.   usage: test_draw.py IDS OUT.jsonl [START END]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/prod'; _os.makedirs(OUT, exist_ok=True)
 import sys, os, json, itertools, random, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.getcwd())
 import myarr, myframe, mydraw, cmp_cases
-sys.path.insert(0, 'work_qlp'); import qlp, pcert, chi, hyp_lp
+sys.path.insert(1, SIX + '/check/first'); os.chdir(SIX + '/check/work'); import qlp, pcert, chi, hyp_lp
 
 CODES = cmp_cases.CODES
 
@@ -79,11 +81,11 @@ def eval_repo(fr, lin, arcs, stats):
     return bad
 
 def main():
-    sel = json.load(open(sys.argv[1])); out = open(sys.argv[2], 'a')
+    sel = {l.split()[0]: {} for l in open(sys.argv[1]) if l.strip()}; out = open(sys.argv[2], 'w'); total = {'drawings': 0, 'gauges': 0, 'rows': 0, 'problems': 0}
     items = sorted(sel.items(), key=lambda kv: int(kv[0]))
     if len(sys.argv) > 4: items = items[int(sys.argv[3]):int(sys.argv[4])]
     want = {int(k) for k, _ in items}; lines = {}
-    with open(os.environ.get('WITFILE', '../data/wit_6.txt')) as f:
+    with open(os.environ.get('WITFILE', SIX + '/check/work/data/wit_6.txt')) as f:
         for ln in f:
             sp = ln.find(' '); i = int(ln[:sp])
             if i in want and i not in lines: lines[i] = ln
@@ -128,6 +130,7 @@ def main():
                     if bad2: rec['problems'].append(f'{p} {lam}: {len(bad2)} repository constraints fail: {bad2[:3]}')
                 run['stats'] = stats; rec['runs'].append(run)
         rec['dkey'] = list(mydraw.drawing_key(mydraw.Framed(A, circ, w, ins, list(range(6)), 1)))
-        out.write(json.dumps(rec) + '\n'); out.flush()
+        out.write(json.dumps(rec) + '\n'); out.flush(); total['drawings'] += 1; total['gauges'] += len(rec['runs']); total['rows'] += sum(r.get('stats', {}).get('rows', 0) for r in rec['runs']); total['problems'] += len(rec['problems'])
+    print('true drawings in the frame:', total)
 
 if __name__ == '__main__': main()

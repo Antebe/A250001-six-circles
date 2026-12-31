@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arr, signs
 
-DATA = '/tmp/six-circles/six-circle-arrangements/data'
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DATA = SIX + '/check/work/data'
 
 
 class Bad(Exception):

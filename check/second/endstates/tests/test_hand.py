@@ -1,4 +1,5 @@
 """test_hand.py -- the inequalities that are proved by hand in Section "five states" at random exact rational points of their regions.   usage: test_hand.py SEED COUNT"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, random, math
 from fractions import Fraction as Fr
 rnd = random.Random(int(sys.argv[1])); N = int(sys.argv[2])

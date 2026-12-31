@@ -4,7 +4,7 @@ Rows for a circle c (variables d_ij = distance of the geodesics of i and j in th
           i, j cross inside D_c: -d + a + b > 0;  outside: -d - a - b > 0;  do not cross: d - a - b > 0 and d + a + b > 0.
   four a: y separates x and z: d_xz - d_xy - d_yz >= 0.     four b: 1,2,3,4 in convex position: d_13 + d_24 - d_12 - d_34 >= 0, d_13 + d_24 - d_23 - d_14 >= 0.
   d_ij >= 0."""
-import sys, math, itertools, random
+import sys, os, math, itertools, random
 from fractions import Fraction as Fr
 
 def rows_for(seq, in_ci, cross_side):
@@ -134,15 +134,13 @@ def check_certs(fn, arrfile):
     print(ok, 'of', len(certs), 'certificates verified by my own derivation of the rows')
 
 # ---------- numerical test on real drawings ----------
-def numeric_test(nsamp, seed):
-    import geom
-    D = '/tmp/six-circles/six-circle-arrangements/data'
-    random.seed(seed); lines = [l for l in open('seq_6_float.txt') if ';exact;' in l]; samp = random.sample(lines, nsamp); cache = {}
+def numeric_test(nsamp, seed, seqfile):
+    """the rows at real drawings;  seqfile: the file seq_6.txt that the step 'drawings' writes"""
+    sys.path.insert(0, os.path.abspath(__file__).rsplit('/check/second/', 1)[0] + '/check/second/drawings'); import run_geom
+    random.seed(seed); samp = random.sample(open(seqfile).readlines(), nsamp); table = run_geom.table(6)
     nrow = 0; worst = 1e9; bad = 0
     for l in samp:
-        idx, n, src, name, seq = l.rstrip('\n').split(';'); fn, ln = src.split(':')
-        if fn not in cache: cache[fn] = open(f'{D}/{fn}').read().split('\n')
-        v = [float(x) for x in cache[fn][int(ln)].split()[1:]]; circ = [(v[3 * i], v[3 * i + 1], v[3 * i + 2]) for i in range(6)]
+        idx, n, src, name, seq = l.rstrip('\n').split(';'); ln = src.split(':')[1]; v = [float(x) for x in table[int(ln)].split()[1:]]; circ = [(v[3 * i], v[3 * i + 1], v[3 * i + 2]) for i in range(6)]
         toks = [[(int(t[0]), t[1]) for t in c.split()] for c in seq.split('|')]
         def pt(i, j, typ):          # crossing of i and j where i enters (E) or leaves (L) j, as complex
             (xi, yi, ri), (xj, yj, rj) = circ[i], circ[j]; dx, dy = xj - xi, yj - yi; d = math.hypot(dx, dy)
@@ -182,6 +180,6 @@ def numeric_test(nsamp, seed):
     print('numerical test:', nsamp, 'drawings,', nrow, 'rows, smallest value', worst, ' violations', bad)
 
 if __name__ == '__main__':
-    D = '/tmp/six-circles/six-circle-arrangements/data'
-    if sys.argv[1] == 'num': numeric_test(int(sys.argv[2]), int(sys.argv[3]))
-    else: check_certs(f'{D}/hyp_cert_6.txt', f'{D}/arr_6.txt')
+    SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]
+    if sys.argv[1] == 'num': numeric_test(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    else: check_certs(sys.argv[2] if len(sys.argv) > 2 else f'{SIX}/proofs/hyp/hyp_cert_6.txt', f'{SIX}/check/work/data/arr_6.txt')

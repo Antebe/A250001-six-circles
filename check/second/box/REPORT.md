@@ -1,5 +1,9 @@
 # Referee report: the 62 "box" node certificates of the class keyflow
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Referee: Claude (the referee of the classes tangent and collapse), 29 December 2026. Folder: `a6-verify/tangent_collapse/box/`.
 Subject: `six-circle-arrangements/certs/keyflow/nodes/<map>_<key>.json.gz`, 62 files, used by 75 nodes of the 35 key-flow certificates
 (each file is used at least once; 26 different maps, all of them members of the class). Only this folder was written.

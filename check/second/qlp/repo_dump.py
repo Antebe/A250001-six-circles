@@ -1,9 +1,9 @@
-"""repo_dump.py -- transcribe the REPOSITORY's case enumeration (pcert.cases, chi.passes_exact, case_key) into JSON lines.
-This is the object under test; it runs the repository's code unchanged.  Run from six-circle-arrangements/src with python -B:
+"""repo_dump.py -- transcribe the case enumeration of the first programs (pcert.cases, chi.passes_exact, case_key) into JSON lines.
+This is the object under test; it runs the first programs (check/first) unchanged.  Run in check/work, python -B:
    NCW=1/4,1,4 PYTHONPATH=. python3.13 -B ../../a6-verify/frame_qlp/repo_dump.py OUT.jsonl  < lines "id [perm as c0,c1,..]" """
 import sys, os, json, itertools
 os.environ.setdefault('NCW', '1/4,1,4')
-sys.path.insert(0, 'work_qlp')
+sys.path.insert(0, os.path.abspath(__file__).rsplit('/check/second/', 1)[0] + '/check/first')
 import hyp_lp, qlp, pcert, chi, ckey
 import prodverify
 

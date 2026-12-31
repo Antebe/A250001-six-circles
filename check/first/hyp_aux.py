@@ -2,7 +2,7 @@
 
 T circularizable => for every vertex triple not on a common circle one route consists of 8 circularizable
 7-arrangements.  A triple all of whose routes contain an LP-infeasible arrangement proves T non-circularizable.
-usage: python3.13 hyp_aux.py dump.txt [maxlp]
+usage: python3 hyp_aux.py dump.txt [maxlp]
 output: id V ntriples_tried nlp ndead PROVED a b c u.. | NOPROOF   time
 """
 import sys, subprocess, time

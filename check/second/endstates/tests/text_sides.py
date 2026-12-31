@@ -1,7 +1,8 @@
 """text_sides.py -- the statements about sides that the text for the five states reads from the tables ("What the table shows" and so on), checked with the arrangements."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import json, arr
 from arr import *
-M = read_maps(); ST = json.load(open(HERE + '/data/states.json')); n = 0
+M = read_maps(); ST = json.load(open(SIX + '/check/second/endstates/data/states.json')); n = 0
 def state(i): s = ST[f'five{i}']; return State(M[i], s['key'], s['Z'], s['W'])
 def at(S, name, c):
     """'in' / 'out' / 'on' for the circle c at the point(s) name:  'z012' = X_012, '05' = the crossing(s) of 0 and 5"""

@@ -1,6 +1,7 @@
 """orient_test: Lemma 1 of the orientation rules, tested exactly.  Six random rational points on the unit circle, read counterclockwise,
 labelled by a pattern; f_x = the affine function of the line through the two x-points, positive at the ends of the chord used by the rule;
 sign det(f_x, f_y, f_z) (rows (c, a, b) of c + a xi + b eta) must be +1 for x x y y z z and x x y z y z; for x y y x z z both signs occur."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import random
 from fractions import Fraction as F
 def pt(t):                         # rational point of the unit circle, parameter t (angle increases with t on (-inf, inf))

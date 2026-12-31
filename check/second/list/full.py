@@ -1,9 +1,9 @@
 # End-to-end check of the algorithm as stated in the text: children of all parents (my INSERT + BUILD), canonical form = smallest
 # word over all flags, compared as a set with the project's list (each project code re-canonicalised with the same function).
-import sys, time
+import os, sys, time
 from multiprocessing import Pool
 from ins import *
-DATA = '/tmp/six-circles/six-circle-arrangements/data/'
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DATA = SIX + '/check/work/data/'
 
 def canon_fast(e):
     """smallest breadth-first word over all 8V flags, with early exit"""

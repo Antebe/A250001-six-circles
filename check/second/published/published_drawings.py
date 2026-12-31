@@ -5,8 +5,8 @@ the repository?   usage: published_drawings.py DIR DATA MY_UNDRAWN.txt WORKDIR  
 Result of 29 December 2026: no contradiction.  Their file for five circles with a 2-connected graph has 833 drawings for 834 drawable arrangements;  the missing one is 353, for example the circles (x, y, r) =
 (11, 4, 9) (12, 6, 9) (8, 7, 13) (0, 13, 5) (10, 0, 13)."""
 import sys, os, ast, subprocess
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..')); import geom
-TOOL = os.environ.get('TOOL', os.path.join(HERE, '..', 'tool')); src, data, und, wd = sys.argv[1:5]; os.makedirs(wd, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'tools')); import geom
+TOOL = os.environ.get('TOOL', os.path.join(HERE, '..', '..', 'work', 'bin', 'tool')); src, data, und, wd = sys.argv[1:5]; os.makedirs(wd, exist_ok=True)
 
 
 def tool(mode, fn, *a):

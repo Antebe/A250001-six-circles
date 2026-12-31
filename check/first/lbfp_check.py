@@ -1,4 +1,4 @@
-"""Independent checker for Lorentz final-polynomial certificates (certs_lbfp/N_id.json).
+"""Independent checker for Lorentz final-polynomial certificates (proofs/lorentz/N_id.json.gz).
 
 Proof scheme.  For a realisation, let c_k (unit spacelike, disk = {<p,c_k> < 0}) and p_v (future null vectors of the
 vertices) be vectors in R^{3,1}.  Atoms: brackets [e1 e2 e3 e4] (4x4 determinants, e1<e2<e3<e4) and inner products
@@ -16,7 +16,7 @@ Sign-level certificate: after the steps, one identity has all its terms known, n
 at least one nonzero): impossible for a sum equal to 0.
 Certificate: rows with rational multipliers mu (>= 0 for inequalities) such that sum mu (plus - minus) = 0 and
 sum over strict rows of mu > 0: then 0 = sum mu * (value) > 0, a contradiction.
-usage: angdump3 N < ids | CERTDIR=../certs/lorentz python3.13 lbfp_check.py   (reads N_id.json.gz or N_id.json; without CERTDIR from certs_lbfp/)
+usage: angdump3 N < ids | python3 lbfp_check.py   (reads N_id.json.gz or N_id.json; env CERTDIR: another folder than proofs/lorentz)
 """
 import sys, os, gzip, json, itertools
 from fractions import Fraction
@@ -169,8 +169,8 @@ def check_any(A, cert):
     if not covers(assigns): return 'leaves do not cover all sign cases'
     return f'OK (hybrid, {len(assigns)} leaves)'
 
-def load(f, d=os.environ.get('CERTDIR', 'certs_lbfp')):
-    """f.gz (the slimmed certificates in certs/lorentz) or f"""
+def load(f, d=os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'lorentz'))):
+    """f.gz (as in proofs/lorentz) or f"""
     return json.load(gzip.open(f'{d}/{f}.gz', 'rt') if os.path.exists(f'{d}/{f}.gz') else open(f'{d}/{f}'))
 
 if __name__ == '__main__':

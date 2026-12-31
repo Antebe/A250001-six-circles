@@ -1,10 +1,10 @@
-// lists.h -- the first-event lists of the seven motion rules exactly as computed by independent-check/flow2.cpp
+// lists.h -- the first-event lists of the seven motion rules exactly as computed by ../../tools/flow2.cpp
 // (function all_instances, and instances() of ops.h for S, O, I).  The code below is a copy of flow2.cpp's
 // all_instances with ONE change: every instance also records its parameters (rule, circle C, second circle A,
 // vertex positions s0,t0 on C, edges e1,e2, side / direction bit), so that a real motion can be matched with it.
 // Targets: index >= 0, -1 (components, all drawable), -2 (a component is one of the four bad five-circle arrangements).
 #pragma once
-#include "../copy/ops.h"
+#include "ops.h"
 
 extern std::unordered_map<std::string, int> H6, H5;
 static const std::set<int> BAD5L = {331, 356, 487, 648};

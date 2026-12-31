@@ -1,4 +1,5 @@
 """tex_formulas.py -- the displayed formulas of ENDSTATES.tex (Section on the five states) typed again and compared with the polynomials of check_five.py, which are compared there with the facts."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import check_five as C, five
 from check_five import variables, put, equal, Rat
 n = 0

@@ -4,6 +4,7 @@ chosen side on the left seen from outside; for every triple of circles crossing 
 x x y z y z  (R2) in this run, a_t = side (+1 in the chosen disc) of an end of a chord that does not cross t, and
     s = sign det[tau_c H_c, a_x tau_x H_x, a_y tau_y H_y, a_z tau_z H_z].
 Lemma 2: s is the same number for all triples of all circles of all configurations.  Configurations with near-degenerate data are skipped."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, math, itertools
 import numpy as np
 

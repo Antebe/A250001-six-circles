@@ -1,4 +1,4 @@
-"""own_check.py -- the referee's own checker of the key-flow certificates (certs/keyflow/<id>.json.gz).
+"""own_check.py -- the referee's own checker of the key-flow certificates (proofs/keyflow/<id>.json.gz).
 
 Own code (written from the paper): the labelled arrangements (kf.py, validated against arr_6.txt), the keys of an arrangement
 (keys.py + orient.py: chirotope, sectors of the lines, future signs of the inner triple points, orientation lemma), the events
@@ -6,32 +6,31 @@ and ends of all pencils (kf.events, own_can_end), isomorphisms and the transport
 own witnesses for 'one event alone' (alone), the trees of degen (own_dstep: resolutions, lists, refusals, ends incl. flat
 circles), the matching of the last state with the lemma (same), the order of the nodes and the citations ('map' only for
 arrangements of stage 1, i.e. in a class list other than keyflow).
-Taken from the repository (delegated, NOT re-implemented here):
-  box nodes                    tanverify.part on certs/keyflow/nodes/*   (tangent-length certificates)
+Taken from the first programs (delegated, NOT re-implemented here; each of these parts has its own second checker, see ../README.md):
+  box nodes                    tanverify.part on proofs/keyflow/nodes/*   (tangent-length certificates)
   final states of chains       fivept.proved(lemma)                       (the five proofs; their identities are re-expanded in fivept_check.py)
   final states of trees        touchpt.proved(n) and its sample test      (charts, facts, posit trees)
   algebra of the tree states   degen.free, degen.Way(...).single, degen.follow, degen.fresh  (samples modulo a prime)
-usage: own_check.py [ids]   ->  out/own_check.json"""
+usage: own_check.py [ids]"""
 import sys, os, json, gzip, itertools, random, time, functools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kf, keys as KS, orient
 from flint import fmpz_mat
 
-HERE = kf.HERE; REPO = kf.REPO; CERT = os.environ.get('KF_CERTDIR', kf.REPO + '/certs/keyflow')
-os.chdir(kf.SRC); sys.path[:0] = [kf.SRC, kf.SRC + '/work_qlp']
+HERE = kf.HERE; CERT = os.environ.get('KF_CERTDIR', kf.PROOFS + '/keyflow'); DATA = kf.WORK + '/data'
+os.chdir(kf.WORK); sys.path.insert(0, kf.FIRST)
 
 
 class Bad(Exception): pass
 
 
 # ------------------------------------------------------------------ lists
-def ids_of(f): return {int(l.split()[1]) for l in open(f'{REPO}/data/{f}') if l.strip()}
+def ids_of(f): return {int(l.split()[1]) for l in open(f'{DATA}/{f}') if l.strip()}
 CLASS_FILES = ['inherit_6.txt', 'flow_nonreal_6.txt', 'angle_nonreal_6.txt', 'lorentz_nonreal_6.txt', 'hyp_nonreal_6.txt', 'qlp_nonreal_6.txt',
                'prod_nonreal_6.txt', 'collapse_nonreal_6.txt', 'tangent_nonreal_6.txt']
 STAGE1 = set().union(*(ids_of(f) for f in CLASS_FILES))
 KEYFLOW = ids_of('keyflow_nonreal_6.txt')
-DRAWN = {int(l.split()[0]) for l in open(f'{REPO}/data/verified_6.txt') if l.strip()}
-CONF = {int(l.split()[-1]) for l in open(kf.ROOT + '/independent-check/results/my_confirmed.txt') if l.strip()}
+DRAWN = {int(l.split()[0]) for l in open(f'{DATA}/verified_6.txt') if l.strip()}
 assert not (STAGE1 & KEYFLOW) and not (STAGE1 & DRAWN)
 
 _LA = {}
@@ -45,7 +44,7 @@ def LA(i):
 BOX_DONE = set()
 if os.environ.get('KF_BOX_DONE'):
     for _i in KEYFLOW:
-        for _n in json.load(gzip.open(f'{REPO}/certs/keyflow/{_i}.json.gz', 'rt'))['nodes']:
+        for _n in json.load(gzip.open(f'{kf.PROOFS}/keyflow/{_i}.json.gz', 'rt'))['nodes']:
             if _n['why'] == 'box': BOX_DONE.add((_n['map'], _n['key']))
 
 _KEYS = {}
@@ -471,17 +470,16 @@ def check_file(i):
     miss = [k for k in K if (i, k) not in dead]
     if miss: raise Bad(f'keys not dead: {miss}')
     info['lemmas'] = sorted(info['lemmas']); info['fivept'] = sorted(info['fivept'])
-    info['map_unconfirmed'] = sorted(set(info['map']) - CONF); info['map'] = sorted(set(info['map']))
+    info['map'] = sorted(set(info['map']))
     return info
 
 
 if __name__ == '__main__':
     ids = [int(x) for x in sys.argv[1:]] or sorted(KEYFLOW)
-    res = {}
-    if os.path.exists(HERE + '/out/own_check.json'): res = json.load(open(HERE + '/out/own_check.json'))
+    good = 0
     for i in ids:
         t = time.time()
-        try: info = check_file(i); res[str(i)] = {'ok': True, **info}; print(i, 'OK', info, f'{time.time() - t:.0f}s', flush=True)
+        try: info = check_file(i); good += 1; print(i, 'OK', info, f'{time.time() - t:.0f}s', flush=True)
         except Exception as e:
-            import traceback; res[str(i)] = {'ok': False, 'err': f'{type(e).__name__}: {e}'}; print(i, 'FAIL', type(e).__name__, e, f'{time.time() - t:.0f}s', flush=True)
-        json.dump(res, open(HERE + '/out/own_check.json', 'w'), indent=1, default=str)
+            print(i, 'FAIL', type(e).__name__, e, f'{time.time() - t:.0f}s', flush=True)
+    print(good, 'of', len(ids), 'accepted'); sys.exit(good != len(ids))

@@ -1,0 +1,10 @@
+# everything that the checks unpack, compile and write
+check/work/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# Lean: build products, and data generated from proofs/prod (lean/tools/lean_certs.sh)
+lean/.lake/
+lean/CircleCount/ProdCert/Data/
+lean/work/

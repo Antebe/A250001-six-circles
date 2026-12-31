@@ -1,5 +1,9 @@
 # Referee report: the motion rules ("flow", 2,084 arrangements) and the inherited cases
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Part reviewed: `six-circle-arrangements/paper/s4.tex` (Section 6, "Exclusion I: five-circle parts and motions of circles"),
 with Section 2 (`s2.tex`) and Section 16 (`s7.tex`, from line 97); the programs `src/flow.cpp` and `src/inherit.cpp` of the
 repository (commit 60b7646, read-only) and `independent-check/flow.cpp`, `flow2.cpp`, `ops.h`, `amap.h`.

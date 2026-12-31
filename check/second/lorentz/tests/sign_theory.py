@@ -8,6 +8,7 @@ the stabiliser SO+(2,1) of c_i is transitive on the unit spacelike vectors of c_
 points in positive cyclic order is mapped to the equator with three points in that order (the stabiliser acts on the
 equator as the orientation preserving Moebius group of the circle, which is transitive on such triples).
 So the signs are those of the two normal forms below, for all t in (-1, 1) and all triples."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sympy as sp
 
 def ip(x, y): return x[0]*y[0] + x[1]*y[1] + x[2]*y[2] - x[3]*y[3]

@@ -6,7 +6,7 @@ there and 0 if it leaves it.   inside[c, d] (for circles that do not cross) = 1 
 
 The labels (which circle is number 0..5, which side is its disc) are those the certificates refer to; they were written once
 by the repository's program angdump4 to data/maps.json (dump_maps.py), and compared with the arrangement of the same index in
-data/arr_6.txt by canonical forms computed with another program (independent-check/tool.cpp, copy in ../keyflow/bin/tool)."""
+data/arr_6.txt by canonical forms computed with another program (../tools/tool.cpp)."""
 import itertools, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -6,6 +6,8 @@
  R7  p* + r R with R(X_z, X_z) = 0, R(T_w, Y) = 0 on L_w for all conditions but one, and both signs for this one, realizes the state that
      states.without gives (turn 0 and turn 1), and lies on C(Z', W') without the condition, with |Z|+2|W| independent conditions.
 usage: t_next.py OUT SEED COUNT [tree|random|flat]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/trees'; _os.makedirs(OUT, exist_ok=True)
 import sys, json, time, random, collections
 import alg, states as S, realgeo as G, t_real as T
 from alg import Path, Pos, bil, dot

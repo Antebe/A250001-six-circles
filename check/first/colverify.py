@@ -1,6 +1,6 @@
-"""colverify: exact check of collapse certificates (certs/collapse/<id>.json.gz, written by explore/fresh/collapse/coljoin.py).
+"""colverify: exact check of collapse certificates (proofs/collapse/<id>.json.gz).
 
-Claim proved by a file: the arrangement is not drawable.  The argument (explore/fresh/collapse/NOTES.md has the full proof):
+Claim proved by a file: the arrangement is not drawable.  The argument (full proof: paper, Section 13):
 Let c be a circle that crosses at least three others and s a side of c without a digon at c and without a circle inside that does not meet c.  Suppose there is a drawing.  With the other five circles
 in general position, shrink c inside s until its first triangle T1 has collapsed to a point P1, then in the circles tangent to c at P1 until a second triangle T2 has collapsed to P2 (triangle faces of s
 with an edge on c and different apexes; pairs() lists all possible pairs), then turn c about P1, P2 in a direction of our choice until one of the events of that direction happens (events()): 
@@ -19,9 +19,9 @@ Prints "6 <id> collapse" for every verified id (stdout), diagnostics on stderr. 
 import sys, os, json, gzip, glob, gc, itertools
 from fractions import Fraction
 from math import lcm
-sys.path[:0] = ['.', 'work_qlp']; import hyp_lp, subdiv, prodverify as PV
+import hyp_lp, subdiv, prodverify as PV
 if not __debug__: raise SystemExit('colverify: python -O removes the assertions, run without it')
-CERTDIR = os.environ.get('CERTDIR', '../certs/collapse')
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'collapse'))
 
 
 # ---- the arrangement: C[c] = the vertices on c in cyclic order, X[v] = the two circles of a vertex, S[v, c] = the side of c on which the vertex v lies (v not on c)

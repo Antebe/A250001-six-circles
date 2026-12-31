@@ -1,4 +1,4 @@
-"""colchk: my own checker for the collapse certificates (certs/collapse/<id>.json.gz), written for this review from paper sections
+"""colchk: my own checker for the collapse certificates (proofs/collapse/<id>.json.gz), written for this review from paper sections
 11 and 13; no repository code is used.  What is checked, and how:
   * the arrangement from data/arr_6.txt (arr.py); (c, s) admissible, the pairs (T1, T2) and the events of both directions
     (colevents.py, my own derivation);
@@ -22,8 +22,8 @@ from math import lcm, gcd
 TOOLS = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TOOLS)
 import frame as FR, cases as CS, arr, colevents as CE, jstream
 
-DATA = '/tmp/six-circles/six-circle-arrangements/data/arr_6.txt'
-CERTDIR = os.environ.get('CERTDIR', '/tmp/six-circles/six-circle-arrangements/certs/collapse')
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DATA = SIX + '/check/work/data/arr_6.txt'
+CERTDIR = os.environ.get('CERTDIR', SIX + '/proofs/collapse')
 PAIRS = [(a, b) for a in range(4) for b in range(a, 4)]
 RNG = random.SystemRandom()
 

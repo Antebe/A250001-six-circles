@@ -2,11 +2,12 @@
 rules (elimination of a variable with all pairs of restrictions, "add" steps, settling with lemmas that are true at y) and test with exact arithmetic that every derived statement is true at y.
 A true statement can never give a contradiction.   Two sources of polynomials: random sparse ones (all kinds of restrictions occur), and the lists of the certificates.
 usage: test_refute.py SEED COUNT"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, json, gzip, random, time, itertools
 from fractions import Fraction as Fr
 from collections import Counter
 import refute
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); CERT = ROOT + '/six-circle-arrangements/certs/touchpt/'
+HERE = os.path.dirname(os.path.abspath(__file__)); CERT = SIX + '/proofs/keyflow/touchpt/'
 
 
 def value(p, y):

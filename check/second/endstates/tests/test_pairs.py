@@ -1,6 +1,7 @@
 """test_pairs.py -- the formulas of refute.together for every pair of restrictions, with the coefficients as variables:  f = f0 + f1 X + f2 X^2, g = g0 + g1 X + g2 X^2, n / d, n' / d'.  For many random
 integer values for which both restrictions hold at a random X, every clause must have an alternative with all polynomials > 0 (exact integers).  Counts how often each alternative is the only true one
 (so an alternative that is missing, or a wrong sign, would be noticed).     usage: test_pairs.py SEED COUNT"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, random
 from collections import Counter
 from flint import fmpz_mpoly_ctx, Ordering

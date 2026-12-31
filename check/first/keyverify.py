@@ -1,4 +1,4 @@
-"""keyverify.py: check of the flow rules for keys (certs/keyflow/<id>.json.gz).
+"""keyverify.py: check of the flow rules for keys (proofs/keyflow/<id>.json.gz).
 
 Setting.  A drawing of an arrangement T of six circles is a sphere Q = 0 (Q < 0 inside) with six planes h_c = 0, h_c < 0 on the disk of c.  Its key: the signs of the 15 minors [a b c d] of the h, up to a common sign.
 A node is a pair (map B, key k); it is dead if B has no drawing with the key k.  An arrangement has no drawing if all its keys are dead.
@@ -25,11 +25,10 @@ File: {"id", "class": "keyflow", "nodes": [..]}, every node {"map": B, "key": "+
   "rule"    "pencil": [a, b, dir], "to": the maps after the events.   All events are computed here, and each has to lead to a node before this one.
   "limit"   "steps", "to", "lemma": a chain of pencils that ends in a position with five triple points that does not exist (limit.py, fivept.py)
   "degen"   "tree", "to": a tree of pencils whose ends are positions with triple points and touching circles that do not exist (degen.py, touchpt.py)
-Prints "6 <id> keyflow" for every verified id.      usage: keyverify.py < ids      env CERTDIR (../certs/keyflow)"""
+Prints "6 <id> keyflow" for every verified id.      usage: keyverify.py < ids      env CERTDIR (proofs/keyflow)"""
 import sys, os, json, gzip, itertools, subprocess
-sys.path[:0] = ['.', 'work_qlp']
 if not __debug__: raise SystemExit('keyverify: python -O removes the assertions, run without it')
-CERTDIR = os.environ.get('CERTDIR', '../certs/keyflow'); SUB = list(itertools.combinations(range(6), 4)); POS = {s: i for i, s in enumerate(SUB)}
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'keyflow')); SUB = list(itertools.combinations(range(6), 4)); POS = {s: i for i, s in enumerate(SUB)}
 
 
 class Arr:

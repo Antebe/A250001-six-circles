@@ -1,4 +1,4 @@
-"""degen.py: nodes of certs/keyflow that are dead because a tree of motions ends in positions with triple points AND touching circles that do not exist ("why": "degen").
+"""degen.py: nodes of proofs/keyflow that are dead because a tree of motions ends in positions with triple points AND touching circles that do not exist ("why": "degen").
 An extension of limit.py (five triple points at the end, no circles that touch) with another, simpler proof that the events come one by one.
 
 Setting (see keyverify.py).  Q = the form of the sphere, h_c = the forms of the six planes, L_cd = the line of the planes c and d, X_z = the point of the three planes z.  A position is p = (h, Q).

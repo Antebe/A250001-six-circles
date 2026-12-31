@@ -1,5 +1,6 @@
 """simmp.py -- the same geometry as sim.py, with exact rational coefficients of the event polynomials (the drawings are
 binary fractions) and positions evaluated in mpmath with many digits.  Used where float64 is not reliable."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import itertools
 from fractions import Fraction as Fr
 import mpmath as mp

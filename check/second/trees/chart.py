@@ -1,4 +1,4 @@
-"""chart.py -- the charts of the final states (certs/touchpt/<n>.json.gz), my own version, written from the description of the format.
+"""chart.py -- the charts of the final states (proofs/keyflow/touchpt/<n>.json.gz), my own version, written from the description of the format.
 No import from the repository.  What is shown here: the matching of a component M with a final state.
 
 A chart writes a position in the basis V0..V3 of four of its points X_z, T_w, with Q(V_i, V_j) = -q_ij, and the planes and the other

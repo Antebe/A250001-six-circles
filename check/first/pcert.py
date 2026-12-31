@@ -13,7 +13,6 @@ from fractions import Fraction
 import numpy as np
 import scipy.sparse as sp
 from scipy.optimize import linprog
-sys.path.insert(0, 'work_qlp')
 import qlp
 
 IDX = qlp.IDX

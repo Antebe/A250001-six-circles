@@ -5,16 +5,17 @@ Checks: the first events of steps 1 and 2 are triangle collapses, T1 and T2 are 
 a pair; the first event of each direction of step 3 is in my event list and in the repository's (colverify.events) for that
 direction.  At the end positions of 'tri' and 'tan' events (and at a random position between step 2 and the event) the limit is
 written in a gauge with the circles of the equations in planes 0..4; a case of the arrangement must satisfy all its terms there
-(>= 0); terms that are 0 there must vanish identically on the solutions of the equations (Lemma 13.1).  cwd = repository src/."""
+(>= 0); terms that are 0 there must vanish identically on the solutions of the equations (Lemma 13.1).  cwd = check/work."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, random, itertools, collections, time
 import mpmath
 TOOLS = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TOOLS)
-REPO = '/tmp/six-circles/six-circle-arrangements/src'; sys.path[1:1] = [REPO, REPO + '/work_qlp']
+sys.path[1:1] = [SIX + '/check/first']; os.chdir(SIX + '/check/work')
 import drawing as DW, realframe as RF, arr, cases as CS, colevents as CE, frame as FR, colchk as CC
 import colverify as CV
 mpmath.mp.dps = 50
 EPS = mpmath.mpf(10) ** -30
-DATA = '/tmp/six-circles/six-circle-arrangements/data/arr_6.txt'
+DATA = SIX + '/check/work/data/arr_6.txt'
 TRI = FR.TRI
 
 

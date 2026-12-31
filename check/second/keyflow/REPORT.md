@@ -1,5 +1,9 @@
 # Referee report: the class "keyflow" (35 arrangements), Section 14 of the paper
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Referee: a Claude agent (Anthropic), 29 December 2026, working only in `a6-verify/keyflow/`. Repository read-only at
 `six-circle-arrangements` (commit 60b7646). All programs named here are in this folder; outputs are in `out/`.
 

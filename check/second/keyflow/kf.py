@@ -1,7 +1,7 @@
 """kf.py -- my own (referee's) combinatorial library for the key-flow class.  Written from the text of the paper
-(Sections 2, 6, 10, 14), not from the repository's programs.  The only repository program used is ./angdump4, to read the
+(Sections 2, 6, 10, 14), not from the repository's programs.  The only program of the first set used is angdump4, to read the
 labelling (circle numbers and disc sides) that the certificates refer to; every labelled arrangement read in this way is
-validated against data/arr_6.txt with the independent canonical form of independent-check/tool.cpp (function validate).
+validated against the list in arrangements/ with the separate canonical form of ../tools/tool.cpp (function validate).
 
 A labelled arrangement LA: seq[c] = cyclic list of tokens (d, e) along circle c, run with its disc on the left;
 e = 1 if c enters the disc of d there, 0 if it leaves it.  The crossing where c enters d is the crossing where d leaves c.
@@ -11,9 +11,8 @@ normalized so that the first sign is '+'.
 """
 import itertools, subprocess, os, sys
 
-ROOT = '/tmp/six-circles'
-REPO = ROOT + '/six-circle-arrangements'
-SRC = REPO + '/src'
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]
+WORK = SIX + '/check/work'; PROOFS = SIX + '/proofs'; FIRST = SIX + '/check/first'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUB = list(itertools.combinations(range(6), 4)); POS = {s: i for i, s in enumerate(SUB)}
 PAIRS = list(itertools.combinations(range(6), 2)); TRI = list(itertools.combinations(range(6), 3))
@@ -110,7 +109,7 @@ def check_counts(A):
 
 def read_angdump(ids):
     """{id: LA} from ./angdump4 6 (labels and discs of the repository)"""
-    r = subprocess.run(['./angdump4', '6'], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, check=True, cwd=SRC).stdout
+    r = subprocess.run(['./angdump4', '6'], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, check=True, cwd=WORK).stdout
     res = {}; cur = None
     for l in r.splitlines():
         p = l.split()
@@ -139,18 +138,18 @@ def seqline(A):
 _codes = None
 def arr_line(i):
     global _codes
-    if _codes is None: _codes = open(REPO + '/data/arr_6.txt').read().split()
+    if _codes is None: _codes = open(WORK + '/data/arr_6.txt').read().split()
     return _codes[i]
 
 
 def canon_of_codes(lines):
-    p = subprocess.run([HERE + '/bin/tool', 'codes', '/dev/stdin', '6'], input=''.join(l + '\n' for l in lines), capture_output=True, text=True, check=True).stdout
+    p = subprocess.run([WORK + '/bin/tool', 'codes', '/dev/stdin', '6'], input=''.join(l + '\n' for l in lines), capture_output=True, text=True, check=True).stdout
     return [l.split()[0] for l in p.splitlines()]
 
 
 def canon_of_LAs(As):
     inp = ''.join(f'{k};6;x;y;{seqline(A)}\n' for k, A in enumerate(As))
-    p = subprocess.run([HERE + '/bin/tool', 'seqs', '/dev/stdin'], input=inp, capture_output=True, text=True, check=True).stdout
+    p = subprocess.run([WORK + '/bin/tool', 'seqs', '/dev/stdin'], input=inp, capture_output=True, text=True, check=True).stdout
     return [l.split(';')[-1] for l in p.splitlines()]
 
 

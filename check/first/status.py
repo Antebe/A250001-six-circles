@@ -1,5 +1,5 @@
 """Current status of n=6: realized / proven non-circularizable / undecided, and bounds."""
-import subprocess
+import subprocess, sys
 A = 609423
 import glob, os
 # realised = exactly verified witnesses only (falls back to raw witness files if not yet verified)
@@ -19,5 +19,5 @@ open('data/excl_upper.txt', 'w').write(base)
 open('data/excl_lower.txt', 'w').write(base + ''.join(f'6 {i}\n' for i in und))
 open('data/undecided_6.txt', 'w').write(''.join(f'{i}\n' for i in und))
 for name in ['lower', 'upper']:
-    out = subprocess.run(['python3', 'count.py', '6', f'data/excl_{name}.txt'], capture_output=True, text=True).stdout.strip().splitlines()[-1]
+    out = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'count.py'), '6', f'data/excl_{name}.txt'], capture_output=True, text=True).stdout.strip().splitlines()[-1]
     print(name.upper(), 'BOUND:', out)

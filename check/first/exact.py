@@ -5,7 +5,7 @@ only inequality rows (s_m = +-1).  check() recomputes the identity with Fraction
 import sys
 from fractions import Fraction
 import flint
-sys.path.insert(0, 'work_qlp'); import pcert
+import pcert
 
 
 def rowpolys(Fr, row):

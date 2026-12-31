@@ -1,29 +1,30 @@
-"""audit.py: the whole result again from the inputs, without any stored list of results.
+"""audit.py: the whole result again from the inputs, with the first set of programs and without any stored list of results.
 
-Trusted inputs: the drawings data/wit_*.txt, data/witint_6.txt, the certificates (../certs, data/hyp_cert_6.txt) and the programs.  Everything else is made again in the run directory ../audit (links to
-the programs, own data/): the arrangements (enum), their automorphisms (autos), the drawn ones (verify, verify_int), the excluded ones (inherit, one exact checker per class of certificates, flow), the
-undecided ones and the bounds (status.py, count.py).  No list of src/data is read before the comparison at the end; the ids of a class are the names of its certificate files.
+Inputs: the drawings (drawings/), the certificates (proofs/) and the programs.  Everything else is made again in the folder check/work/first/run: the arrangements (enum), their automorphisms (autos),
+the drawn ones (verify_int for the tables, verify for the files in drawings/as-found), the excluded ones (inherit, one exact checker per class of certificates, flow), the undecided ones and the bounds
+(status.py, count.py).  No stored list is read before the comparison at the end; the ids of a class are the names of its certificate files.
 Order of the proofs:  stage 1 = five circles, inherit, angle, lorentz, hyp, qlp, prod, collapse, tangent and the flow rules after them;  stage 2 = keyflow, whose files may cite maps without a drawing:
 keyverify.py accepts a citation only if the map was excluded in stage 1;  then the flow rules again.  So no proof depends on itself.
-usage: python3.13 audit.py [JOBS (8)] [MEMORY in GB (12)]        a second call goes on where the first one stopped;  the log is ../audit/audit.log
-needs: setup_clone.sh, build.sh enum.cpp autos.cpp inherit.cpp flow.cpp (done here when a program is missing)"""
-import sys, os, glob, gzip, json, re, subprocess, threading, time, hashlib
+usage: sh check/first/run.sh [JOBS (8)] [MEMORY in GB (12)]        a second call goes on where the first one stopped;  the log is check/work/first/audit.log
+One certificate (prod 100854) needs about 21 GB of memory; with less the computer has to swap."""
+import sys, os, csv, glob, gzip, json, lzma, re, subprocess, threading, time, hashlib
 JOBS = int(sys.argv[1]) if len(sys.argv) > 1 else 8; MEM = float(sys.argv[2]) if len(sys.argv) > 2 else 12
-SRC = os.path.dirname(os.path.abspath(__file__)); RUN = os.path.join(SRC, '..', 'audit'); KNOWN = {3: 3, 4: 21, 5: 984, 6: 609423}      # connected arrangements of 3 .. 6 pseudocircles on the sphere (Felsner, Scheucher)
+SRC = os.path.dirname(os.path.abspath(__file__)); SIX = os.path.dirname(os.path.dirname(SRC)); PROOFS = SIX + '/proofs'; DRAW = SIX + '/drawings'; WORK = SIX + '/check/work'; RUN = WORK + '/first'; PY = f'"{sys.executable}" -B'
+KNOWN = {3: 3, 4: 21, 5: 984, 6: 609423}      # connected arrangements of 3 .. 6 pseudocircles on the sphere (Felsner, Scheucher)
 PLANE = {1: 1, 2: 3, 3: 14, 4: 173, 5: 16951}                                              # OEIS A250001
-CLASS = {'qlp': ('../certs/qlp', 'qverify.py'), 'prod': ('../certs/prod', 'prodverify.py'), 'collapse': ('../certs/collapse', 'colverify.py'), 'tangent': ('../certs/tangent', 'tanverify.py'), 'keyflow': ('../certs/keyflow', 'keyverify.py')}
+CLASS = {c: (f'{PROOFS}/{c}', p) for c, p in (('qlp', 'qverify.py'), ('prod', 'prodverify.py'), ('collapse', 'colverify.py'), ('tangent', 'tanverify.py'), ('keyflow', 'keyverify.py'))}
 os.makedirs(RUN + '/run/data', exist_ok=True); os.chdir(RUN + '/run'); os.makedirs('out', exist_ok=True); LOCK = threading.Lock()
 
 
 def log(*a):
     s = time.strftime('%d %b %H:%M:%S ') + ' '.join(map(str, a))
-    with LOCK: print(s, flush=True); open('../audit.log', 'a').write(s + '\n')
+    with LOCK: print(s, flush=True); open(RUN + '/audit.log', 'a').write(s + '\n')
 
 
 def fail(s): log('AUDIT FAILED:', s); sys.exit(1)
 
 
-def sh(c, **k): return subprocess.run(['bash', '-c', 'set -o pipefail; . ./prover_env.sh; export PYTHONPATH=$N6_PYLIB:$PWD TMPDIR=$PWD/tmp_sort OMP_NUM_THREADS=1; ' + c], capture_output=True, text=True, **k)
+def sh(c, **k): return subprocess.run(['bash', '-c', 'set -o pipefail; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1; ' + c], capture_output=True, text=True, **k)
 
 
 def need(c, **k):
@@ -42,14 +43,15 @@ def put(f, S, why): open(f, 'w').writelines(f'6 {i} {why}\n' for i in sorted(S))
 
 
 def setup():
-    for f in os.listdir(SRC):
-        if f not in ('data', 'logs', 'tmp_sort', '__pycache__') and not os.path.lexists(f): os.symlink(os.path.join(SRC, f), f)
-    for d in ('logs', 'tmp_sort'): os.makedirs(d, exist_ok=True)
-    if not os.path.lexists('../certs'): os.symlink('../certs', '../certs')
-    for f in glob.glob(SRC + '/../data/wit*.txt') + [SRC + '/../data/hyp_cert_6.txt']:
-        if not os.path.lexists('data/' + os.path.basename(f)): os.symlink(f, 'data/' + os.path.basename(f))
-    miss = [t for t in ('enum', 'autos', 'inherit', 'flow') if not os.path.exists(f'{SRC}/{t}')]
-    if miss: subprocess.run(['bash', SRC + '/build.sh'] + [t + '.cpp' for t in miss], check=True); [os.path.lexists(t) or os.symlink(f'{SRC}/{t}', t) for t in miss]
+    for t in ('enum', 'autos', 'inherit', 'flow', 'verify', 'verify_int', 'angdump3', 'angdump4'):
+        if not os.path.exists(f'{WORK}/bin/{t}'): fail(f'{t} is missing: sh check/setup.sh')
+        if not os.path.lexists(t): os.symlink(f'{WORK}/bin/{t}', t)
+    for n in (3, 4, 5, 6):
+        if not os.path.exists(f'data/drawings_{n}.txt'):
+            f = f'{DRAW}/drawings_{n}.txt'; open(f'data/drawings_{n}.txt', 'w').write(open(f).read() if os.path.exists(f) else lzma.open(f + '.xz', 'rt').read())
+    for f in glob.glob(DRAW + '/as-found/wit*'):
+        g = 'data/' + os.path.basename(f).removesuffix('.xz')
+        if not os.path.exists(g): open(g, 'w').write(lzma.open(f, 'rt').read() if f.endswith('.xz') else open(f).read())
 
 
 def enumeration():
@@ -61,22 +63,28 @@ def enumeration():
         log(f'{n} pseudocircles: {m} connected arrangements on the sphere, sha256', hashlib.sha256(open(f'data/arr_{n}.txt', 'rb').read()).hexdigest()[:16])
 
 
-def lorentz(n, I): return need(f'./angdump3 {n} | CERTDIR=../certs/lorentz python3.13 lbfp_check.py', input=''.join(f'{i}\n' for i in I)).stdout
+def lorentz(n, I): return need(f'./angdump3 {n} | {PY} "{SRC}/lbfp_check.py"', input=''.join(f'{i}\n' for i in I)).stdout
 
 
 def small():
     """the arrangements of up to five circles:  drawings for all but four, a certificate for these four, the known numbers"""
-    for n in (3, 4, 5): once(f'data/verified_{n}.txt', f'./verify {n} data/wit_{n}.txt')
+    for n in (3, 4, 5): once(f'data/verified_{n}.txt', f'./verify_int {n} data/drawings_{n}.txt'); once(f'out/as_found_{n}.txt', f'./verify {n} data/wit_{n}.txt')
     bad = set(range(984)) - ids('data/verified_5.txt', 0); r = lorentz(5, sorted(bad))
+    if any(ids(f'data/verified_{n}.txt', 0) != ids(f'out/as_found_{n}.txt', 0) for n in (3, 4, 5)): fail('the tables and the files in as-found do not agree')
     if any(len(ids(f'data/verified_{n}.txt', 0)) != KNOWN[n] for n in (3, 4)) or len(re.findall(r'^\d+ OK', r, re.M)) != len(bad): fail('five circles: ' + r)
-    open('data/nonreal_5.txt', 'w').writelines(f'5 {i}\n' for i in sorted(bad)); r = need('python3 count.py 5 data/nonreal_5.txt').stdout; v = [int(x) for x in re.findall(r'TOTAL \(mirror-identified\)=(\d+)', r)]
+    open('data/nonreal_5.txt', 'w').writelines(f'5 {i}\n' for i in sorted(bad)); r = need(f'{PY} "{SRC}/count.py" 5 data/nonreal_5.txt').stdout; v = [int(x) for x in re.findall(r'TOTAL \(mirror-identified\)=(\d+)', r)]
     log('five circles: without a drawing', sorted(bad), 'numbers of arrangements in the plane', v)
     if v[-len(PLANE):] != list(PLANE.values()): fail('the known numbers ' + r[-500:])
 
 
 def drawings():
-    w = ' '.join(sorted(f for f in glob.glob('data/wit_6*.txt'))); once('out/verified_a.txt', f'env -u OMP_NUM_THREADS ./verify 6 {w}'); once('out/verified_b.txt', './verify_int 6 data/witint_6.txt')
-    R = ids('out/verified_a.txt', 0) | ids('out/verified_b.txt', 0); open('data/verified_6.txt', 'w').writelines(f'{i}\n' for i in sorted(R)); log('six circles: with a verified drawing', len(R))
+    L = open('data/drawings_6.txt').readlines(); k = -(-len(L) // (4 * JOBS)); P = []                                        # the table: whole numbers, one line for each arrangement
+    for t in range(0, len(L), k): f = f'out/table.{t // k}'; open(f, 'w').writelines(L[t:t + k]); P.append(f)
+    pool([(f, .3, lambda f=f: once(f + '.ok', f'./verify_int 6 {f}')) for f in P]); R = set().union(*(ids(f + '.ok', 0) for f in P)); open('data/verified_6.txt', 'w').writelines(f'{i}\n' for i in sorted(R))
+    log('six circles: with a verified drawing', len(R), 'lines of the table', len(L))
+    w = ' '.join(sorted(f for f in glob.glob('data/wit_6*.txt'))); once('out/verified_a.txt', f'env -u OMP_NUM_THREADS ./verify 6 {w}'); once('out/verified_b.txt', './verify_int 6 data/witint_6.txt')      # the files in as-found
+    A = ids('out/verified_a.txt', 0) | ids('out/verified_b.txt', 0); log('the same from the files in as-found:', len(A), 'equal' if A == R else 'DIFFERENT')
+    if A != R or len(L) != len(R): fail('drawings')
 
 
 def pool(tasks):
@@ -102,7 +110,7 @@ def one(c, i):
     """the check of one certificate file: out/<class>_<id> holds the line of the checker"""
     f = f'out/{c}_{i}'
     if os.path.exists(f): return
-    t = time.time(); r = sh(f'NCW={"1/4,1,4" if c == "qlp" else "1"} python3.13 work_qlp/{CLASS[c][1]}', input=f'{i}\n'); ok = r.stdout == f'6 {i} {c}\n'; log(c, i, 'OK' if ok else 'NOT VERIFIED ' + r.stderr[-300:], f'{time.time() - t:.0f}s')
+    t = time.time(); r = sh(f'NCW={"1/4,1,4" if c == "qlp" else "1"} {PY} "{SRC}/{CLASS[c][1]}"', input=f'{i}\n'); ok = r.stdout == f'6 {i} {c}\n'; log(c, i, 'OK' if ok else 'NOT VERIFIED ' + r.stderr[-300:], f'{time.time() - t:.0f}s')
     if ok: open(f, 'w').write(r.stdout)
 
 
@@ -133,7 +141,7 @@ def packed(name, I, f):
 def state(aux):
     """flow rules, undecided arrangements, bounds"""
     open('data/aux_nonreal_6.txt', 'w').writelines(f'6 {i} {c}\n' for c, S in aux.items() for i in sorted(S)); open('data/flow_nonreal_6.txt', 'w').close(); open('data/external_nonreal_6.txt', 'w').close()
-    need('env -u OMP_NUM_THREADS EDGEPIN=1 EDGEPIVOT=1 PIVOT=1 ./flow'); r = need('python3 status.py').stdout; log(re.sub(r'\s*\n', ' | ', r)[:1200]); return ids('data/undecided_6.txt', 0), r
+    need('env -u OMP_NUM_THREADS EDGEPIN=1 EDGEPIVOT=1 PIVOT=1 ./flow'); r = need(f'{PY} "{SRC}/status.py"').stdout; log(re.sub(r'\s*\n', ' | ', r)[:1200]); return ids('data/undecided_6.txt', 0), r
 
 
 def control():
@@ -151,18 +159,22 @@ def control():
 def main():
     log('AUDIT', subprocess.run(['git', '-C', SRC, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip(), f'{JOBS} jobs, {MEM} GB'); setup(); enumeration(); small(); drawings()
     once('data/inherit_6.txt', './inherit 6'); log('inherit:', len(ids('data/inherit_6.txt')))
-    P = '../certs/angle/angle_6.jsonl.gz'; A = [json.loads(l)['id'] for l in gzip.open(P, 'rt')]
-    put('data/angle_nonreal_6.txt', packed('angle', A, lambda I: need(f'./angdump3 6 | PACKED={P} python3.13 check_cert.py', input=''.join(f'{i}\n' for i in I)).stdout), 'angle')
-    put('data/lorentz_nonreal_6.txt', packed('lorentz', [int(f[2:].split('.')[0]) for f in os.listdir('../certs/lorentz') if f.startswith('6_')], lambda I: lorentz(6, I)), 'lorentz')
-    once('data/hyp_nonreal_6.txt', 'python3.13 hyp_cert.py check < data/hyp_cert_6.txt'); log('hyp:', len(ids('data/hyp_nonreal_6.txt')), 'of', sum(l.startswith('H ') for l in open('data/hyp_cert_6.txt')))
+    P = PROOFS + '/angle/angle_6.jsonl.gz'; A = [json.loads(l)['id'] for l in gzip.open(P, 'rt')]
+    put('data/angle_nonreal_6.txt', packed('angle', A, lambda I: need(f'./angdump3 6 | PACKED="{P}" {PY} "{SRC}/check_cert.py"', input=''.join(f'{i}\n' for i in I)).stdout), 'angle')
+    put('data/lorentz_nonreal_6.txt', packed('lorentz', [int(f[2:].split('.')[0]) for f in os.listdir(PROOFS + '/lorentz') if f.startswith('6_')], lambda I: lorentz(6, I)), 'lorentz')
+    once('data/hyp_nonreal_6.txt', f'{PY} "{SRC}/hyp_cert.py" check < "{PROOFS}/hyp/hyp_cert_6.txt"'); log('hyp:', len(ids('data/hyp_nonreal_6.txt')), 'of', sum(l.startswith('H ') for l in open(PROOFS + '/hyp/hyp_cert_6.txt')))
     pool([t for c in ('qlp', 'prod', 'collapse', 'tangent') for t in tasks(c)]); aux = {c: collect(c) for c in ('qlp', 'prod', 'collapse', 'tangent')}
     U, _ = state(aux); K = set(files(CLASS['keyflow'][0])); log('stage 1:', len(U), 'undecided;', len(U - K), 'of them without a file of the class keyflow')
     pool(tasks('keyflow')); aux['keyflow'] = collect('keyflow'); U, r = state(aux); log('stage 2:', len(U), 'undecided', sorted(U)[:20])
     b = [int(x) for x in re.findall(r'TOTAL \(mirror-identified\)=(\d+)', r)]; log('RESULT:', len(U), 'undecided, bounds', b)
     control()
-    for f in ('arr_6', 'aut_6', 'verified_6', 'inherit_6', 'angle_nonreal_6', 'lorentz_nonreal_6', 'hyp_nonreal_6', 'aux_nonreal_6', 'flow_nonreal_6', 'undecided_6'):
-        s = set(open(f'data/{f}.txt')); q = f'{SRC}/../data/{f}.txt'; t = set(open(q)) if os.path.exists(q) else None; log('compare', f, 'no stored list' if t is None else 'equal' if s == t else f'{len(s - t)} lines only here, {len(t - s)} only in the stored list')
-    log('AUDIT COMPLETE' if not U and len(set(b)) == 1 else 'AUDIT: not all decided')
+    index = {}                                                                                                               # only now the stored lists are read
+    for r in csv.DictReader(open(PROOFS + '/index.csv')): index.setdefault(r['class'], set()).add(int(r['arrangement']))
+    here = {'inherit': ids('data/inherit_6.txt'), 'flow': ids('data/flow_nonreal_6.txt'), **{c: ids(f'data/{c}_nonreal_6.txt') for c in ('angle', 'lorentz', 'hyp')}, **aux}; same = set(here) == set(index)
+    for c in here: same &= here[c] == index.get(c); log('compare with proofs/index.csv:', c, len(here[c]), 'equal' if here[c] == index.get(c) else 'DIFFERENT')
+    for n in range(2, 7):
+        q = f'{SIX}/arrangements/arr_{n}.txt'; t = open(q).read() if os.path.exists(q) else lzma.open(q + '.xz', 'rt').read(); e = open(f'data/arr_{n}.txt').read() == t; same &= e; log(f'compare with arrangements/arr_{n}.txt:', 'equal' if e else 'DIFFERENT')
+    ok = not U and len(set(b)) == 1 and same; log(f'AUDIT COMPLETE: a(6) = {b[0]}' if ok else 'AUDIT: not all decided, or a stored list differs'); sys.exit(not ok)
 
 
 if __name__ == '__main__': main()

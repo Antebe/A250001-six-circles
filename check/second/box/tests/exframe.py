@@ -2,6 +2,7 @@
 vertices; its tolerance fails at a few ill-conditioned drawings).  y = A X: Lorentz coordinates X to frame coordinates y.
 The chosen nappe: future = fut * A * (nappe with positive last Lorentz coordinate); for an inside point X_t the sign c with c X_t future is
 the sign of the last Lorentz coordinate of fut * A^-1 X_t."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import itertools
 from fractions import Fraction
 import boxrows as BR

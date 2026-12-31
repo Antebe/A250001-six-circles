@@ -3,7 +3,7 @@ usage: check_touch.py [lemma numbers]      env CERTS = the directory with the ce
 import sys, os, json, gzip, time, resource
 import arr, system, refute
 from chart import NAMES, CTX, GEN
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); DIR = os.environ.get('CERTS', ROOT + '/six-circle-arrangements/certs/touchpt')
+HERE = os.path.dirname(os.path.abspath(__file__)); SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DIR = os.environ.get('CERTS', SIX + '/proofs/keyflow/touchpt')
 ALL = [0, 3, 5, 6, 12, 13, 16, 18, 19, 20, 21, 22, 23, 24, 33, 44, 63, 95, 112, 120, 128, 145, 158, 165]
 
 

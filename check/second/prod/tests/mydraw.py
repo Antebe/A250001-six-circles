@@ -1,14 +1,15 @@
 """mydraw: a stored drawing (data/wit_6.txt: six circles x y r in the plane) put into the projective frame of a gauge, exactly.
-1. rigorous crossing sequences (independent-check/geom.py, ball arithmetic), the map of the drawing (port of amap.h from_sequences),
+1. rigorous crossing sequences (../../tools/geom.py, ball arithmetic), the map of the drawing (port of amap.h from_sequences),
    an isomorphism to the map of the code (canonical BFS labellings, port of amap.h code_from): curve w(k) of the drawing for curve k of
    the code, and for every circle whether the 'disc' of the code (side without face 0) is the inside of the drawn circle;
 2. the circles as linear forms F on R^{3,1} (stereographic model p = (2u, 2v, s-1, s+1), s = u^2+v^2, F < 0 inside the plane disc),
    Q = diag(1,1,1,-1), future = p_4 > 0;
 3. the frame of a gauge p (code curve k is plane p[k]): coordinates y with H_j = e_j (j < 4), H_4 = (1,1,1,1), H_5 = lam * (a,b,c,d),
    lam = +-1, the chamber and the gaps, the signs tau (tau_0 = 1, the other nappe called future if needed), the quadric in y."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, itertools
 from fractions import Fraction
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join('/tmp/six-circles/independent-check'))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(SIX + '/check/second/tools'))
 import geom
 import myarr, myframe
 

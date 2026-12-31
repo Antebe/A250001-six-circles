@@ -11,7 +11,7 @@ rows and at most one winding integer.  Pipeline per arrangement:
      (all variables are boxed), and every branch splits an integer range, so the leaves cover all
      integer assignments.
 Output: 'id CERT nfacts nodes' with the core written to certs/<id>.txt, or 'id NOCERT reason'.
-usage: angdump2 6 < ids | python3.13 angle_cert.py
+usage: angdump3 6 < ids | python3 angle_cert3.py
 """
 import sys, os, math
 from fractions import Fraction as Fr

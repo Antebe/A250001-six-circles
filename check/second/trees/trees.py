@@ -1,4 +1,4 @@
-"""trees.py -- the second referee's checker of the 60 tree nodes ("why": "degen") of certs/keyflow.
+"""trees.py -- the second referee's checker of the 60 tree nodes ("why": "degen") of proofs/keyflow.
 
 state logic: states.py (mine; kf.py of the first referee for labelled arrangements and the list of events of one drawing);
 algebra: alg.py (mine);  final states: chart.py (mine).  No import from the repository; only its data files are read.
@@ -11,7 +11,7 @@ import sys, os, json, gzip, time, random, glob, itertools
 import alg, states as S, chart
 from alg import GF, QField, Path
 
-HERE = os.path.dirname(os.path.abspath(__file__)); CERT = os.environ.get('CERTDIR', S.REPO + '/certs/keyflow'); TOUCH = S.REPO + '/certs/touchpt'
+HERE = os.path.dirname(os.path.abspath(__file__)); CERT = os.environ.get('CERTDIR', S.PROOFS + '/keyflow'); TOUCH = S.PROOFS + '/keyflow/touchpt'
 ALL = bool(os.environ.get('ALLBRANCHES'))                                                    # follow every branch of the file, also where the event is dead
 Bad = (alg.Refuse, S.Refuse); EMPTY = frozenset()
 _la, _chart = {}, {}

@@ -1,4 +1,4 @@
-"""Independent exact checker for angle certificates (certs/<id>.json written by angle_cert3.py).
+"""Independent exact checker for angle certificates (one line for each arrangement in proofs/angle/angle_6.jsonl.gz; the certificates were made with angle_cert3.py).
 
 For each arrangement: rebuild the angle model from angdump data, take the certificate's facts, and
 check in exact rational arithmetic that
@@ -7,8 +7,8 @@ check in exact rational arithmetic that
       c.x = lam.Ax + (c - A^T lam).x >= sum_r min(lam_r lo_r, lam_r hi_r) + sum_j min over the box,
   (3) the leaf boxes cover the whole integer box (reconstructed binary partition).
 No floating point and no LP solver is used.
-usage: angdump3 6 < ids | python3.13 check_cert.py   -> 'id OK nleaves' / 'id FAIL reason'
-env PACKED=../certs/angle/angle_6.jsonl.gz: the certificates are the lines of this file (one per arrangement) instead of certs/<id>.json
+usage: angdump3 6 < ids | python3 check_cert.py   -> 'id OK nleaves' / 'id FAIL reason'
+env PACKED=proofs/angle/angle_6.jsonl.gz: the certificates are the lines of this file; without it one file certs/<id>.json per arrangement in the current folder
 """
 import sys, os, json, gzip
 from fractions import Fraction as Fr

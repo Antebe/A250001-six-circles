@@ -3,16 +3,17 @@ For each drawing (data/wit_6.txt) and a random gauge, in both representations of
 enumeration and in the repository's; every candidate row of the finite kinds is offered to both checkers (my tanchk.Case and the
 repository's tanverify.Rows); every accepted row is evaluated at the drawing (1) from its definition and (2) for the linear kinds and
 a sample of the others, as the polynomial that the checker builds.  A strict row must be > 0, a weak one >= 0, and the polynomial
-values must equal the values from the definition.  cwd = repository src/ (the repository modules are imported read-only)."""
+values must equal the values from the definition.  cwd = check/work (the repository modules are imported read-only)."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, random, itertools, time, collections
 import mpmath
 TOOLS = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TOOLS)
-REPO = '/tmp/six-circles/six-circle-arrangements/src'; sys.path[1:1] = [REPO, REPO + '/work_qlp']
+sys.path[1:1] = [SIX + '/check/first']; os.chdir(SIX + '/check/work')
 import drawing as DW, realframe as RF, arr, cases as CS, tanchk as TC, frame as FR
 import tanverify as TV, qlp, chi, prodverify as PV
 mpmath.mp.dps = 40
 TOL = mpmath.mpf(10) ** -25
-DATA = '/tmp/six-circles/six-circle-arrangements/data/arr_6.txt'
+DATA = SIX + '/check/work/data/arr_6.txt'
 TRI = FR.TRI
 
 

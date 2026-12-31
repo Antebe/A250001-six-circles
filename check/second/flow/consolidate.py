@@ -1,66 +1,41 @@
-#!/usr/bin/env python3
-# Which of the 8,761 exclusions have a second confirmation, given the lists of the referees (a6-verify/*/confirmed.txt)?
-# Everything is recomputed here from: the exact angle certificates (independent-check/results/angle_certificates.json, also proved in Lean),
-# the 21 hyp certificates (independent-check), the referees' lists, and the event lists of my own flow2.cpp (sets.txt).
-import glob, gzip, json
+"""consolidate.py: do the confirmed certificates and the motion rules together exclude all 8,761 arrangements?
+usage: consolidate.py RUN SETS [OUT.csv]      RUN: folder with the logs of run.sh (only what was confirmed there counts);  SETS: output of 'flow2 sets' (the possible first events of every motion)
+1. base: the arrangements whose certificate was confirmed in the steps angle, hyp, lorentz, qlp, prod, tangent, collapse;
+2. rounds: an arrangement is excluded if for one motion all possible first events lead to arrangements excluded in an earlier round (or to a disconnected one with an undrawable part, -2);
+3. keyflow: counts only if its own steps (keyflow, box, endstates, trees) are confirmed and it cites only arrangements excluded in 1 and 2.
+OUT.csv: the derivation of the arrangements of 2., in the form of proofs/flow/flow_6.csv."""
+import csv, glob, gzip, json, os, sys
 from collections import Counter, defaultdict
-R = '/tmp/six-circles/'
-D, V, I = R + 'six-circle-arrangements/data/', R + 'a6-verify/', R + 'independent-check/'
-undrawn = {int(l.split()[0]) for l in open(I + 'results/my_undrawn.txt')}
-assert len(undrawn) == 8761
-angle = {int(k) for k in json.load(open(I + 'results/angle_certificates.json'))}
-lean = {int(l.split()[1]) for l in open(R + 'six-circle-arrangements/lean/angle_covered_6.txt') if l[0] == '6'}
-assert angle == lean and len(lean) == 7842
-def cls6(k):                                                     # class files of the repository: "6 index class"
-    return {int(l.split()[1]) for l in open(D + k + '_nonreal_6.txt') if l.startswith('6 ')}
-hyp = cls6('hyp')
-def lst(f):
-    return {int(l.split()[0]) for l in open(V + f) if l.strip() and l[0].isdigit()}
-own = {'lorentz': lst('lorentz/confirmed.txt'), 'qlp': lst('frame_qlp/confirmed.txt'), 'prod': lst('prod/confirmed.txt')}
-tc = [l.split() for l in open(V + 'tangent_collapse/confirmed.txt') if l.strip() and l[0].isdigit()]
-own['tangent'] = {int(a[0]) for a in tc if a[1] == 'tangent'}; own['collapse'] = {int(a[0]) for a in tc if a[1] == 'collapse'}
-kf = lst('keyflow/confirmed.txt')
-import os
-RUN = os.environ.get('SECOND')                                            # the logs of run_second_check.sh: then the lists are the results of that run and not the stored ones
-if RUN:
-    def ok(f, word): return {int(l.split()[0]) for l in open(f'{RUN}/{f}') if l[:1].isdigit() and word in l.split()[1:2]}
-    own = {'lorentz': ok('lorentz.txt', 'CONFIRMED'), 'qlp': ok('qlp.txt', 'CONFIRMED'), 'tangent': ok('tangent.txt', 'CONFIRMED'), 'collapse': ok('collapse.txt', 'CONFIRMED'),
-           'prod': {r['id'] for f in glob.glob(RUN + '/prod_*.jsonl') for r in map(json.loads, (l for l in open(f) if l[0] == '{')) if r['ok']}}
-    hyp = {int(l.split()[0]) for l in open(RUN + '/hyp.txt') if l[:1].isdigit() and l.rstrip().endswith('-> VERIFIED')}
-    parts = (sum(' CONFIRMED' in l for l in open(RUN + '/box.txt')) == 62, sum(l.startswith('lemma') and 'CONFIRMED' in l for l in open(RUN + '/endstates.txt')) == 24,
-             sum(l[:1].isdigit() and 'CONFIRMED' in l for l in open(RUN + '/endstates.txt')) == 5, '60 nodes confirmed, 0 not' in open(RUN + '/trees.txt').read())
-    kf = ok('keyflow.txt', 'OK') if all(parts) else set()                    # the class keyflow counts only if its box certificates, end positions and trees are confirmed as well
-    assert 'correct: 7842 of 7842' in open(RUN + '/angles.txt').read()
-    print('results are taken from', RUN, ' parts of keyflow:', parts)
-for k, s in list(own.items()) + [('keyflow', kf), ('hyp', hyp)]:
-    print(f'{k:9s} {len(s):4d}  all undrawn: {s <= undrawn}  same as the repository class: {s == cls6(k)}')
-# event lists: one line per instance of a motion: "idx rule : targets"; -1 = result drawable or unknown parts, -2 = contains an undrawable five-circle part
-inst = defaultdict(set)
-for l in open('sets.txt'):
-    a, b = l.split(':'); i, r = a.split(); inst[int(i)].add((r, tuple(sorted(int(x) for x in b.split()))))
-print('arrangements with event lists', len(inst), ' instances', sum(map(len, inst.values())))
-def closure(base):
-    U, rnd, n = set(base), {}, 0
-    while True:                                                  # rounds: a round uses only arrangements of the earlier rounds, so no circular citation
-        n += 1; new = {i for i in undrawn - U if any(all(t == -2 or t in U for t in s) for r, s in inst[i])}
-        if not new: return U, rnd
-        for i in new: rnd[i] = n
-        U |= new
-seeds = angle | hyp
-S0, _ = closure(seeds); print('from angle + hyp:', len(S0))
-base = seeds | set().union(*own.values())
-S1, rnd = closure(base); print('with the certificates of lorentz, qlp, prod, tangent, collapse:', len(base), '->', len(S1), ' rounds', max(rnd.values()), Counter(rnd.values()))
-print('left:', len(undrawn - S1), ' = keyflow class:', undrawn - S1 == kf)
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; RUN, SETS = sys.argv[1:3]
+undrawn = {int(l) for l in open(SIX + '/check/work/data/undrawn.txt')}; index = {}
+for r in csv.DictReader(open(SIX + '/proofs/index.csv')): index.setdefault(r['class'], set()).add(int(r['arrangement']))
+def ok(f, word): return {int(l.split()[0]) for l in open(f'{RUN}/{f}') if l[:1].isdigit() and word in l.split()[1:2]}
+assert 'correct: 7842 of 7842' in open(RUN + '/angle.txt').read(), 'the step angle was not confirmed'
+angle = {int(k) for k in json.load(open(SIX + '/proofs/angle/angle_certificates.json'))}
+own = {'hyp': {int(l.split()[0]) for l in open(RUN + '/hyp.txt') if l[:1].isdigit() and l.rstrip().endswith('-> VERIFIED')},
+       'prod': {r['id'] for f in glob.glob(RUN + '/prod_*.jsonl') for r in map(json.loads, (l for l in open(f) if l[0] == '{')) if r['ok']}, **{c: ok(c + '.txt', 'CONFIRMED') for c in ('lorentz', 'qlp', 'tangent', 'collapse')}}
+parts = {'box': sum(' CONFIRMED' in l for l in open(RUN + '/box.txt')) == 62, 'end positions': sum(l.startswith('lemma') and 'CONFIRMED' in l for l in open(RUN + '/endstates.txt')) == 24 and sum(l[:1].isdigit() and 'CONFIRMED' in l for l in open(RUN + '/endstates.txt')) == 5,
+         'trees': '60 nodes confirmed, 0 not' in open(RUN + '/trees.txt').read()}
+kf = ok('keyflow.txt', 'OK') if all(parts.values()) else set(); print('parts of keyflow confirmed:', parts)
+for k, s in list(own.items()) + [('keyflow', kf)]: print(f'{k:9s} {len(s):4d} confirmed, all of them excluded in the index: {s <= undrawn}, the whole class: {s == index[k]}')
+inst = defaultdict(list)
+for l in open(SETS): a, b = l.split(':'); i, r, w = a.split(); inst[int(i)].append((r, w, tuple(sorted(map(int, b.split())))))
+print('motions with their possible first events:', sum(map(len, inst.values())), 'for', len(inst), 'arrangements')
+U = base = angle.union(*own.values()); how = {}; n = 0
+while True:
+    n += 1; new = {}
+    for i in undrawn - U:
+        L = [x for x in inst[i] if all(t == -2 or t in U for t in x[2])]
+        if L: new[i] = min(L, key=lambda x: (len(x[2]), 'SOIPVLE'.index(x[0]), x[1]))
+    if not new: break
+    how.update((i, (n,) + x) for i, x in new.items()); U = U | set(new)
+print(len(base), 'by certificates,', len(how), 'more by motions in rounds', dict(sorted(Counter(h[0] for h in how.values()).items())), '; left:', len(undrawn - U), '; these are the class keyflow:', undrawn - U == index['keyflow'])
 cites = {}
-for f in sorted(glob.glob(R + 'six-circle-arrangements/certs/keyflow/*.json.gz')):
-    d = json.load(gzip.open(f, 'rt')); cites[d['id']] = {n['map'] for n in d['nodes'] if n['why'] == 'map'}
-assert set(cites) == kf
-allc = set().union(*map(set, cites.values()))
-print('keyflow files', len(cites), ' cited arrangements', len(allc), ' all in the confirmed set:', allc <= S1, ' none is itself keyflow:', not (allc & kf))
-final = S1 | {i for i in kf if set(cites[i]) <= S1}
+for f in glob.glob(SIX + '/proofs/keyflow/*.json.gz'): d = json.load(gzip.open(f, 'rt')); cites[d['id']] = {x['map'] for x in d['nodes'] if x['why'] == 'map'}
+print('keyflow cites', len(set().union(*cites.values())), 'arrangements, all excluded before:', set().union(*cites.values()) <= U)
+final = U | {i for i in kf if cites[i] <= U}
+NAME = {'S': 'shrink', 'I': 'inward', 'O': 'outward', 'P': 'pencil', 'V': 'pivot', 'L': 'parallel', 'E': 'edge pivot'}
+T = [[str(i), str(how[i][0]), NAME[how[i][1]], '' if how[i][2] == '-' else how[i][2], ' '.join('undrawable-five-circle-part' if x == -2 else str(x) for x in how[i][3])] for i in sorted(how, key=lambda i: (how[i][0], i))]
+print('same derivation as proofs/flow/flow_6.csv:', T == list(csv.reader(open(SIX + '/proofs/flow/flow_6.csv')))[1:])
+if len(sys.argv) > 3: w = csv.writer(open(sys.argv[3], 'w', newline=''), lineterminator='\n'); w.writerow(['arrangement', 'round', 'motion', 'where', 'possible_first_events_lead_to']); w.writerows(T)
 print('confirmed in total:', len(final), 'of', len(undrawn))
-with open('confirmed_all.txt', 'w') as g:
-    for i in sorted(final):
-        w = 'angle(Lean)' if i in angle else 'hyp' if i in hyp else next((k for k, s in own.items() if i in s), None) or ('keyflow' if i in kf else f'motion:round{rnd[i]}')
-        g.write(f'{i} {w}\n')
-print(Counter(l.split()[1].split(':')[0] for l in open('confirmed_all.txt')))

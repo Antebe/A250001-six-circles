@@ -6,6 +6,7 @@ Plane point (x, y)  ->  future null vector p = (2x, 2y, x^2+y^2-1, x^2+y^2+1)   
 Circle centre (a, b), radius r, interior disc  ->  c = (-a, -b, (1-K)/2, -(1+K)/2), K = a^2+b^2-r^2:
    <p, c> = (x-a)^2 + (y-b)^2 - r^2   (negative inside),   <c, c> = r^2.   (Unit vector: c / r; signs do not change.)
 """
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 from fractions import Fraction
 from flint import arb, ctx
 import math

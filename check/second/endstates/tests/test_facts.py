@@ -2,6 +2,7 @@
 that touches these lines (a random element of the linear space of such forms, kept if it has the signature (3,1) and meets all six planes).  The state (A, key, Z, W) that the
 position realizes is read from a drawing next to it (geom.state_of);  then every fact is evaluated at the position itself.
 usage: test_facts.py SEED COUNT [name of a state: its Z, W;  else random ones of all states]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, json, random, time, itertools, os
 import mpmath as mp
 import geom, facts
@@ -67,7 +68,7 @@ def check(P, S, pts, o, basis=None):
 
 
 if __name__ == '__main__':
-    seed, count = int(sys.argv[1]), int(sys.argv[2]); rnd = random.Random(seed); ST = json.load(open(HERE + '/data/states.json')); names = [sys.argv[3]] if len(sys.argv) > 3 else list(ST)
+    seed, count = int(sys.argv[1]), int(sys.argv[2]); rnd = random.Random(seed); ST = json.load(open(SIX + '/check/second/endstates/data/states.json')); names = [sys.argv[3]] if len(sys.argv) > 3 else list(ST)
     names = [n for n in names if len(ST[n]['Z']) + 2 * len(ST[n]['W']) <= 9]; t = time.time(); n = tot = fails = und = nopos = alone = 0; seen = set(); per = {}
     for i in range(count):
         nm = names[i % len(names)]; perm = list(range(6)); rnd.shuffle(perm); f = lambda t: tuple(sorted(perm[c] for c in t)); Z, W = [f(z) for z, _ in ST[nm]['Z']], [f(w) for w, _ in ST[nm]['W']]

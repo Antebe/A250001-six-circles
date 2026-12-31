@@ -1,4 +1,4 @@
-"""tanverify: exact check of tangent-length certificates (certs/tangent/<id>.json.gz, written by explore/fresh/tangent/tanjoin.py).
+"""tanverify: exact check of tangent-length certificates (proofs/tangent/<id>.json.gz).
 
 Setting (as in prodverify.py).  A drawing is a quadric Q (10 coefficients) and six planes, planes 0..3 the coordinate planes, plane 4 (1,1,1,1), plane 5 = H5(order) g with four gaps g > 0; it lies in one of the
 enumerated cases (order, tau, bits), and its case has a key that does not depend on the gauge.  X_abc: the common point of the planes a, b, c, a vector of polynomials in g.  The sphere is Q = 0; the case says
@@ -52,11 +52,11 @@ Prints "6 <id> tangent" for every verified id (stdout), diagnostics on stderr.  
 import sys, os, json, gzip, itertools
 from math import gcd, lcm
 from fractions import Fraction
-sys.path[:0] = ['.', 'work_qlp']; import hyp_lp, subdiv, qlp, chi, prodverify as PV, flint
+import hyp_lp, subdiv, qlp, chi, prodverify as PV, flint
 try: import kernel
 except ImportError: kernel = None                                                          # only for the speed
 if not __debug__: raise SystemExit('tanverify: python -O removes the assertions, run without it')
-CERTDIR = os.environ.get('CERTDIR', '../certs/tangent'); TRI = list(itertools.combinations(range(6), 3)); POINT = (3, 5, 7, 11); C1 = {(0, 0, 0, 0): 1}
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'tangent')); TRI = list(itertools.combinations(range(6), 3)); POINT = (3, 5, 7, 11); C1 = {(0, 0, 0, 0): 1}
 val = lambda p, g=POINT: sum(c * g[0] ** e[0] * g[1] ** e[1] * g[2] ** e[2] * g[3] ** e[3] for e, c in p.items())
 scal = lambda p, f: {e: f * c for e, c in p.items()}
 sign = lambda v: (v > 0) - (v < 0)

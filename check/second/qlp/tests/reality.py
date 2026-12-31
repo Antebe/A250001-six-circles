@@ -9,12 +9,14 @@ For each stored drawing (line "index x y r x6" of data/wit_6.txt):
      (exactly; the lens parameter lam = -Q(P,R)/Q(R,R)), (c) the orientation rules hold for the real determinants,
      (d) the key of the drawing is the key of the case.
 Writes one record per (drawing, gauge) for repo_reality.py (the same test for the repository's enumeration)."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/qlp'; _os.makedirs(OUT, exist_ok=True)
 import sys, json, random, itertools
 from fractions import Fraction
 import arr, frame, drawing
 from frame import det4, sgn, tri, cof
 
-DATA = '/tmp/six-circles/six-circle-arrangements/data'
+DATA = SIX + '/check/work/data'
 CODES = arr.load_codes(f'{DATA}/arr_6.txt')
 
 QD = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, Fraction(-1, 2)], [0, 0, Fraction(-1, 2), 0]]

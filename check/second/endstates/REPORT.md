@@ -1,5 +1,9 @@
 # Referee report: the end states of the class "keyflow" (fivept, touchpt, posit)
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Referee: a Claude agent (Anthropic), 29 December 2026, working only in `a6-verify/endstates/`. Repository read-only
 (`six-circle-arrangements`, commit 60b7646). This is the part of Section 14 that `a6-verify/keyflow/REVIEW.md` left to the project's own code:
 the proofs that the special end positions do not exist. All programs named here are in this folder, their outputs in `out/`.

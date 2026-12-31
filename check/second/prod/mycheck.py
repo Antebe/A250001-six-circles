@@ -1,4 +1,4 @@
-"""mycheck: my own complete checker of a product certificate (certs/prod/<id>.json.gz), written from the paper and from my reading of the
+"""mycheck: my own complete checker of a product certificate (proofs/prod/<id>.json.gz), written from the paper and from my reading of the
 format; it uses no code of the repository.  Checked:
  (1) cases and keys: my own enumeration of the cases of every gauge of the file (myframe, with my implementation of the orientation rules);
      a certified case of the file refutes those of my cases with the same chamber and signs in which ALL its terms are valid by my rules
@@ -16,7 +16,7 @@ import flint
 import myarr, myframe, myterms, mycert
 from myvalid import valid as term_valid
 
-CODES = myarr.load_codes(os.path.join('/tmp/six-circles/six-circle-arrangements', 'data', 'arr_6.txt'))
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; CODES = myarr.load_codes(SIX + '/check/work/data/arr_6.txt')
 CY = flint.fmpz_mpoly_ctx.get(('y0', 'y1', 'y2', 'z'), 'lex')          # box coordinates and z = index of the q-monomial
 CW = flint.fmpz_mpoly_ctx.get(('w0', 'w1', 'w2'), 'lex')
 CU = flint.fmpz_mpoly_ctx.get(('u0', 'u1', 'u2', 'u3', 'z'), 'lex')
@@ -488,9 +488,9 @@ def check(i, prefix):
     return rep
 
 if __name__ == '__main__':
-    os.makedirs(os.path.join(HERE, 'tmp'), exist_ok=True)
+    TMP = os.environ.get('MC_TMP') or SIX + '/check/work/prod_tmp'; os.makedirs(TMP, exist_ok=True)
     for a in sys.argv[1:]:
-        i = int(a); prefix = os.path.join(HERE, 'tmp', f'mc{i}')
+        i = int(a); prefix = os.path.join(TMP, f'mc{i}')
         try: r = check(i, prefix); r['ok'] = True
         except Fail as e: r = {'id': i, 'ok': False, 'why': str(e)}
         except Exception as e:

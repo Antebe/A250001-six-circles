@@ -7,7 +7,7 @@ from fractions import Fraction
 from flint import fmpz_mpoly_ctx, Ordering
 import arr, five
 from arr import Bad
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); DIR = os.environ.get('CERTS5', ROOT + '/six-circle-arrangements/certs/fivept')
+HERE = os.path.dirname(os.path.abspath(__file__)); SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; DIR = os.environ.get('CERTS5', SIX + '/proofs/keyflow/fivept')
 
 
 class Rat:

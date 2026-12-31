@@ -1,14 +1,15 @@
 """drawing: a stored drawing (data/wit_6.txt) matched to the code of its arrangement, written for this review.
-The crossing sequences come from independent-check/geom.py (rigorous ball arithmetic, a helper that may be reused); the map is built
+The crossing sequences come from ../../tools/geom.py (rigorous ball arithmetic, a helper that may be reused); the map is built
 here from the sequences and matched to the map of the code (arr.py) by an isomorphism of maps (reflections allowed).
 Result: for every code label k the circle as a vector c_k of R^{3,1} (exact rationals, <c, c> = 1, open planar disc = {<p, c> < 0}),
 the sign sigma_k = +1 if the disc of the code (S = 1 side) is the planar disc, else -1, and the vertex correspondence."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, itertools
 from fractions import Fraction
 TOOLS = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TOOLS)
-sys.path.insert(0, '/tmp/six-circles/independent-check')
+sys.path.insert(0, SIX + '/check/second/tools')
 import geom, arr
-WIT = '/tmp/six-circles/six-circle-arrangements/data/wit_6.txt'
+WIT = SIX + '/check/work/data/wit_6.txt'
 
 
 def lorentz(x, y, r):
@@ -128,7 +129,7 @@ def read_lines(n_lines, seed, skip=()):
 
 if __name__ == '__main__':
     lines = read_lines(int(sys.argv[1]), int(sys.argv[2])); ids = [int(l.split()[0]) for l in lines]
-    codes = arr.read_codes('/tmp/six-circles/six-circle-arrangements/data/arr_6.txt', ids); bad = 0
+    codes = arr.read_codes(SIX + '/check/work/data/arr_6.txt', ids); bad = 0
     for l in lines:
         i = int(l.split()[0])
         try: D = Drawing(l, codes[i])

@@ -1,15 +1,15 @@
-"""qverify: independent exact check of plane-frame certificates (work_qlp/certs/<id>.json.gz).
+"""qverify: independent exact check of plane-frame certificates (proofs/qlp/<id>.json.gz).
 For each id: (1) re-enumerate the consistent cases (order, tau, bits) with their rows from the arrangement alone and require
 the certificate file to list exactly these cases; (2) per case, require the certified cones to cover the whole chamber cone
 (leaves of a longest-edge bisection tree rooted at the identity); (3) per cone, check the Farkas identity
     sum_m c * mu * s_m * M_m(g(M g'), lambda) = 0,  c > 0 rational,  only strict rows,
 in exact rational arithmetic.  Prints "6 <id> qlp" for every fully verified id (stdout), diagnostics on stderr.
-usage: NCW=... python3.13 work_qlp/qverify.py < ids      (NCW must equal the value stored in the certificate)"""
+usage: NCW=... python3 qverify.py < ids      (NCW must equal the value stored in the certificate)"""
 import sys, os, json, gzip
 from fractions import Fraction
 import hyp_lp
-sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, exact
-CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs')
+import qlp, pcert, subdiv, exact
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'qlp'))
 
 
 import chi

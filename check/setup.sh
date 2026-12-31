@@ -1,21 +1,25 @@
 #!/bin/sh
-# Links used by all programs of the second check: /tmp/six-circles/{six-circle-arrangements,independent,independent-check,a6-verify,bin,scratch}.
-# usage: sh independent/setup.sh [PYTHON]     PYTHON: a python3 with the packages of requirements.txt (default: python3)
-# needs xz, zlib, GMP and a C++17 compiler with OpenMP (on macOS: Homebrew gmp and libomp).  Works in a fresh clone; a second call does no harm.
+# Prepares check/work (git ignores this folder): unpacks the lists, writes the lists of arrangement numbers that the programs read, compiles the C++ programs.
+# usage: sh check/setup.sh [PYTHON]      PYTHON: a python3 with the packages of requirements.txt (default: python3).  A second call does no harm.
+# needs: xz, zlib, GMP and a C++17 compiler with OpenMP (macOS: brew install gmp libomp xz;  Debian, Ubuntu: apt install g++ libgmp-dev zlib1g-dev xz-utils)
 set -e
-HERE=$(cd "$(dirname "$0")" && pwd); REPO=${REPO:-$(cd "$HERE/.." && pwd)}; PY=$(command -v "${1:-python3}"); P=/tmp/six-circles
-# a fresh clone: unpack data/*.xz, make the links of src/ and build the repository's program angdump4, which defines the labels of circles and crossings used in the certificates
-for f in data/arr_6.txt data/wit_6.txt src/data src/work_qlp/certs src/angdump4; do [ -e "$REPO/$f" ] || { bash "$REPO/src/setup_clone.sh"; break; }; done
-# certificates above 100 MB are stored in pieces: put them together (about 3 GB)
-for f in "$REPO"/certs/prod/*.part00; do w=${f%.part00}; [ -e "$w" ] || { cat "$w".part[0-9][0-9] > "$w.tmp"; mv "$w.tmp" "$w"; }; done
-mkdir -p $P/bin $P/scratch
-for l in "$REPO:six-circle-arrangements" "$HERE/independent-check:independent-check" "$HERE/a6-verify:a6-verify" "$HERE:independent"; do t=$P/${l##*:}; rm -f "$t"; ln -s "${l%:*}" "$t"; done
-printf '#!/bin/sh\nexec "%s" "$@"\n' "$PY" > $P/bin/python3.13; chmod +x $P/bin/python3.13
-$P/bin/python3.13 -c "import flint, numpy, scipy, sympy, mpmath; print('python packages ok')"
-# C++ programs
-OMP=""; [ -d /opt/homebrew/opt/libomp ] && OMP="-Xclang -fopenmp -I/opt/homebrew/opt/libomp/include -L/opt/homebrew/opt/libomp/lib -lomp" || OMP="-fopenmp"
-CXX=${CXX:-c++}; I=$P/independent-check
-for f in tool flow2 ineq; do $CXX -O2 -std=c++17 $OMP -o $I/$f $I/$f.cpp; done
-mkdir -p $P/a6-verify/keyflow/bin $P/a6-verify/keyflow/out; cp $I/tool $P/a6-verify/keyflow/bin/tool; cp $I/tool $P/a6-verify/frame_qlp/tool
-$CXX -O2 -std=c++17 -o $P/a6-verify/prod/jsplit $P/a6-verify/prod/jsplit.cpp -lz
-echo "links and programs are ready in $P"
+SIX=$(cd "$(dirname "$0")/.." && pwd); W=$SIX/check/work; F=$SIX/check/first; T=$SIX/check/second/tools
+PY=$(command -v "${1:-python3}") || { echo "no python: ${1:-python3}"; exit 1; }
+case "$PY" in /*) ;; *) PY=$(cd "$(dirname "$PY")" && pwd)/$(basename "$PY");; esac        # the programs run in other folders: an absolute path (a link is kept, a virtual environment needs it)
+"$PY" -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { echo "Python 3.12 or newer is needed; $PY is $("$PY" --version 2>&1)"; exit 1; }
+"$PY" -c 'import flint, numpy, scipy, sympy, mpmath; print("python packages: ok")' || { echo "packages are missing: $PY -m pip install -r requirements.txt"; exit 1; }
+mkdir -p "$W/data" "$W/bin"
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$PY" > "$W/python"; chmod +x "$W/python"
+# 1. lists
+for n in 2 3 4 5; do cp "$SIX/arrangements/arr_$n.txt" "$W/data/"; done
+[ -e "$W/data/arr_6.txt" ] || { xz -dc "$SIX/arrangements/arr_6.txt.xz" > "$W/data/arr_6.tmp"; mv "$W/data/arr_6.tmp" "$W/data/arr_6.txt"; }
+"$PY" "$SIX/check/lists.py"
+# 2. programs
+CXX=${CXX:-c++}; O="-O2 -std=c++17 -w"; OMP="-fopenmp"; INC=""; LIB=""
+if [ "$(uname)" = Darwin ]; then B=$(brew --prefix 2>/dev/null || echo /opt/homebrew); OMP="-Xclang -fopenmp"; INC="-I$F/compat -I$B/include -I$B/opt/libomp/include"; LIB="-L$B/lib -L$B/opt/libomp/lib -lomp"; fi
+for t in enum autos inherit flow verify verify_int angdump; do $CXX $O $OMP $INC -o "$W/bin/$t" "$F/$t.cpp" $LIB -lgmpxx -lgmp; done
+cp "$W/bin/angdump" "$W/bin/angdump3"; cp "$W/bin/angdump" "$W/bin/angdump4"                       # the names that the programs call
+for t in tool flow2 ineq; do $CXX $O $OMP $INC -o "$W/bin/$t" "$T/$t.cpp" $LIB; done
+$CXX $O -o "$W/bin/jsplit" "$SIX/check/second/prod/jsplit.cpp" -lz
+for t in angdump3 angdump4; do [ -e "$W/$t" ] || ln -s "bin/$t" "$W/$t"; done
+echo "ready: $W"

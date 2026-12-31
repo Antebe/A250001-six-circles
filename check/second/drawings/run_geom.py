@@ -1,39 +1,24 @@
-import sys, glob, os
+"""run_geom.py: the drawings of the table drawings/drawings_<N>.txt -> for every circle the cyclic order of its crossings (exact numbers and ball arithmetic, see ../tools/geom.py).
+usage: run_geom.py N OUT [JOBS (4)]        one line for each line of the table:  arrangement;N;table:line;int;order on circle 0|order on circle 1|...    (or FAIL and the reason)
+The next program ('tool seqs') makes the map from these orders and compares it with the list."""
+import lzma, os, sys
 from multiprocessing import Pool
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; sys.path.insert(0, SIX + '/check/second/tools')
 import geom
 
-DATA = '/tmp/six-circles/six-circle-arrangements/data'
+
+def table(n):
+    f = f'{SIX}/drawings/drawings_{n}.txt'
+    with (open(f) if os.path.exists(f) else lzma.open(f + '.xz', 'rt')) as g: return g.read().splitlines()
+
 
 def work(args):
-    kind, src, lineno, line = args
-    f = line.split()
-    idx = int(f[0]); vals = f[1:]
-    n = len(vals) // 3
-    tries = []
-    if kind == 'int':
-        tries.append(('int', [int(v) for v in vals]))
-    else:
-        tries.append(('exact', geom.ints_exact(vals)))
-        tries.append(('r40', geom.ints_rounded(vals, 40)))
-        tries.append(('r60', geom.ints_rounded(vals, 60)))
-    res = []
-    for name, iv in tries:
-        circ = [(iv[3 * k], iv[3 * k + 1], iv[3 * k + 2]) for k in range(n)]
-        o, why = geom.seqs(circ)
-        res.append(f'{idx};{n};{src}:{lineno};{name};' + (geom.fmt(o) if o is not None else 'FAIL ' + why))
-    return res
+    k, line = args; f = line.split(); v = [int(x) for x in f[1:]]; n = len(v) // 3; assert len(v) == 3 * n
+    o, why = geom.seqs([(v[3 * i], v[3 * i + 1], v[3 * i + 2]) for i in range(n)])
+    return f'{f[0]};{n};table:{k};int;' + (geom.fmt(o) if o is not None else 'FAIL ' + why)
+
 
 if __name__ == '__main__':
-    n = sys.argv[1]; out = sys.argv[2]
-    jobs = []
-    files = sorted(glob.glob(f'{DATA}/wit_{n}*.txt'))
-    for fn in files:
-        for k, line in enumerate(open(fn)):
-            if line.strip(): jobs.append(('float', os.path.basename(fn), k, line))
-    if n == '6':
-        for k, line in enumerate(open(f'{DATA}/witint_6.txt')):
-            if line.strip(): jobs.append(('int', 'witint_6.txt', k, line))
-    print(len(jobs), 'records', file=sys.stderr)
-    with Pool(int(sys.argv[3]) if len(sys.argv) > 3 else 10) as p, open(out, 'w') as fo:
-        for res in p.imap(work, jobs, chunksize=500):
-            for r in res: fo.write(r + '\n')
+    n = int(sys.argv[1]); L = table(n); print(len(L), 'drawings', file=sys.stderr)
+    with Pool(int(sys.argv[3]) if len(sys.argv) > 3 else 4) as p, open(sys.argv[2], 'w') as g:
+        for r in p.imap(work, enumerate(L), chunksize=500): g.write(r + '\n')

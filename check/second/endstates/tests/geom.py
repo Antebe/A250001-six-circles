@@ -2,6 +2,7 @@
 expressions of facts.py at a position.  Written for this review; no import from the repository or from the other referee.
 
 A position: Q = symmetric 4x4 matrix (list of lists of mpf), H = six rows (h_c(v) = sum H[c][i] v[i] < 0 on the disc of c), e = a future vector with Q(e, e) < 0."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import itertools
 import mpmath as mp
 from arr import C6, PAIRS, TRIPLES, QUADS, QPOS, Arrangement, State, Bad

@@ -1,9 +1,10 @@
 """dump_maps.py -- writes data/maps.json (labelled arrangements of the maps that the end states refer to) and data/states.json (the states).
 The labelling is defined by the repository's program angdump4 (it is part of the statement of the certificates); the result is compared with
-the arrangement of the same index in data/arr_6.txt with the canonical form of ../keyflow/bin/tool.  The states of touchpt are read from the
+the arrangement of the same index in data/arr_6.txt with the canonical form of ../../tools/tool.cpp.  The states of touchpt are read from the
 certificate files, those of fivept from the table STATES in fivept.py (copied here by hand)."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import subprocess, json, gzip, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); REPO = ROOT + '/six-circle-arrangements'
+HERE = os.path.dirname(os.path.abspath(__file__))
 USED = [0, 3, 5, 6, 12, 13, 16, 18, 19, 20, 21, 22, 23, 24, 33, 44, 63, 95, 112, 120, 128, 145, 158, 165]; UNUSED = [8, 126, 154, 164]
 FIVE = {98346: ('+++--+--++++-++', '012:110000 023:111000 135:111000 145:111000 345:111111'),
         279344: ('+++---+--++++++', '012:110000 024:111000 045:111010 123:110100 135:111101'),
@@ -13,9 +14,9 @@ FIVE = {98346: ('+++--+--++++-++', '012:110000 023:111000 135:111000 145:111000 
 st = {}
 for i, (k, Z) in FIVE.items(): st[f'five{i}'] = {'map': i, 'key': k, 'Z': [[list(map(int, z.split(':')[0])), list(map(int, z.split(':')[1]))] for z in Z.split()], 'W': []}
 for n in USED + UNUSED:
-    d = json.load(gzip.open(f'{REPO}/certs/touchpt/{n}.json.gz')); st[f'touch{n}'] = {k: d[k] for k in ('map', 'key', 'Z', 'W')}
+    d = json.load(gzip.open(f'{SIX}/proofs/keyflow/touchpt/{n}.json.gz')); st[f'touch{n}'] = {k: d[k] for k in ('map', 'key', 'Z', 'W')}
 ids = sorted({s['map'] for s in st.values()})
-r = subprocess.run(['./angdump4', '6'], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, check=True, cwd=REPO + '/src').stdout
+r = subprocess.run(['./angdump4', '6'], input=''.join(f'{i}\n' for i in ids), capture_output=True, text=True, check=True, cwd=SIX + '/check/work').stdout
 out = {}; cur = None
 for l in r.splitlines():
     p = l.split()
@@ -33,9 +34,9 @@ for l in r.splitlines():
                     z = {S[v, d] for v in C[c]}; assert len(z) == 1; ins[f'{c},{d}'] = z.pop()
         out[cur] = {'cyc': cyc, 'inside': ins}
 assert sorted(out) == ids
-json.dump(out, open(HERE + '/data/maps.json', 'w')); json.dump(st, open(HERE + '/data/states.json', 'w'), indent=0)
+json.dump(out, open(SIX + '/check/second/endstates/data/maps.json', 'w')); json.dump(st, open(SIX + '/check/second/endstates/data/states.json', 'w'), indent=0)
 # comparison with arr_6.txt
-lines = open(REPO + '/data/arr_6.txt').read().split(); tool = ROOT + '/a6-verify/keyflow/bin/tool'
+lines = open(SIX + '/check/work/data/arr_6.txt').read().split(); tool = SIX + '/check/work/bin/tool'
 a = subprocess.run([tool, 'codes', '/dev/stdin', '6'], input=''.join(lines[i] + '\n' for i in ids), capture_output=True, text=True, check=True).stdout.splitlines()
 seq = lambda m: '|'.join(' '.join(f'{d}{"E" if e else "L"}' for _, d, e in m['cyc'][c]) for c in range(6))
 b = subprocess.run([tool, 'seqs', '/dev/stdin'], input=''.join(f'{k};6;x;y;{seq(out[i])}\n' for k, i in enumerate(ids)), capture_output=True, text=True, check=True).stdout.splitlines()

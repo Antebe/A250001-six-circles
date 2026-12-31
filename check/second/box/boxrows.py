@@ -1,4 +1,4 @@
-"""boxrows: the rows of the box certificates (certs/keyflow/nodes), derived on the chart of a search tree from my own cases.
+"""boxrows: the rows of the box certificates (proofs/keyflow/nodes), derived on the chart of a search tree from my own cases.
 
 Written for this review from paper sections 10-12 and the description of the file format; no repository code.  What is accepted, and
 why it is positive, is proved in ROWS.tex (numbers in brackets).  X_t: triple point, T_X = Q(X, X), w_X = +1 outside, -1 inside.
@@ -20,7 +20,7 @@ Polynomials in x = (x_0, x_1, x_2): dicts {code: int}, code = i + 1024 j + 10485
 import sys, os, itertools
 from math import gcd
 from fractions import Fraction
-BOX = os.path.dirname(os.path.abspath(__file__)); TOOLS = os.path.join(os.path.dirname(BOX), 'tools'); sys.path.insert(0, TOOLS)
+BOX = os.path.dirname(os.path.abspath(__file__)); TOOLS = os.path.join(os.path.dirname(BOX), 'tangent_collapse'); sys.path.insert(0, TOOLS)
 import frame as FR, cases as CS, arr, tanchk as TK
 
 Bad = TK.Bad

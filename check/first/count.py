@@ -1,7 +1,7 @@
 """Exact count of arrangements of n pseudocircles (or circles) in the plane from
 the list of connected arrangements on the sphere with their automorphism groups.
 
-Strategy (see REPORT.md):
+Strategy (see the paper, Section 3):
   plane connected class  = (sphere arrangement S, outer face f) / Aut(S)
   arbitrary plane arr.   = multiset of 'items'; item = connected plane class
                            with each inner face filled by an arbitrary plane arr.

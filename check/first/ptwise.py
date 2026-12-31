@@ -1,7 +1,7 @@
 """pointwise version: sixth plane numeric (sampled in each consistent chamber); certificate polynomial in lambda only.
 usage: ptwise.py DL nsamp < ids      prints per id: cases, and per case how many samples got a certificate"""
 import sys, itertools, time, numpy as np, hyp_lp
-sys.path.insert(0, 'work_qlp'); import qlp, pcert
+import qlp, pcert
 
 
 class NFrame(pcert.Frame):

@@ -1,0 +1,7 @@
+*.gz binary
+*.xz binary
+*.pdf binary
+*.part[0-9][0-9] binary
+*.sh text eol=lf
+lean/CircleCount/Data.lean linguist-generated
+lean/CircleCount/AngleCert/Data/*.lean linguist-generated

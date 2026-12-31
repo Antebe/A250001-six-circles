@@ -1,4 +1,4 @@
-"""prodverify: independent exact check of product-relaxation certificates (work_qlp/certs_prod/<id>.json.gz, written by prodcert.py).
+"""prodverify: independent exact check of product-relaxation certificates (proofs/prod/<id>.json.gz).
 
 Setting.  The circles of the arrangement are relabelled by the stored permutation (old circle c becomes perm[c]); planes 0..3 of the relabelled
 arrangement are the coordinate planes, plane 4 is (1,1,1,1), plane 5 is H5 = G5(order) g with g > 0 (the chamber of the case).  A realization is a
@@ -24,7 +24,7 @@ split like a corner; see the comment blocks at the end of the file for both).
 Cubic box certificates.  The terms of a box certificate may all be cubic: ['C', row, term] = a linear row of the case times a term of the list above
 (Terms).  At a realization in the open box the row and the term are positive (R, S: non-negative), so the same argument applies to the identity
     sum c y^beta (1 - y)^(k - beta) row(q) term(q; g(x(y))) = 0   identically in (q, y),   now a polynomial of degree three in q.
-Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. (splitbig.sh):
+Files.  CERTDIR/<id>.json.gz, or, for a file above the size limit of the repository, its pieces CERTDIR/<id>.json.gz.part00, .part01, .. of 90 MB:
 the file is the concatenation of the pieces.  Numbers used more than once may be stored in a list 'nums' of the file: the coefficient '#j' stands for its
 entry j (numpack.py; the identities are checked on the numbers themselves).
 Prints "6 <id> prod" for every verified id (stdout), diagnostics on stderr.      usage: prodverify.py < ids      env CERTDIR"""
@@ -36,8 +36,8 @@ import hyp_lp
 sys.set_int_max_str_digits(0)                         # coefficients may have more than 4300 digits (Python's default limit for int(str))
 try: import numpy as np                   # only for the fast expansion in box_identity; PVPY=1 uses the plain one
 except ImportError: np = None
-sys.path.insert(0, 'work_qlp'); import qlp, pcert, subdiv, chi
-CERTDIR = os.environ.get('CERTDIR', 'work_qlp/certs_prod')
+import qlp, pcert, subdiv, chi
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'prod'))
 NUMS = []                                                               # the list 'nums' of the file under verification
 
 
@@ -903,7 +903,7 @@ def verify(i, A):
     return None
 
 
-# ---- polynomial charts (tree node 'pchart'; producer explore/fresh/divisor, 19 Dec 2026) ----------------------------------------------------------------
+# ---- polynomial charts (tree node 'pchart', added on 19 December 2026) ----------------------------------------------------------------
 # Node {'pchart': {'G': [g0, g1, g2, g3], 'phi': [p0, p1, p2], 'content': [axes]}, 'region': [lo, hi], 'tree': wnode}  on a region R = [rlo, rhi] of a
 # tree chart (gaps g(x) = x^E, root gap 1).  G_a are polynomials in w = (w0, w1, w2) with integer coefficients, phi_j polynomials in x with rational
 # coefficients (json [[exponents, "p/q"], ...]).  Checked exactly:
@@ -1099,7 +1099,7 @@ def _wtree(TM, PC, rlo, rhi, node, depth):
     return 'pchart: bad w-node'
 
 
-# ---- reflected charts (tree node 'flip'; producer explore/fresh/flip, 22 Dec 2026) --------------------------------------------------------------------
+# ---- reflected charts (tree node 'flip', added on 22 December 2026) --------------------------------------------------------------------
 # Node {'flip': b, 'children': [n0]} on a region R = [rlo, rhi] of a monomial chart with coordinates x (gaps g = x^E), 0 <= rlo_b, rhi_b <= 1: new coordinates
 # w with x_b = 1 - w_b, the other ones unchanged; n0 refutes the region [1 - rhi_b, 1 - rlo_b] of w_b.  Below it the old coordinates are three polynomials
 # x = X(w) with integer coefficients, and the nodes 'flip', 'split', 'cut', 'boxes' have the same meaning as in tree_refute, in the coordinates w

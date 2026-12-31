@@ -5,7 +5,7 @@ usage: subdiv.py DG DL maxdepth < ids      prints per id: cases, leaves certifie
 import sys, itertools, time, os
 from fractions import Fraction
 import numpy as np, hyp_lp
-sys.path.insert(0, 'work_qlp'); import qlp, pcert
+import qlp, pcert
 from ptwise import NFrame
 
 

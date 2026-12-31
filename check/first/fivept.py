@@ -26,7 +26,7 @@ import sys, os, json, gzip, itertools, functools
 from flint import fmpz_mpoly_ctx, Ordering
 import keyverify as V, limit
 
-DIR = os.environ.get('LEMMADIR', '../certs/fivept')
+DIR = os.environ.get('LEMMADIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'keyflow', 'fivept'))
 # map: key, the faces: circles:sides
 STATES = {98346: ('+++--+--++++-++', '012:110000 023:111000 135:111000 145:111000 345:111111'), 279344: ('+++---+--++++++', '012:110000 024:111000 045:111010 123:110100 135:111101'),
           305384: ('+++---+--+-++-+', '012:110000 024:111000 035:011110 134:110100 234:101100'), 233621: ('++++--+---+++++', '012:110000 034:011110 135:101100 234:111100 245:101110'),

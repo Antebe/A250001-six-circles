@@ -9,6 +9,8 @@ every pencil that keeps them:
      the event that TREES.tex names for this case (collapse, minor, flip of w + b) is in the list of a resolution
  R5  no event: the end is among the ends that the state logic allows (cone, flat circle, wedge, strip, disc)
 usage: t_real.py OUT SEED COUNT [tree|random|flat]"""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
+OUT = SIX + '/check/work/tests/trees'; _os.makedirs(OUT, exist_ok=True)
 import sys, os, json, time, random, itertools, collections, gzip, glob
 import alg, states as S, realgeo as G
 from alg import Path, Pos, bil, dot, PAIRS, TRI, X3
@@ -179,7 +181,7 @@ def patterns():
         if 'drop' in t: c = tuple(t['drop']); walk(t['then'], Z - {c}, W - {c}); return
         out[k].add(tuple(t['pencil']))
         for kind, c, m, sub in t['next']: walk(sub, *(alg.moved_state(Z, W, ('flip' if kind == 'flip' else 'minor' if kind == 'minor' else 'pair', tuple(c)))))
-    for f in glob.glob(S.REPO + '/certs/keyflow/*.json.gz'):
+    for f in glob.glob(SIX + '/proofs/keyflow/*.json.gz'):
         for x in json.load(gzip.open(f, 'rt'))['nodes']:
             if x['why'] == 'degen': walk(x['tree'], set(), set())
     return sorted((set(Z), set(W), sorted(p)) for (Z, W), p in out.items())

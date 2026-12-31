@@ -1,4 +1,4 @@
-"""mycheck.py -- my own checker for the linear certificates of Section 10.4 (certs/qlp/<id>.json.gz).
+"""mycheck.py -- my own checker for the linear certificates of Section 10.4 (proofs/qlp/<id>.json.gz).
 
 What is taken from the repository: only the transcription of its row descriptors (repo_dump.py), needed to know which inequality a
 row index m of the certificate means.  Every descriptor that a certificate uses is checked against MY derivation of the case
@@ -17,9 +17,9 @@ from math import gcd
 import flint
 import arr, frame
 
-ROOT = '/tmp/six-circles'
-CODES = arr.load_codes(f'{ROOT}/six-circle-arrangements/data/arr_6.txt')
-CERTDIR = os.environ.get('CERTDIR', f'{ROOT}/six-circle-arrangements/certs/qlp')
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]
+CODES = arr.load_codes(SIX + '/check/work/data/arr_6.txt')
+CERTDIR = os.environ.get('CERTDIR', SIX + '/proofs/qlp')
 IDX = [(a, b) for a in range(4) for b in range(a, 4)]
 
 
@@ -281,7 +281,7 @@ def check(i, dumprec, mixed_ok=True):
 
 if __name__ == '__main__':
     recs = {json.loads(l)['id']: json.loads(l) for l in open(sys.argv[1]) if json.loads(l)['perm'] == list(range(6))}
-    ids = [int(x) for x in sys.argv[2:]] if len(sys.argv) > 2 else sorted(int(l.split()[1]) for l in open(f'{ROOT}/six-circle-arrangements/data/qlp_nonreal_6.txt'))
+    ids = [int(x) for x in sys.argv[2:]] if len(sys.argv) > 2 else sorted(int(l.split()[1]) for l in open(SIX + '/check/work/data/qlp_nonreal_6.txt'))
     ok = 0
     for i in ids:
         try:

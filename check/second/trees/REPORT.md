@@ -1,5 +1,9 @@
 # Referee report: the algebra of the tree states (Section 14.3, "Trees with triple points and tangencies")
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Second referee for the class "keyflow": a Claude agent (Anthropic), 29 December 2026, working only in `a6-verify/treestates/`.
 Repository read-only at `six-circle-arrangements` (commit 60b7646). Subject: the part that the first referee (`../keyflow/REVIEW.md`,
 sections 1.4 and 6) had delegated to the project's code: samples modulo a prime, components, events one at a time, the component

@@ -1,5 +1,9 @@
 # Referee report: the class "prod" (Section 11 of the paper), 173 arrangements
 
+> **Note.** This report was written by an AI agent (Claude) on 29 December 2026 and is kept as it was written; "referee" and "reviewer" mean that agent. It describes the proof as it was on that day: the gaps in the text that it lists are closed
+> in the present paper. Names have changed: `a6-verify/...` and `independent-check/` are now `check/second/`, `src/` is `check/first/`, `certs/` is `proofs/`, `data/` is `arrangements/` and `drawings/`. Programs named here that do not exist in this
+> repository were used for comparisons and tests on that day and were not kept; the tests that were kept are in `tests/`.
+
 Referee: Claude (Anthropic model), adversarial review, 29 December 2026, working alone in `ROOT/a6-verify/prod/`
 (ROOT = `/tmp/six-circles`). Nothing outside this folder was written: the repository's Python was run
 with `python -B` (no bytecode), Lean was run on the repository's data modules without `-o` (no output files); afterwards no file of the

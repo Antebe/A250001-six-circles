@@ -5,6 +5,7 @@ Model: a point (x, y) of the plane is the null vector X = (x, y, x^2 + y^2, 1); 
 the circle (x - u)^2 + (y - v)^2 = r^2 is the plane h = (-2u, -2v, 1, u^2 + v^2 - r^2), h < 0 on the disc (for future X, s > 0).
 Future null vectors: Q(X, e) < 0 for a future timelike e.
 """
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import itertools, math
 import numpy as np
 import kf

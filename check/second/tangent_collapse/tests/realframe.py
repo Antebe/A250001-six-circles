@@ -1,6 +1,7 @@
 """realframe: a true drawing written in the projective frame of section 10 for a gauge p (written for this review).
 Output: order, gaps g (exact), tau (tau_0 = 1), the quadric Q in frame coordinates (exact), the future null vectors of the vertices
 in frame coordinates (high precision), and the case content (sides, future signs, sectors of the vertices)."""
+import os as _os, sys as _sys; SIX = _os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; _sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), SIX + '/check/second/tools']
 import sys, os, itertools
 from fractions import Fraction
 import mpmath

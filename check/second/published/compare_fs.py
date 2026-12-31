@@ -13,7 +13,7 @@ The program rebuilds each map, writes it as a code (numbering of the crossings a
 usage: compare_fs.py FILE.mod2s6 N ARR_N.txt WORKDIR [PROCESSES]        standard library only; prints EQUAL or DIFFERENT"""
 import sys, os, subprocess
 from multiprocessing import Pool
-HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.environ.get('TOOL', os.path.join(HERE, '..', 'tool'))
+HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.environ.get('TOOL', os.path.join(HERE, '..', '..', 'work', 'bin', 'tool'))
 
 
 def sparse6(s):

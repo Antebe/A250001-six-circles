@@ -1,6 +1,6 @@
-"""boxchk: my own checker for the box certificates of the key-flow class, certs/keyflow/nodes/<map>_<key>.json.gz.
+"""boxchk: my own checker for the box certificates of the key-flow class, proofs/keyflow/nodes/<map>_<key>.json.gz.
 
-No repository code.  The arrangement is read from data/arr_6.txt (tools/arr.py), the cases and keys come from tools/cases.py, the facts
+None of the first programs is used.  The arrangement is read from data/arr_6.txt (../tangent_collapse/arr.py), the cases and keys come from ../tangent_collapse/cases.py, the facts
 of a case (sides, future signs, known signs, order "in front of") from tools/tanchk.Case, the rows from boxrows.py (proofs: ROWS.tex).
 A file is confirmed when
   1. the map and the key of the file name and of the file agree;
@@ -19,7 +19,7 @@ import flint
 import boxrows as BR, boxsys as BS
 from boxrows import CS, TK, FR, arr, Bad, dec, enc, pmul, padd_to
 
-NODES = '/tmp/six-circles/six-circle-arrangements/certs/keyflow/nodes'
+SIX = os.path.abspath(__file__).rsplit('/check/second/', 1)[0]; NODES = SIX + '/proofs/keyflow/nodes'
 SUB = list(itertools.combinations(range(6), 4)); PRIME = 2 ** 61 - 1
 keystr = lambda k: ''.join('+' if x > 0 else '-' for x in k)
 
