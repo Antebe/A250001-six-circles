@@ -1,0 +1,24 @@
+What was built and checked in Lean from this repository on 31 December 2026 (Lean 4.34.1, Mathlib v4.34.1; the same computer as in 2026-12-31-second-programs.txt).
+
+lake build: Build completed successfully (the count, the soundness theorems, five circles), 1 min 36 s
+lake build CircleCount.AngleCert.All CircleCount.AngleCert.Test CircleCount.AngleCert.TestCrossing: Build completed successfully (the 7,842 exclusions by angles), 48 s
+
+lake env lean tools/axioms.lean (no sorry), the first lines:
+'CircleCount.a6_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ lowSum_val._native.native_decide.ax_1_1,
+ upSum_val._native.native_decide.ax_1_1]
+'CircleCount.AngleCert.not_drawable_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircleCount.AngleCert.not_drawable_1079' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircleCount.AngleCert.entries_ok' depends on axioms: [propext]
+
+python3 lean/tools/check_data.py:
+orbStr: 609423 values, equal to the table
+statusStr: 609423 values, equal to the table
+angle entries: 7842 different numbers: 7842 tables that differ from the ones computed here: 0 []
+the same arrangements as in proofs/index.csv (angle_proof = yes): True
+
+bash lean/tools/lean_certs.sh, all certificates of the class prod below 12 MB: every module was accepted.
+63 of 173 certificates checked completely, 206 cases; not exported here: 110
+(With the larger ones, checked in the same way between 15 and 24 December 2026, it is 166 of 173; see lean/CERTS.md.)

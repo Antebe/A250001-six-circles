@@ -1,0 +1,22 @@
+The quick steps on a computer of GitHub (workflow .github/workflows/check.yml): Ubuntu 26.04, x86-64, g++ 15.2, Python 3.13.
+Start 2026-12-31 09:32 UTC, end 10:29 UTC, commit 26f0c96.  Left out: the classes prod, tangent, collapse, keyflow and the step flow.
+
+list       ok         609423 codes, 0 invalid, 0 repeated, sum of the orbit numbers 17237691
+enumerate  ok         4 of 4 lists made again: 3 21 984 609423 
+drawings   ok         600662 arrangements have a verified drawing, sum of their orbit numbers 16985679;one line for each: True; drawn and excluded lists are complementary: True;table_6.csv agrees: True;
+count      ok         circles all arrangements with components of at most 5 circles, n = 0..6: ['1', '1', '3', '14', '173', '16951', '313978']  oriented: ['1',
+five       ok         4 of 4 undrawable arrangements of five circles confirmed
+inherit    ok         4652 of 609423 arrangements contain an undrawable arrangement of five circles; same as the stored table: True ; same as the class in the index: True
+angle      ok         angle certificates correct: 7842 of 7842
+hyp        ok         21 of 21 certificates verified by my own derivation of the rows
+lorentz    ok         116 of 116 confirmed
+qlp        ok         mycheck: 66 of 66 confirmed
+trees      ok         60 nodes confirmed, 0 not, QQ, 39s
+endstates  ok         24 of 24 and 5 of 5 confirmed
+
+motion/check_split.py, check_symmetries.py, check_208945.py:
+ALL 4 PATTERNS CHECKED
+all checks passed: True    total gain 35
+ALL CHECKS PASSED
+
+On the same day the steps list, drawings, count, five, inherit, angle, hyp, lorentz were also run in the container of check/Dockerfile (Debian trixie, x86-64) on a computer of GitHub: all ok.

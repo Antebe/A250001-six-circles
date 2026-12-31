@@ -68,3 +68,12 @@ The programs and the reports were written by AI agents (Claude) under the direct
 
 ## Logs of complete runs
 
+| log | what | result |
+|---|---|---|
+| [26 December, first set](logs/2026-12-26-first-programs.txt) | fresh clone of the working repository, 1 h 44 min | complete |
+| [29 December, second set](logs/2026-12-29-second-programs.txt) | fresh clone of the working repository, 61 min; it had 16 steps then | all ok |
+| [31 December, first set](logs/2026-12-31-first-programs.txt) | fresh clone of this repository, no network, no access to the folders of the work, 2 h 4 min | complete |
+| [31 December, second set](logs/2026-12-31-second-programs.txt) | the same, 67 min | all 18 steps ok |
+| [31 December, Linux](logs/2026-12-31-linux.txt) | the quick steps of the second set on a computer of GitHub, 57 min | all ok |
+| [31 December, Lean](logs/2026-12-31-lean.txt) | the count, 7,842 exclusions, 63 certificates of the class `prod` | all accepted |
+| [31 December, damage](logs/2026-12-31-damage.txt) | negative control for both sets | 508 of 520 refused, the other 12 do no harm |

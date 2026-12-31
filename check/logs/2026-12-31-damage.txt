@@ -1,0 +1,47 @@
+Negative control: check/work/python check/damage.py second 10 11 3, and the same with "first" (seed 11, 10 changes of each kind for each class).
+Computer: 12 cores, 16 GB, macOS 27.2.1 (arm64), Apple clang 21.0.0, Python 3.13.18, numpy 2.5.5, scipy 1.18.1, python-flint 0.9.0, sympy 1.14.0, mpmath 1.3.0.
+
+All 160 certificates that were offered for a drawable arrangement were refused.  Of 360 certificates with one change 348 were refused.  The 12 accepted changes do no harm:
+* a part without any case was left out, or a step that the proof does not use was changed (tangent 101601, 442906; collapse 308257; keyflow 84971);
+* one of several strict signs was removed; the proof needs only one (hyp 323206, 291145);
+* a field was changed that this checker does not read (qlp 557665: "ncw", keyflow 233118 and 450593: "perm");
+* the changed name means the same polynomial (prod 69598: both points lie on the line of the circles 0 and 4; collapse 309462: the changed coefficient belongs to Q(X,X) for a point X on the sphere, which is 0 in the limit position);
+* the changed row is a square with other coefficients, which is valid too, and the checkers compute the factors themselves (node 206741).
+
+ACCEPTED hyp 323206 num ('lines', 5, 1): 1 -> 0
+ACCEPTED hyp 291145 num ('lines', 2, 1): 1 -> 0
+ACCEPTED qlp 557665 num ('ncw',): 1/4,1,4 -> I
+ACCEPTED prod 69598 num ('parts', 0, 'cases', 0, 'cones', 0, 'cert', 205, 0, 2, 1): 2 -> 3
+ACCEPTED tangent 101601 del ('parts',)[1] left out: {'perm': [0, 1, 2, 3, 4, 5], 'cases': []}
+ACCEPTED node 206741 num ('parts', 0, 'cases', 0, 'boxes', 13, 'rows', 446, 0, 2, 3, 3, 0, 1): -963176 -> -963177
+ACCEPTED keyflow 233118 num ('nodes', 2, 'perm', 0): 5 -> 4
+ACCEPTED keyflow 450593 num ('nodes', 9, 'perm', 3): 2 -> 1
+ACCEPTED keyflow 84971 num ('nodes', 36, 'tree', 'next', 0, 3, 'next', 0, 3, 'next', 0, 3, 'next', 0, 3, 'next', 0, 2, 5): 0 -> 1
+second programs:
+class         unchanged              num              del             move      (refused/tested; unchanged: accepted/tested)
+angle             1/1             10/10            10/10            10/10 
+hyp               1/1              8/10            10/10            10/10 
+lorentz           1/1             10/10            10/10            10/10 
+qlp               1/1              9/10            10/10            10/10 
+prod              1/1              9/10            10/10            10/10 
+tangent           1/1             10/10             9/10            10/10 
+collapse          1/1             10/10            10/10            10/10 
+node              1/1              9/10            10/10             0/0  
+keyflow           1/1              7/10            10/10            10/10 
+together 251 of 260 refused; no drawable arrangement was excluded
+
+ACCEPTED tangent 442906 del ('parts',)[1] left out: {'perm': [0, 1, 2, 3, 4, 5], 'cases': []}
+ACCEPTED collapse 309462 num ('runs', 0, 'cases', 0, 'trees', 11, 'boxes', 0, 'cert', 10295, 0, 1, 9): 0 -> -1
+ACCEPTED collapse 308257 del ('parts',)[0] left out: {'perm': [0, 1, 2, 3, 4, 5], 'cases': []}
+first programs:
+class         unchanged              num              del             move      (refused/tested; unchanged: accepted/tested)
+angle             1/1             10/10            10/10            10/10 
+hyp               1/1             10/10            10/10            10/10 
+lorentz           1/1             10/10            10/10            10/10 
+qlp               1/1             10/10            10/10            10/10 
+prod              1/1             10/10            10/10            10/10 
+tangent           1/1             10/10             9/10            10/10 
+collapse          1/1              9/10             9/10            10/10 
+node              1/1             10/10            10/10             0/0  
+keyflow           1/1             10/10            10/10            10/10 
+together 257 of 260 refused; no drawable arrangement was excluded
