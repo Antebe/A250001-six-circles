@@ -15,9 +15,8 @@ usage: angdump3 6 < ids | python3 angle_cert3.py
 """
 import sys, os, math
 from fractions import Fraction as Fr
-import highspy
 
-INF = highspy.kHighsInf
+INF = float('inf')
 NBOUND = 8
 
 class Model:
@@ -249,6 +248,7 @@ def lp_solve(M, facts, lbs, ubs, relax_int=True, integral=False, tl=60):
     rows = [M.rows[r] for f in facts for r in M.facts[f][1]]
     cols = sorted({x for (c, _, _) in rows for x in c} | {M.EPS})
     ci = {x: t for t, x in enumerate(cols)}
+    import highspy                                              # the LP solver; only for making certificates, the checkers do not come here
     h = highspy.Highs(); h.setOptionValue('output_flag', False); h.setOptionValue('time_limit', float(tl))
     lp = highspy.HighsLp(); n = len(cols)
     lp.num_col_ = n; lp.num_row_ = len(rows)
