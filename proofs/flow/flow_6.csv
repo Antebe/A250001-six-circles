@@ -1,0 +1,428 @@
+arrangement,round,motion,where,possible_first_events_lead_to
+65903,1,pencil,c=2;towards=5;sector=0,65296
+68945,1,pencil,c=1;towards=4;sector=0,320488
+69359,1,pencil,c=2;towards=1;sector=1,69316
+69523,1,pencil,c=2;towards=3;sector=1,82587
+69524,1,pencil,c=2;towards=0;sector=0,69598
+69554,1,pencil,c=1;towards=4;sector=0,430361
+69597,1,pencil,c=2;towards=1;sector=1,69598
+71017,1,pencil,c=4;towards=5;sector=0,65880
+73801,1,pencil,c=2;towards=3;sector=0,73341
+75783,1,pencil,c=4;towards=3;sector=1,75037 109195
+81905,1,pencil,c=2;towards=1;sector=1,82587
+81925,1,pencil,c=2;towards=1;sector=1,82627
+82101,1,pencil,c=0;towards=1;sector=1,107228
+82113,1,pencil,c=4;towards=0;sector=1,83611
+82590,1,edge pivot,c=5;edges=49+95;turn=0,82587 82613 82630 91870
+82800,1,edge pivot,c=5;edges=49+94;turn=0,70346 82806 82809 91996
+83301,1,pivot,c=0;at=5+11;turn=0,313230
+83362,1,pencil,c=0;towards=2;sector=1,313482
+83382,1,pencil,c=0;towards=2;sector=1,313487
+83508,1,pencil,c=0;towards=2;sector=1,323206
+83514,1,pencil,c=0;towards=2;sector=1,323177
+83615,1,pencil,c=0;towards=1;sector=1,107710
+83771,1,pencil,c=3;towards=2;sector=1,73341
+83773,1,pencil,c=3;towards=1;sector=1,83617 83689
+84152,1,pencil,c=0;towards=1;sector=1,84240 84301
+84242,1,pencil,c=0;towards=1;sector=1,84339
+84302,1,pencil,c=0;towards=1;sector=1,84339
+84304,1,pencil,c=0;towards=1;sector=1,107513
+84359,1,pencil,c=4;towards=0;sector=1,84737
+84384,1,pencil,c=4;towards=0;sector=1,84779
+84812,1,edge pivot,c=0;edges=0+22;turn=0,323950
+84954,1,pencil,c=1;towards=0;sector=1,78920 94476
+85097,1,edge pivot,c=2;edges=74+13;turn=0,84737 426451 444690
+85158,1,pencil,c=0;towards=5;sector=0,333958
+85192,1,pencil,c=3;towards=2;sector=1,84370
+85551,1,pencil,c=3;towards=5;sector=0,84124 95317
+85606,1,pencil,c=0;towards=5;sector=0,320488
+87114,1,pencil,c=1;towards=0;sector=0,87144
+87340,1,pencil,c=2;towards=4;sector=0,87218
+88071,1,parallel,c=3;edge=77;side=0,84737 97310
+89127,1,pencil,c=1;towards=4;sector=0,183651
+89796,1,pencil,c=3;towards=2;sector=1,83557 97897
+89805,1,pencil,c=1;towards=0;sector=1,93296
+89964,1,pencil,c=3;towards=4;sector=1,90430
+90843,1,pencil,c=1;towards=0;sector=1,90847 92231
+91366,1,pencil,c=2;towards=1;sector=1,91801
+91369,1,pencil,c=0;towards=1;sector=1,91506 113695 332079
+91395,1,pencil,c=2;towards=1;sector=1,91867
+91545,1,pencil,c=0;towards=1;sector=1,111568
+91590,1,pencil,c=1;towards=4;sector=0,100863
+92303,1,pencil,c=0;towards=2;sector=1,313487
+92403,1,pencil,c=0;towards=2;sector=1,118896
+92410,1,pencil,c=0;towards=2;sector=1,113590
+92469,1,pencil,c=3;towards=2;sector=1,113590
+92477,1,pencil,c=0;towards=1;sector=1,113596
+93570,1,pencil,c=0;towards=1;sector=0,93512
+93578,1,pencil,c=0;towards=1;sector=0,82170
+93643,1,pencil,c=0;towards=3;sector=1,450599
+93726,1,pencil,c=5;towards=3;sector=0,91674 93728
+93733,1,pencil,c=3;towards=2;sector=0,93730
+94477,1,edge pivot,c=4;edges=62+99;turn=1,94476
+94481,1,pencil,c=1;towards=0;sector=1,94482
+95363,1,edge pivot,c=5;edges=61+61;turn=1,95317
+96543,1,pencil,c=4;towards=2;sector=1,84370 86979
+97905,1,edge pivot,c=2;edges=74+13;turn=0,97310 445184
+100850,1,pencil,c=3;towards=2;sector=0,93728 100854
+100855,1,pencil,c=1;towards=0;sector=0,100854 100862
+101600,1,edge pivot,c=1;edges=1+80;turn=0,101601
+101605,1,pencil,c=1;towards=0;sector=0,101601 101611
+107157,1,pencil,c=1;towards=4;sector=0,319328
+107229,1,pencil,c=4;towards=2;sector=0,107228
+107376,1,pencil,c=0;towards=4;sector=0,323005
+107411,1,pencil,c=1;towards=0;sector=1,185011
+107454,1,pencil,c=1;towards=4;sector=0,293048
+107463,1,pencil,c=4;towards=0;sector=1,73161
+107514,1,pencil,c=4;towards=2;sector=0,107513
+107530,1,pencil,c=2;towards=4;sector=1,324740
+107583,1,pencil,c=1;towards=0;sector=0,107549
+107595,1,pencil,c=0;towards=4;sector=0,329653
+107769,1,pencil,c=0;towards=1;sector=1,107588
+107774,1,parallel,c=2;edge=13;side=1,107089
+107991,1,pencil,c=5;towards=1;sector=1,107089
+108573,1,edge pivot,c=4;edges=63+99;turn=1,69356
+108584,1,pencil,c=1;towards=0;sector=1,108585
+108589,1,pencil,c=1;towards=0;sector=0,108585 108597
+108753,1,pencil,c=1;towards=4;sector=0,333915
+108754,1,pencil,c=5;towards=2;sector=1,83611
+108772,1,pencil,c=1;towards=0;sector=0,83611
+109159,1,pencil,c=1;towards=4;sector=0,324124
+109204,1,edge pivot,c=2;edges=70+13;turn=0,109206 210218
+109363,1,parallel,c=3;edge=25;side=0,107089
+110931,1,pencil,c=0;towards=4;sector=0,430099
+110941,1,edge pivot,c=3;edges=50+60;turn=1,110947 445188
+110943,1,pencil,c=0;towards=1;sector=1,110947
+112369,1,pencil,c=5;towards=0;sector=0,112372 112769
+112377,1,edge pivot,c=3;edges=25+94;turn=1,112372 445552
+113359,1,pencil,c=1;towards=0;sector=1,113748
+114569,1,pencil,c=2;towards=1;sector=0,114568
+118568,1,pencil,c=2;towards=4;sector=1,332916
+132814,1,pencil,c=2;towards=5;sector=1,544593
+133496,1,inward,,605117
+135083,1,pencil,c=1;towards=5;sector=0,413324
+135084,1,pencil,c=1;towards=5;sector=0,389031
+142934,1,pencil,c=0;towards=4;sector=0,389031
+144141,1,pencil,c=1;towards=3;sector=0,605300
+147376,1,pencil,c=2;towards=5;sector=1,416966
+147377,1,pencil,c=2;towards=5;sector=1,334583
+168079,1,pencil,c=1;towards=5;sector=0,382835
+169512,1,pivot,c=2;at=15+8;turn=1,169277
+179462,1,pencil,c=0;towards=1;sector=0,179444
+179951,1,pencil,c=0;towards=1;sector=0,179722
+184848,1,pivot,c=2;at=16+8;turn=1,181958
+184993,1,pivot,c=2;at=2+18;turn=1,185427
+185016,1,pivot,c=2;at=16+8;turn=1,184360
+185081,1,pivot,c=2;at=2+18;turn=1,185456
+185444,1,pencil,c=0;towards=1;sector=0,185427
+196098,1,pivot,c=2;at=17+8;turn=1,195899
+206457,1,pencil,c=1;towards=0;sector=1,207192
+206469,1,pencil,c=3;towards=0;sector=0,206468
+206597,1,pencil,c=0;towards=3;sector=0,323326
+206619,1,pencil,c=1;towards=0;sector=1,207319
+206744,1,edge pivot,c=4;edges=25+95;turn=1,206731 209895 334172
+206796,1,pencil,c=1;towards=2;sector=0,206762
+206808,1,pencil,c=0;towards=3;sector=0,330231
+206982,1,pencil,c=2;towards=1;sector=1,289440 426695 445204
+207121,1,pencil,c=4;towards=2;sector=1,172955
+207123,1,pencil,c=4;towards=2;sector=1,172957
+209768,1,pencil,c=1;towards=0;sector=0,209794
+209791,1,pencil,c=1;towards=0;sector=1,209792
+209798,1,pencil,c=3;towards=0;sector=0,209794
+209845,1,pencil,c=1;towards=0;sector=1,209846
+210106,1,pencil,c=1;towards=0;sector=1,206468
+210172,1,pencil,c=1;towards=0;sector=1,206730
+210726,1,pivot,c=2;at=16+8;turn=1,210548
+226964,1,pencil,c=1;towards=0;sector=1,228258
+226987,1,pencil,c=1;towards=0;sector=1,210218
+227090,1,pencil,c=1;towards=0;sector=1,228357
+227238,1,pencil,c=2;towards=0;sector=1,185445 264931 303615
+231720,1,pencil,c=1;towards=0;sector=1,210219
+232929,1,pencil,c=2;towards=0;sector=1,233428
+232940,1,pencil,c=1;towards=0;sector=1,233435
+233048,1,pencil,c=0;towards=3;sector=1,451172
+233176,1,edge pivot,c=4;edges=50+87;turn=0,233186
+233307,1,pivot,c=4;at=21+29;turn=0,233313
+233546,1,pivot,c=2;at=17+8;turn=1,233156
+250948,1,pencil,c=1;towards=5;sector=0,291674
+252642,1,pencil,c=1;towards=5;sector=0,293449
+253147,1,pencil,c=1;towards=5;sector=0,311905
+255733,1,pencil,c=2;towards=5;sector=0,291147
+256690,1,pencil,c=4;towards=1;sector=0,280773 290421
+257192,1,pencil,c=5;towards=2;sector=0,172953
+257194,1,pencil,c=4;towards=2;sector=1,172955
+263140,1,pencil,c=2;towards=4;sector=1,426822
+263144,1,pencil,c=2;towards=5;sector=1,473563
+283498,1,pencil,c=3;towards=1;sector=1,290846
+289205,1,pencil,c=2;towards=5;sector=0,291365
+289297,1,pivot,c=3;at=16+24;turn=0,289440
+289301,1,pencil,c=5;towards=1;sector=1,112073
+289444,1,pencil,c=5;towards=2;sector=1,289440
+289960,1,pencil,c=2;towards=0;sector=1,289962
+290054,1,pencil,c=2;towards=1;sector=0,290845
+290842,1,pencil,c=2;towards=0;sector=0,280773 290846
+290844,1,pencil,c=1;towards=0;sector=0,290858
+291148,1,pencil,c=5;towards=1;sector=0,291145 330235
+291366,1,pencil,c=2;towards=0;sector=0,290845
+291367,1,pencil,c=4;towards=5;sector=1,290846
+295364,1,edge pivot,c=1;edges=1+18;turn=1,295370 324352
+297064,1,pencil,c=2;towards=5;sector=1,91889 323787
+297065,1,pencil,c=2;towards=4;sector=1,91876 324359
+319346,1,pencil,c=2;towards=4;sector=1,324740
+319490,1,pencil,c=0;towards=3;sector=1,291157
+319494,1,pencil,c=0;towards=3;sector=1,291145
+320404,1,pencil,c=5;towards=4;sector=1,320488
+320454,1,pencil,c=1;towards=5;sector=0,333915
+324002,1,pencil,c=5;towards=3;sector=1,323950 332091
+324133,1,pencil,c=1;towards=0;sector=1,324740
+324153,1,pivot,c=1;at=8+14;turn=1,332079
+324250,1,pencil,c=4;towards=1;sector=0,332916
+324258,1,pencil,c=4;towards=1;sector=0,332924
+324349,1,pencil,c=5;towards=0;sector=0,324352
+324354,1,pencil,c=5;towards=0;sector=0,324359
+324695,1,pencil,c=5;towards=4;sector=1,324806
+324813,1,pencil,c=5;towards=3;sector=0,323787 324359
+324907,1,pencil,c=5;towards=2;sector=0,334583
+329677,1,edge pivot,c=3;edges=71+75;turn=1,69316
+329678,1,pencil,c=4;towards=2;sector=0,329653
+330292,1,pencil,c=4;towards=1;sector=0,330231
+330299,1,pencil,c=0;towards=1;sector=0,102811
+330310,1,pencil,c=0;towards=3;sector=0,430372
+331257,1,pencil,c=4;towards=3;sector=1,333915
+332081,1,pencil,c=2;towards=0;sector=1,332916
+332134,1,pencil,c=0;towards=1;sector=1,332091
+332194,1,pencil,c=1;towards=0;sector=1,333915
+332817,1,pencil,c=4;towards=2;sector=1,332924
+333960,1,pivot,c=3;at=11+10;turn=0,333959 334171
+342327,1,pencil,c=1;towards=2;sector=1,84462
+342500,1,pencil,c=2;towards=1;sector=1,263141
+381897,1,pencil,c=0;towards=1;sector=0,207325
+430083,1,pencil,c=2;towards=4;sector=0,430107
+430328,1,pencil,c=0;towards=4;sector=0,430336 450481 450599 556290
+442905,1,pencil,c=1;towards=0;sector=1,442909
+443409,1,pencil,c=1;towards=0;sector=1,442904
+443410,1,pencil,c=1;towards=0;sector=1,442903
+445490,1,pencil,c=3;towards=5;sector=1,313964
+450720,1,pencil,c=3;towards=4;sector=1,430992
+545161,1,pencil,c=2;towards=1;sector=1,426822 473563
+556395,1,edge pivot,c=3;edges=110+44;turn=0,328320 556396 556682
+556406,1,pencil,c=1;towards=0;sector=1,556407
+556680,1,pencil,c=3;towards=4;sector=1,409909 556682 556863
+558112,1,pencil,c=5;towards=3;sector=0,557083 557166 557599
+558192,1,pencil,c=2;towards=1;sector=0,426822
+603219,1,inward,,
+84157,2,pencil,c=0;towards=1;sector=1,84304 109159 323989
+84175,2,pivot,c=5;at=25+23;turn=0,85097 93296
+91398,2,pivot,c=5;at=25+23;turn=0,91369
+100848,2,pencil,c=4;towards=3;sector=0,100850 102565
+102745,2,edge pivot,c=1;edges=1+80;turn=0,101600
+107255,2,edge pivot,c=3;edges=25+91;turn=1,107229 444680
+108242,2,pivot,c=4;at=15+24;turn=0,107769 289440
+108247,2,pencil,c=5;towards=1;sector=1,107774 107991
+108568,2,edge pivot,c=3;edges=25+82;turn=1,108573 108597 110934 426321
+108737,2,pencil,c=1;towards=4;sector=0,329677
+108760,2,parallel,c=2;edge=13;side=1,108589
+109093,2,pencil,c=1;towards=0;sector=1,107228 210106
+109335,2,pencil,c=1;towards=0;sector=1,108584
+110904,2,pencil,c=0;towards=1;sector=1,110943
+111817,2,pencil,c=3;towards=5;sector=1,89964
+112366,2,pencil,c=3;towards=4;sector=0,112369 112400
+112583,2,pencil,c=3;towards=4;sector=1,87340
+113926,2,pencil,c=1;towards=0;sector=1,232940
+118567,2,pencil,c=2;towards=1;sector=1,118568
+123186,2,shrink,c=1;side=1,144141
+133118,2,shrink,c=1;side=1,133496
+133336,2,shrink,c=1;side=1,133496
+133466,2,shrink,c=0;side=1,133496
+133715,2,pencil,c=1;towards=3;sector=0,144141
+142829,2,pencil,c=0;towards=3;sector=0,144141
+144139,2,shrink,c=2;side=0,144141
+144140,2,pencil,c=1;towards=3;sector=0,144141
+144722,2,inward,,603219
+169939,2,pivot,c=2;at=15+8;turn=1,169512
+184178,2,pivot,c=2;at=2+18;turn=1,184993
+184274,2,pivot,c=2;at=2+18;turn=1,185081
+185042,2,pencil,c=0;towards=1;sector=0,184993
+185930,2,pivot,c=2;at=16+8;turn=1,184848
+186077,2,pivot,c=2;at=16+8;turn=1,185016
+195920,2,pencil,c=3;towards=5;sector=0,233176
+196047,2,pencil,c=3;towards=5;sector=0,233307
+196414,2,pivot,c=2;at=17+8;turn=1,196098
+206486,2,edge pivot,c=4;edges=25+91;turn=1,206469 209797 445162
+206801,2,pencil,c=3;towards=1;sector=1,206592 206982
+207118,2,pencil,c=2;towards=0;sector=1,207121
+207122,2,pencil,c=4;towards=2;sector=1,172956 207123
+209761,2,pencil,c=4;towards=2;sector=0,209768
+209765,2,pencil,c=1;towards=0;sector=0,209763 209798
+209825,2,pencil,c=4;towards=2;sector=0,209798
+210097,2,pencil,c=1;towards=0;sector=1,206457
+210150,2,pencil,c=1;towards=0;sector=1,206619
+210178,2,pencil,c=3;towards=4;sector=0,109165 324695
+211018,2,pivot,c=2;at=16+8;turn=1,210726
+226985,2,pencil,c=1;towards=0;sector=1,226987
+227530,2,pencil,c=0;towards=1;sector=1,227238
+231719,2,pencil,c=1;towards=0;sector=1,231720
+232300,2,pencil,c=1;towards=0;sector=1,226964
+232344,2,pencil,c=1;towards=0;sector=1,227090
+234225,2,pivot,c=2;at=17+8;turn=1,233546
+243039,2,edge pivot,c=4;edges=50+91;turn=0,233176
+243116,2,pivot,c=4;at=22+29;turn=0,233307
+257195,2,pencil,c=4;towards=1;sector=1,257192
+257647,2,pencil,c=5;towards=1;sector=0,283498 291367
+263153,2,pencil,c=2;towards=4;sector=1,558192
+289963,2,pencil,c=5;towards=3;sector=0,289960 289964
+293085,2,pencil,c=3;towards=4;sector=1,320454 331257
+296365,2,pencil,c=2;towards=4;sector=1,91875 324354
+297066,2,pencil,c=3;towards=5;sector=1,342500
+323334,2,edge pivot,c=5;edges=61+99;turn=0,147377 260140 324907
+323955,2,pencil,c=1;towards=0;sector=1,210106
+323977,2,pencil,c=2;towards=0;sector=1,324250
+324120,2,pencil,c=5;towards=0;sector=0,324124 324126 324349
+324130,2,pencil,c=5;towards=0;sector=0,324133 324354
+324159,2,edge pivot,c=5;edges=77+83;turn=0,118568 324161 324250
+324167,2,edge pivot,c=5;edges=77+103;turn=0,204412 324169 324258 332817
+324408,2,edge pivot,c=3;edges=17+107;turn=0,295364 324349
+330293,2,pivot,c=3;at=11+10;turn=0,330292
+332192,2,edge pivot,c=5;edges=82+87;turn=1,332194 332267 332590
+333957,2,pivot,c=3;at=11+10;turn=0,324126 324339 333960
+342314,2,pencil,c=2;towards=1;sector=1,263144
+342351,2,pencil,c=0;towards=1;sector=1,343869 556680
+342398,2,edge pivot,c=3;edges=17+107;turn=0,295364
+342406,2,pencil,c=1;towards=0;sector=1,342500
+401591,2,pencil,c=5;towards=2;sector=0,324907 416966
+442894,2,pivot,c=4;at=17+24;turn=0,289297
+450726,2,pencil,c=3;towards=4;sector=1,450720
+456525,2,inward,,133496
+556469,2,pencil,c=2;towards=3;sector=0,144141
+556476,2,inward,,603219
+557388,2,pencil,c=2;towards=1;sector=0,558192
+602967,2,pencil,c=0;towards=2;sector=0,144141
+603206,2,inward,,603219
+81910,3,pencil,c=0;towards=1;sector=1,82101 109093 323955
+81930,3,pivot,c=5;at=25+23;turn=0,84175 91369
+100439,3,pivot,c=4;at=25+23;turn=0,97905 111817
+107360,3,edge pivot,c=3;edges=25+90;turn=1,107255 444675
+107986,3,pivot,c=4;at=15+23;turn=0,108242 289297
+108732,3,pivot,c=4;at=15+24;turn=0,108242
+110961,3,pencil,c=0;towards=1;sector=1,110904
+112594,3,pencil,c=3;towards=4;sector=1,112583
+113349,3,pencil,c=3;towards=4;sector=1,111817
+113434,3,pencil,c=1;towards=0;sector=1,113926
+121576,3,pencil,c=0;towards=3;sector=0,602967
+130561,3,pencil,c=1;towards=3;sector=0,602967
+132780,3,pencil,c=0;towards=3;sector=0,456525
+132811,3,pencil,c=0;towards=5;sector=0,144139
+133076,3,pencil,c=0;towards=1;sector=1,133118
+133099,3,shrink,c=0;side=1,133118
+133441,3,pencil,c=1;towards=4;sector=0,456525
+133714,3,pencil,c=1;towards=3;sector=0,123186
+133728,3,pencil,c=0;towards=1;sector=0,133715
+134019,3,pencil,c=0;towards=1;sector=1,144722
+136594,3,pivot,c=4;at=19+24;turn=0,186077
+138462,3,pencil,c=0;towards=1;sector=1,142829
+142828,3,pencil,c=0;towards=3;sector=0,123186
+143273,3,pencil,c=0;towards=3;sector=0,556469
+143282,3,pencil,c=1;towards=0;sector=1,144722
+144138,3,pencil,c=1;towards=3;sector=0,602967
+144161,3,pencil,c=1;towards=3;sector=0,603206
+144162,3,pencil,c=1;towards=3;sector=0,556469
+144713,3,pencil,c=2;towards=4;sector=1,603206
+144714,3,pencil,c=2;towards=4;sector=1,556469
+150739,3,pivot,c=3;at=15+26;turn=0,211018
+184229,3,pencil,c=0;towards=1;sector=0,184178
+184427,3,pencil,c=3;towards=4;sector=0,195920
+184717,3,pencil,c=3;towards=4;sector=0,196047
+202614,3,pencil,c=3;towards=2;sector=1,195920 243039
+202702,3,pencil,c=3;towards=2;sector=1,196047 243116
+206581,3,edge pivot,c=4;edges=25+90;turn=1,185457 206486 445204
+209758,3,pencil,c=4;towards=2;sector=0,209761 209765 209825
+232316,3,pencil,c=1;towards=0;sector=1,226985
+233404,3,edge pivot,c=5;edges=49+91;turn=0,243039
+233441,3,pencil,c=3;towards=2;sector=1,243116
+263332,3,pencil,c=2;towards=4;sector=1,557388
+304516,3,pivot,c=3;at=17+26;turn=0,227530
+323957,3,pencil,c=1;towards=0;sector=1,210097
+329679,3,pivot,c=3;at=11+10;turn=0,329678 330293
+330211,3,edge pivot,c=5;edges=65+99;turn=0,147376 179722 263128 401591
+330294,3,pivot,c=3;at=11+10;turn=0,330293
+332188,3,edge pivot,c=5;edges=82+87;turn=1,332192 332265 332588
+342400,3,pencil,c=2;towards=1;sector=1,263153
+342458,3,pencil,c=5;towards=0;sector=0,342398
+347403,3,pivot,c=2;at=15+8;turn=1,169939
+353902,3,pivot,c=2;at=4+16;turn=1,196414
+365266,3,pivot,c=2;at=17+8;turn=1,234225
+556473,3,shrink,c=1;side=1,556476
+556492,3,shrink,c=0;side=1,556469
+602973,3,inward,,144722
+61854,4,shrink,c=0;side=1,121576 130561
+102467,4,pivot,c=4;at=25+23;turn=0,100439 113349
+115373,4,pencil,c=1;towards=0;sector=1,130561
+116250,4,pencil,c=0;towards=4;sector=0,144138
+116916,4,shrink,c=1;side=1,133714
+116940,4,pencil,c=0;towards=2;sector=0,133714
+118936,4,pencil,c=0;towards=1;sector=1,121576
+121574,4,shrink,c=2;side=0,121576
+121575,4,pencil,c=0;towards=3;sector=0,130561
+123214,4,shrink,c=1;side=1,144161
+130149,4,pencil,c=1;towards=4;sector=0,144138
+130560,4,shrink,c=2;side=0,130561
+132719,4,shrink,c=0;side=1,132780
+132751,4,pencil,c=0;towards=1;sector=1,132780
+132809,4,shrink,c=0;side=1,142828
+132810,4,pencil,c=0;towards=5;sector=0,142828
+132832,4,pencil,c=0;towards=2;sector=0,132811
+133136,4,pencil,c=0;towards=5;sector=0,144714
+133149,4,pencil,c=0;towards=1;sector=1,143282
+133289,4,shrink,c=1;side=1,133441
+133729,4,pencil,c=0;towards=1;sector=0,133714
+134012,4,pencil,c=2;towards=4;sector=1,144713
+138461,4,shrink,c=0;side=1,138462
+138719,4,pencil,c=0;towards=1;sector=1,143273
+142849,4,pencil,c=1;towards=4;sector=0,144713
+143274,4,pencil,c=0;towards=3;sector=0,556492
+184457,4,pencil,c=3;towards=4;sector=0,184427 185016 202614 233404
+184732,4,pencil,c=3;towards=4;sector=0,184717 202702 233441
+304181,4,pivot,c=3;at=17+26;turn=0,304516
+329680,4,pivot,c=3;at=11+10;turn=0,329679 330294
+330295,4,pivot,c=3;at=11+10;turn=0,330294
+332186,4,edge pivot,c=5;edges=82+87;turn=1,329677 332188 332264 332587
+456459,4,shrink,c=0;side=1,132780 133441
+555978,4,pivot,c=3;at=10+18;turn=0,347403
+556080,4,pencil,c=2;towards=4;sector=0,130561 133728
+556082,4,pencil,c=0;towards=3;sector=0,602973
+556458,4,pencil,c=2;towards=3;sector=0,144138
+602966,4,pencil,c=0;towards=2;sector=0,144161 144713
+602968,4,inward,,144138
+115015,5,pencil,c=2;towards=4;sector=1,602968
+116248,5,pencil,c=0;towards=1;sector=1,121574
+116249,5,pencil,c=0;towards=4;sector=0,115373
+116277,5,pencil,c=0;towards=2;sector=0,116250
+116278,5,pencil,c=2;towards=4;sector=1,555978
+116941,5,shrink,c=1;side=1,133729
+118935,5,pencil,c=0;towards=1;sector=1,121575
+121573,5,pencil,c=0;towards=3;sector=0,61854
+121605,5,pencil,c=2;towards=4;sector=1,602966
+121606,5,pencil,c=2;towards=4;sector=1,556080
+130148,5,pencil,c=1;towards=4;sector=0,115373
+130271,5,pencil,c=2;towards=4;sector=1,556458
+130273,5,pencil,c=2;towards=4;sector=1,555978
+130559,5,pencil,c=1;towards=3;sector=0,61854
+130739,5,pencil,c=2;towards=4;sector=1,602966
+130741,5,pencil,c=2;towards=4;sector=1,556080
+132676,5,pencil,c=2;towards=3;sector=1,456459
+132833,5,pencil,c=0;towards=1;sector=1,138719
+133138,5,shrink,c=0;side=1,143274
+329676,5,pivot,c=3;at=11+10;turn=0,329677 329680 330295
+556083,5,shrink,c=0;side=1,556082
+61849,6,pencil,c=0;towards=2;sector=0,115015 121573
+61855,6,shrink,c=0;side=1,121605 130739
+115013,6,shrink,c=2;side=0,115015
+115014,6,pencil,c=2;towards=1;sector=1,115015
+115372,6,shrink,c=1;side=1,130559
+116247,6,shrink,c=0;side=1,121573
+118934,6,pencil,c=0;towards=1;sector=1,121573
+456460,6,shrink,c=0;side=1,132676
+555979,6,shrink,c=5;side=0,116278 130273
+556085,6,pencil,c=2;towards=4;sector=0,116277 130559
+115012,7,pencil,c=2;towards=5;sector=1,61849
+61848,8,shrink,c=0;side=1,115012
