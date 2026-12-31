@@ -3,11 +3,12 @@
    - for n=6: per sphere arrangement the number of unoriented plane classes (face orbits)
      and the status (0 undecided, 1 realised by a verified witness, 2 proven non-circularizable)
    - term table for n=6 (pseudocircles) to reproduce 17,552,169"""
-import sys, glob
+import os, sys, glob
 from fractions import Fraction
 from collections import defaultdict
+SIX = os.path.abspath(__file__).rsplit('/lean/', 1)[0]; os.chdir(SIX + '/check/work/first/run')          # the lists that the complete check with the first programs has made
 sys.argv = ['count.py', '6']
-src = open('count.py').read().split('def mul(')[0]
+src = open(SIX + '/check/first/count.py').read().split('def mul(')[0]
 exec(src)    # defines UN, OR (all arrangements, no exclusions) and terms_of
 def lean_tables(UNt, ORt, nmax):
     def tl(T):
@@ -51,7 +52,7 @@ assert not (real & nc)
 st = ''.join('1' if i in real else '2' if i in nc else '0' for i in range(len(orb)))
 assert max(orb) < 60
 orbs = ''.join(chr(48 + o) for o in orb)
-with open('../lean/CircleCount/Data.lean', 'w') as f:
+with open(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith('.lean') else SIX + '/lean/CircleCount/Data.lean', 'w') as f:
     f.write("import CircleCount.Series\n\nnamespace CircleCount\n\n")
     f.write(f"/-- Burnside term tables, pseudocircles, n ≤ 6 (unoriented). -/\ndef pseudoUN : Tables := {pu}\n\n")
     f.write(f"/-- Burnside term tables, pseudocircles, n ≤ 6 (oriented). -/\ndef pseudoOR : Tables := {po}\n\n")

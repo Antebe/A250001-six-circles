@@ -295,7 +295,7 @@ def checkBCase (cs : BCase) : Bool :=
 /-- the check of all cases by charts with plain identities (`status = 1`) -/
 def checkBCert (c : BCert) : Bool := c.parts.all fun p => p.cases.all fun cs => cs.status != 1 || checkBCase cs
 
-/-! ### Parsing (token format `src/export_cert_lean.py`, boxes) -/
+/-! ### Parsing (token format `lean/tools/export_cert_lean.py`, boxes) -/
 
 /-- a box entry -/
 def bentryParse (t : Array Int) : Parser BEntry := do

@@ -1,4 +1,4 @@
-"""export_cert_lean: convert product-relaxation certificates (certs/prod/<id>.json.gz, format of work_qlp/prodverify.py) into Lean data
+"""export_cert_lean: convert product-relaxation certificates (proofs/prod/<id>.json.gz, format: check/first/prodverify.py) into Lean data
 modules, checked by the Lean library ProdCheck (lean/ProdCheck/{Check,Box}.lean) with soundness proved in lean/CircleCount/ProdCert
 (theorems ProdCert.checkStr_sound, ProdCert.checkBStr_sound; see lean/CERTS.md).
 
@@ -31,19 +31,19 @@ Cubic terms ('C') are not supported (they occur in 100854, which is not exported
 'status 2' (not checked).  Boxes with a tree certificate make their case 'status 2' in B<id>.lean; it is exported to S<id>.lean when the tree uses only the nodes
 split, cut, flip, boxes and plain identities.
 
-usage (run directory src/):
+usage:
 python3 export_cert_lean.py OUTDIR ID [ID ..]            cases by cones -> OUTDIR/C<id>.lean (none for a file with no such case)
 python3 export_cert_lean.py --boxes OUTDIR MAXMB ID ..   cases by charts -> OUTDIR/B<id>.lean (skipped above MAXMB MB of data)
 python3 export_cert_lean.py --trees OUTDIR MAXMB ID ..   cases by charts with tree certificates -> OUTDIR/S<id>.lean (--trees-split: one module per case)
 python3 export_cert_lean.py --index OUTDIR               OUTDIR/All.lean: imports every module, one soundness corollary each
-env CERTDIR (default ../certs/prod).  OUTDIR is lean/CircleCount/ProdCert/Data (generated, not in git); see src/lean_certs.sh.
+env CERTDIR (default proofs/prod).  OUTDIR is lean/CircleCount/ProdCert/Data (generated, not in git); see lean_certs.sh.
 Prints one line per id: id, status (ok / partial / charts-only / boxes / no-boxes / trees / no-trees / skipped), counts, output size, time."""
 import sys, os, json, gzip, glob, io, itertools, time
 from fractions import Fraction
 from math import lcm
 sys.set_int_max_str_digits(0)                         # as prodverify.py: long coefficients
 
-CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'certs', 'prod'))
+CERTDIR = os.environ.get('CERTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'proofs', 'prod'))
 TAG = 20251215
 DEC = json.JSONDecoder()
 KIND = {'L': 0, 'D': 1, 'N': 2, 'A': 3, 'R': 4, 'S': 5}
@@ -298,10 +298,10 @@ def export(i, outdir, modprefix):
     # assemble the Lean module
     mod = f'C{i}'; path = os.path.join(outdir, mod + '.lean')
     with open(path, 'w') as f:
-        f.write(f'import ProdCheck.Check\n\n/-! Certificate {i} (certs/prod/{i}.json.gz), exported by src/export_cert_lean.py.\n'
+        f.write(f'import ProdCheck.Check\n\n/-! Certificate {i} (proofs/prod/{i}.json.gz), exported by lean/tools/export_cert_lean.py.\n'
                 f'parts {stats["parts"]}, cases {stats["cases"]} (by cones {stats["cases_cones"]}, by toric charts {stats["cases_trees"]}), '
                 f'cones {stats["cones"]}, entries {stats["entries"]}, terms {stats["terms"]} -/\n\n'
-                f'namespace {modprefix}\n\n/-- certificate {i} as integer tokens (grammar: src/export_cert_lean.py) -/\n'
+                f'namespace {modprefix}\n\n/-- certificate {i} as integer tokens (grammar: lean/tools/export_cert_lean.py) -/\n'
                 f'def data{i} : String := "{TAG} {i} ')
         with open(body) as b:
             while True:
@@ -328,8 +328,8 @@ BTAG = 20251216
 def write_bmodule(path, i, sfx, modprefix, comment, chunks, summary):
     """a module B<id><sfx>.lean: the string bdata<id><sfx> (the token stream: the strings and files of chunks) and its two theorems"""
     with open(path, 'w') as f:
-        f.write(f'import ProdCheck.Box\n\n/-! Certificate {i} (certs/prod/{i}.json.gz), {comment}, exported by src/export_cert_lean.py. -/\n\n'
-                f'namespace {modprefix}\n\n/-- {comment} of certificate {i} as integer tokens (grammar: src/export_cert_lean.py) -/\n'
+        f.write(f'import ProdCheck.Box\n\n/-! Certificate {i} (proofs/prod/{i}.json.gz), {comment}, exported by lean/tools/export_cert_lean.py. -/\n\n'
+                f'namespace {modprefix}\n\n/-- {comment} of certificate {i} as integer tokens (grammar: lean/tools/export_cert_lean.py) -/\n'
                 f'def bdata{i}{sfx} : String := "{BTAG} {i} ')
         for c in chunks:
             if c.startswith('@'):
@@ -591,8 +591,8 @@ def s_chartbox(st, g, cnt):
 def write_smodule(path, i, sfx, modprefix, comment, chunks, summary):
     """a module S<id><sfx>.lean: the string sdata<id><sfx> (the strings and files of chunks) and its two theorems"""
     with open(path, 'w') as f:
-        f.write(f'import ProdCheck.Split\n\n/-! Certificate {i} (certs/prod/{i}.json.gz), {comment}, exported by src/export_cert_lean.py. -/\n\n'
-                f'namespace {modprefix}\n\n/-- {comment} of certificate {i} as integer tokens (grammar: src/export_cert_lean.py) -/\n'
+        f.write(f'import ProdCheck.Split\n\n/-! Certificate {i} (proofs/prod/{i}.json.gz), {comment}, exported by lean/tools/export_cert_lean.py. -/\n\n'
+                f'namespace {modprefix}\n\n/-- {comment} of certificate {i} as integer tokens (grammar: lean/tools/export_cert_lean.py) -/\n'
                 f'def sdata{i}{sfx} : String := "{STAG} {i} ')
         for c in chunks:
             if c.startswith('@'):
@@ -707,7 +707,7 @@ def export_tree_record(order, par, rec, path, name):
     st = Stream(io.StringIO(json.dumps({'lo': rec['lo'], 'hi': rec['hi'], 'cert': rec['cert']}))); buf = io.StringIO(); g = Out(buf)
     if not s_chartbox(st, g, cnt): raise ValueError('certificate not supported')
     with open(path, 'w') as f:
-        f.write(f'import ProdCheck.Split\n\n/-! One chart box with its tree certificate, exported by src/export_cert_lean.py. -/\n\nnamespace ProdCert.Data\n\n'
+        f.write(f'import ProdCheck.Split\n\n/-! One chart box with its tree certificate, exported by lean/tools/export_cert_lean.py. -/\n\nnamespace ProdCert.Data\n\n'
                 f'def tdata{name} : String := "{TTAG} {" ".join(map(str, order))} {" ".join(map(str, par))} ')
         f.write(buf.getvalue()[2:])                                               # without the list tag '1 ' of the box
         f.write(f'"\n\ntheorem tcheck{name} : ProdCert.checkSTreeStr tdata{name} = true := by\n  native_decide\n\nend ProdCert.Data\n')
@@ -725,7 +725,7 @@ def write_index(outdir):
         f.write('import CircleCount.ProdCert.Sound\nimport CircleCount.ProdCert.SoundBox\n')
         if sids: f.write('import CircleCount.ProdCert.SoundSplit\n')
         for m in sorted(mods, key=lambda m: (m[0], key(m))): f.write(f'import CircleCount.ProdCert.Data.{m}\n')
-        f.write('\n/-! The product-relaxation certificates checked in Lean (generated by src/export_cert_lean.py --index).\n'
+        f.write('\n/-! The product-relaxation certificates checked in Lean (generated by lean/tools/export_cert_lean.py --index).\n'
                 'C<id>: the string `data<id>` parses to a certificate all of whose cases certified by cones are refuted\n'
                 '(`ProdCert.CertRefuted`).  B<id>: the string `bdata<id>` parses to box data all of whose cases by toric charts\n'
                 'with plain box identities are refuted (`ProdCert.BCertRefuted`).' + (

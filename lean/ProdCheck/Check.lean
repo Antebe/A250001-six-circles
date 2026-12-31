@@ -4,7 +4,7 @@
 This module contains only computable definitions and no Mathlib, it is what `native_decide` runs.
 The semantics (real numbers) and the soundness proof are in `CircleCount.ProdCert.Sound`.
 
-Setting (see `src/work_qlp/prodverify.py`).  Planes `0..3` are the coordinate planes, plane `4` is `(1,1,1,1)`,
+Setting (see `check/first/prodverify.py`).  Planes `0..3` are the coordinate planes, plane `4` is `(1,1,1,1)`,
 plane `5` is `H5 = G5(order) g`, `g` the four gaps of the chamber `order`, and on the cone of a certificate
 `g = M u` (`u > 0`).  `X_t` is the cofactor vector of three planes (a triple point).  A quadric has 10
 coefficients `q`, `Q(x, y) = Σ_{a ≤ b} q_ab (x_a y_b + x_b y_a)` (`a < b`), `+ q_aa x_a y_a`.  The terms of a
@@ -390,7 +390,7 @@ def checkCase (cs : Case) : Bool :=
 /-- the check of a certificate: every case certified by cones is checked; cases by toric charts are skipped -/
 def checkCert (c : Cert) : Bool := c.parts.all fun p => p.cases.all fun cs => cs.kind != 1 || checkCase cs
 
-/-! ### Parsing the token format of `src/export_cert_lean.py` -/
+/-! ### Parsing the token format of `lean/tools/export_cert_lean.py` -/
 
 /-- the integers of a string of decimal tokens separated by other characters (`-` makes the token negative) -/
 def tokenize (s : String) : Array Int := Id.run do
@@ -516,7 +516,7 @@ def partParse (t : Array Int) : Parser Part := do
   let cases ← many t (caseParse t) t.size #[]
   pure ⟨perm, cases⟩
 
-/-- the format tag of `src/export_cert_lean.py` -/
+/-- the format tag of `lean/tools/export_cert_lean.py` -/
 def formatTag : Int := 20251215
 
 /-- a certificate -/

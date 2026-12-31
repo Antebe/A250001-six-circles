@@ -1,20 +1,20 @@
-"""Certificates of independent-check/results/angle_certificates.json -> rows for the Lean checker.
+"""Certificates of proofs/angle/angle_certificates.json -> rows for the Lean checker.
 
 For every certified arrangement: table from the code (tables.py), the rows in the order of lp_final.rows_of (K/N rows in
 the order of ineq, then for every crossing pair the rows theta > 0 and 1 - theta > 0), multipliers scaled to natural numbers.
 Every converted certificate is checked here with a Python copy of the Lean checker (exact integer arithmetic).
 
 Choice of the certificate (option "prefer-n", the default): if the stored certificate uses a K row and
-data/nonly_certificates.json (made by lp_nonly.py: the same linear program without the K rows) has a certificate for the
+lean/work/nonly_certificates.json (made by lp_nonly.py: the same linear program without the K rows) has a certificate for the
 arrangement, that one is taken.  So a K row is used only where no certificate without K rows was found.
 With the option "stored" the stored certificates are converted as they are.
 
-Output: data/certs_lean.json (mode prefer-n) or data/certs_lean_stored.json (mode stored):
+Output: lean/work/certs_lean.json (mode prefer-n) or lean/work/certs_lean_stored.json (mode stored):
         {index: {"regs": [...], "rows": [[w, kind, i, j, k, a, b, c] or [w, kind, i, j]], "src": ...}}"""
-import sys, json
+import csv, lzma, sys, os, json
 from fractions import Fraction as Fr
 from math import lcm
-sys.path.insert(0, 'scripts')
+SIX = os.path.abspath(__file__).rsplit('/lean/', 1)[0]; W = SIX + '/lean/work'; os.makedirs(W, exist_ok=True)
 import tables
 
 def check(n, T, cert):
@@ -59,10 +59,10 @@ def convert(n, T, ys, full):
 
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else 'prefer-n'
-    codes = [l.strip() for l in open('../six-circle-arrangements/data/arr_6.txt')]
-    certs = json.load(open('../independent-check/results/angle_certificates.json'))
-    nonly = json.load(open('data/nonly_certificates.json')) if mode == 'prefer-n' else {}
-    undrawn = [int(l) for l in open('../independent-check/results/my_undrawn.txt') if l.strip()]
+    codes = [l.strip() for l in lzma.open(SIX + '/arrangements/arr_6.txt.xz', 'rt')]
+    certs = json.load(open(SIX + '/proofs/angle/angle_certificates.json'))
+    nonly = json.load(open(W + '/nonly_certificates.json')) if mode == 'prefer-n' else {}
+    undrawn = [int(r['arrangement']) for r in csv.DictReader(open(SIX + '/proofs/index.csv'))]
     assert len(undrawn) == 8761 and len(set(undrawn)) == 8761
     assert set(int(k) for k in certs) <= set(undrawn) and set(nonly) <= set(certs)
     out = {}; nK = 0; nrows = 0; maxw = 0; maxden = 1; hist = {}; usesK = []; bad = []; nstoredK = 0; nrepl = 0
@@ -83,8 +83,8 @@ if __name__ == '__main__':
         if k: usesK.append(idx)
         nrows += len(cert); hist[len(cert)] = hist.get(len(cert), 0) + 1
         out[idx] = {'regs': T, 'rows': cert, 'src': src}
-    json.dump(out, open('data/certs_lean.json' if mode == 'prefer-n' else 'data/certs_lean_stored.json', 'w'))
-    if mode == 'prefer-n': open('data/uses_K.txt', 'w').write(''.join('%d\n' % i for i in usesK))
+    json.dump(out, open(W + ('/certs_lean.json' if mode == 'prefer-n' else '/certs_lean_stored.json'), 'w'))
+    if mode == 'prefer-n': open(W + '/uses_K.txt', 'w').write(''.join('%d\n' % i for i in usesK))
     print('mode %s: certificates %d, accepted by the Python copy of the checker %d, rejected %s' % (mode, len(out), len(out) - len(bad), bad[:10]))
     print('stored certificates with a K row %d; replaced by a certificate without K rows %d' % (nstoredK, nrepl))
     print('with a K row %d, without %d; rows %d (max %d per certificate); largest multiplier %d; largest common denominator %d'

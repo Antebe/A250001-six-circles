@@ -1,11 +1,15 @@
+import CircleCount.Main
 import CircleCount.AngleCert.All
 import CircleCount.AngleCert.Test
 import CircleCount.AngleCert.TestCrossing
 open CircleCount CircleCount.AngleCert
 
-/-! `#print axioms` for the theorems of the angle certificates.
-Run from the lean folder: `lake env lean ../../lean-angle-work/scripts/axioms.lean > ../../lean-angle-work/logs/axioms.log` -/
+/-! `#print axioms` for the main theorems.
+Run in the folder lean/ after `lake build CircleCount CircleCount.AngleCert.All`:  `lake env lean tools/axioms.lean` -/
 
+#print axioms CircleCount.a6_value
+#print axioms CircleCount.pseudo_counts
+#print axioms CircleCount.circle_counts_le5
 #print axioms CircleCount.AngleCert.not_drawable_entries
 #print axioms CircleCount.AngleCert.not_drawable_1079
 #print axioms CircleCount.AngleCert.entries_ok

@@ -286,7 +286,7 @@ def checkSCase (cs : SCase) : Bool :=
 /-- the check of all cases with `status = 1` -/
 def checkSCert (c : SCert) : Bool := c.parts.all fun p => p.cases.all fun cs => cs.status != 1 || checkSCase cs
 
-/-! ### Parsing (token format `src/export_cert_lean.py --trees`) -/
+/-! ### Parsing (token format `lean/tools/export_cert_lean.py --trees`) -/
 
 /-- a tree node -/
 def snodeParse (t : Array Int) : Nat → Parser SNode

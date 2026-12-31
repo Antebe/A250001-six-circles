@@ -4,7 +4,7 @@ import CircleCount.AngleCert.Sound
 # Tests of the checker and of the tables
 
 * The tables of the five-circle arrangements 331, 356, 487 and 648, as computed by
-  `lean-angle-work/scripts/tables.py` from the codes in `data/arr_5.txt`, are the four tables of `FiveCircles.lean`,
+  `lean/tools/angle/tables.py` from the codes in `arrangements/arr_5.txt`, are the four tables of `FiveCircles.lean`,
   and the checker proves again that they cannot be drawn.
 * The checker refuses certificates that are wrong in various ways.
 * `Drawable6` is not always false, and `table` reads a list of numbers as intended: six circles with a common centre.

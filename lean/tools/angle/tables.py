@@ -1,5 +1,5 @@
 """Tables of regions from the codes of arrangements.  A program in Python of its own (nothing is imported from the
-repository or from independent-check), but written after amap.h and ops.h of independent-check: the functions
+repository), but written after amap.h and ops.h in check/second/tools: the functions
 parse_code, curves, faces, analyse follow those files, and rows follows ineq.cpp.  So an agreement with those programs
 shows that the port is faithful, not that the method is right; for the method see the tests against drawings (test_b.py)
 and the referee's program with another method (scratch/review/mytable.py).

@@ -4,8 +4,8 @@ import CircleCount.Bounds
 /-!
 # Bounds for the number of arrangements of 6 circles (OEIS A250001, a(6))
 
-Facts established outside Lean (see REPORT): for every connected arrangement `T` of six
-pseudocircles on the sphere (index `i < N`, enumeration order of `data/arr_6.txt`),
+Facts established outside Lean (see the paper): for every connected arrangement `T` of six
+pseudocircles on the sphere (index `i < N`, order of `arrangements/arr_6.txt`),
 `orb T` is the number of its plane classes (orbits of `Aut T` on faces), and the status is
 `1` if a circle witness was verified in exact integer arithmetic, `2` if `T` was proven
 non-circularizable, `0` if undecided (0 arrangements).  Every plane arrangement of six

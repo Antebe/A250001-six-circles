@@ -1,19 +1,19 @@
 """How many of the undrawable arrangements have a certificate WITHOUT K rows (only missing regions and 0 < theta < 1)?
-Same linear programs as independent-check/lp_final.py, with the K rows left out; exact rational certificates from the dual
-values, checked exactly.  Output: data/nonly_certificates.json (same format as angle_certificates.json, row numbers in the
+Same linear programs as check/second/angle/lp_final.py, with the K rows left out; exact rational certificates from the dual
+values, checked exactly.  Output: lean/work/nonly_certificates.json (same format as angle_certificates.json, row numbers in the
 order: N rows in the order of ineq, then for every crossing pair theta > 0 and 1 - theta > 0)."""
-import sys, json
+import csv, lzma, os, sys, json
 from fractions import Fraction as Fr
 from multiprocessing import Pool
 import numpy as np
 from scipy.optimize import linprog
-sys.path.insert(0, 'scripts')
+SIX = os.path.abspath(__file__).rsplit('/lean/', 1)[0]; W = SIX + '/lean/work'; os.makedirs(W, exist_ok=True)
 import tables
 
 CODES = None
 def rows_of(idx):
     global CODES
-    if CODES is None: CODES = [l.strip() for l in open('../six-circle-arrangements/data/arr_6.txt')]
+    if CODES is None: CODES = [l.strip() for l in lzma.open(SIX + '/arrangements/arr_6.txt.xz', 'rt')]
     n, T = tables.table(CODES[idx]); pairs, rows = tables.rows(n, T)
     pi = {p: k for k, p in enumerate(pairs)}; nv = len(pairs); out = []
     for text, kind, (i, j, k), bits in rows:
@@ -45,12 +45,12 @@ def solve(idx):
     return idx, None
 
 if __name__ == '__main__':
-    undrawn = [int(l) for l in open('../independent-check/results/my_undrawn.txt') if l.strip()]
+    undrawn = [int(r['arrangement']) for r in csv.DictReader(open(SIX + '/proofs/index.csv'))]
     with Pool(2) as p: res = p.map(solve, undrawn, chunksize=100)
     cert = {i: c for i, c in res if isinstance(c, list)}
     print('undrawable %d: certificate without K rows %d, feasible without K rows %d, failed %d'
           % (len(undrawn), len(cert), sum(1 for i, c in res if c == 'feasible'), sum(1 for i, c in res if c is None)))
-    json.dump({str(i): c for i, c in cert.items()}, open('data/nonly_certificates.json', 'w'))
-    full = set(int(k) for k in json.load(open('../independent-check/results/angle_certificates.json')))
+    json.dump({str(i): c for i, c in cert.items()}, open(W + '/nonly_certificates.json', 'w'))
+    full = set(int(k) for k in json.load(open(SIX + '/proofs/angle/angle_certificates.json')))
     print('of the 7,842 with a certificate: %d also have one without K rows; outside the 7,842: %d'
           % (len(set(cert) & full), len(set(cert) - full)))
