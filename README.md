@@ -69,3 +69,10 @@ have the examples.
 ## How to cite
 
 Andre Shportko, *The number of arrangements of six circles in the plane*, 2026, with all drawings, certificates and programs: https://github.com/Antebe/A250001-six-circles
+
+## Licence
+
+* **Programs and their settings** (all `.py`, `.cpp`, `.h`, `.sh`, `.lean` files, and files like `Dockerfile` or `lakefile.toml`): [MIT](LICENSE-MIT).
+* **Everything else** (the paper, the lists, the drawings, the proofs, the pictures and the texts): [CC BY 4.0](LICENSE-CC-BY-4.0).
+
+In short: use, change and pass on all of it for any purpose, and name the author. The two files have the exact conditions.
