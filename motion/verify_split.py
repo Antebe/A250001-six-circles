@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent check of the certificates "this pattern of six circles has two drawings that no motion connects".
-Written from the mathematical argument only; nothing is imported from check_split.py or from the search agent's programs.
+Written from the mathematical argument only; nothing is imported from check_split.py.
 
 For a pattern: drawings A, B (integer circles), four circles q = (a,b,c,d), and leaves (polynomial identities).
 Part A (elementary): A and B have the same labelled oriented pattern; the only way to carry the table of A to the table of B
