@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use the drawings, the proofs or the programs, please cite this repository."
+title: "The number of arrangements of six circles in the plane: all drawings, certificates and programs"
+authors:
+  - family-names: Shportko
+    given-names: Andre
+date-released: 2026-12-31
+url: "https://github.com/Antebe/A250001-six-circles"
