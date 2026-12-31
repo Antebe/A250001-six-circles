@@ -4,6 +4,8 @@ All dates from 23 November on are the dates of commits. For this file the number
 in the 109 messages that name bounds, both bounds agree. The complete list, one line for each state, is [`proofs/timeline.csv`](proofs/timeline.csv). [`proofs/index.csv`](proofs/index.csv) has the day for each of
 the 8,761 exclusions, and [`drawings/found_later.csv`](drawings/found_later.csv) for the 158 drawings that came after 23 November.
 
+![Arrangements still undecided: 667 on 23 November 2026, 298 on 13 December, 35 on 25 December, 0 on 26 December](proofs/timeline.svg)
+
 ## In short
 
 | when | what happened |
