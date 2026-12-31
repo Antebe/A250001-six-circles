@@ -99,9 +99,9 @@ If mirror images are distinguished, the same formulas give $34\,441\,813$ arrang
 \section{What was computed and how it was checked}\label{sec:verify}
 
 \subsection{The complete check}
-All programs and certificates are in one repository \cite{Repo}. The program \code{src/audit.py} starts with the enumeration and repeats everything that the proof needs: the lists for $n\le6$ with their groups, the drawings, all exclusions in the order above, and the count. It does not search for anything and does not use stored results of earlier checks. It was run on 26 December 2026 in a fresh clone (commit \code{4e32e01}) from 21:25 to 23:09 on twelve cores; one certificate needs about $21$ GB of memory. The log is in \code{data/audit\_log\_2026-12-26.txt}. The result was: $0$ undecided, $17\,299\,657\le a(6)\le17\,299\,657$.
+All programs and certificates are in one repository \cite{Repo}; the files \code{README.md} there describe the formats and say how to repeat each part. There are two sets of programs. The first one, in the folder \code{check/first}, was used while the proof was found; this section is about it. The second one is the subject of \cref{sec:second}. The program \code{check/first/audit.py} starts with the enumeration and repeats everything that the proof needs: the lists for $n\le6$ with their groups, the drawings, all exclusions in the order above, and the count. It does not search for anything and does not use stored results of earlier checks. It was run on 26 December 2026 in a fresh clone of the working repository, from 21:25 to 23:09 on twelve cores, and again on 31 December 2026 in a fresh clone of \cite{Repo}; one certificate needs about $21$ GB of memory. The logs are in \code{check/logs}. The result was, both times: $0$ undecided, $17\,299\,657\le a(6)\le17\,299\,657$.
 
-To repeat it: \code{bash src/setup\_clone.sh}, then \code{python3.13 src/audit.py JOBS GB}. The versions used were Python 3.13, numpy 2.5.5, scipy 1.18.1, python-flint 0.9.0, sympy 1.14.0, highspy 1.16.1 and a C++17 compiler with GMP.
+To repeat it: \code{sh check/setup.sh}, then \code{sh check/first/run.sh JOBS GB}; for the second set, \code{sh check/second/run.sh JOBS}. The versions used were Python 3.13, numpy 2.5.5, scipy 1.18.1, python-flint 0.9.0, sympy 1.14.0 and a C++17 compiler with GMP.
 
 The SHA-256 sums of the sorted lists of canonical codes (one code per line, with a newline after each) begin with \code{cd821a44deae0056} ($n=3$), \code{047e45e306fd2630} ($4$), \code{42deb5e0e449d38b} ($5$), \code{86673db99091e942} ($6$).
 
@@ -109,16 +109,16 @@ The SHA-256 sums of the sorted lists of canonical codes (one code per line, with
 \centering\small
 \caption{Certificates in the repository, together 6.5 GB.}\label{tab:certs}
 \begin{tabular}{lrl}\toprule
-class & size & checker (in \code{src/})\\\midrule
+class & size & checker (in \code{check/first/})\\\midrule
 angle & 1.6 MB & \code{check\_cert.py}\\
 lorentz & 8.0 MB & \code{lbfp\_check.py}\\
 hyp & 233 lines & \code{hyp\_cert.py}\\
-qlp & 34 MB & \code{work\_qlp/qverify.py}\\
-prod & 6.2 GB & \code{work\_qlp/prodverify.py}\\
-collapse & 218 MB & \code{work\_qlp/colverify.py}\\
-tangent & 2.1 MB & \code{work\_qlp/tanverify.py}\\
-keyflow & 3.6 MB & \code{work\_qlp/keyverify.py}\\
-final states & 0.3 MB, 0.9 MB & \code{work\_qlp/touchpt.py}, \code{fivept.py}, \code{posit.py}\\\bottomrule
+qlp & 34 MB & \code{qverify.py}\\
+prod & 6.2 GB & \code{prodverify.py}\\
+collapse & 218 MB & \code{colverify.py}\\
+tangent & 2.1 MB & \code{tanverify.py}\\
+keyflow & 3.6 MB & \code{keyverify.py}\\
+final states & 0.3 MB, 0.9 MB & \code{touchpt.py}, \code{fivept.py}, \code{posit.py}\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -133,7 +133,7 @@ final states & 0.3 MB, 0.9 MB & \code{work\_qlp/touchpt.py}, \code{fivept.py}, \
 \end{itemize}
 
 \subsection{A second check}\label{sec:second}
-At the end of December 2026 everything was checked again. The lower bound was confirmed with separate programs: all codes, all drawings, the groups and the count. For the exclusions each section of this text was read with the aim to refute it, a new checker was written from the mathematics, without using the first programs, and the certificates, the lemmas and the lists of events were tested on real circles. (One exception: in the class qlp a first program translates the row numbers of the files into inequalities; each inequality that is used is then checked again.) The readers and the authors of the new programs were AI systems (Claude); see \cref{rem:status}.
+At the end of December 2026 everything was checked again (folder \code{check/second}; it was run on 29 December, and on 31 December in a fresh clone of \cite{Repo}). The lower bound was confirmed with separate programs: all codes, all drawings, the groups and the count. For the exclusions each section of this text was read with the aim to refute it, a new checker was written from the mathematics, without using the first programs, and the certificates, the lemmas and the lists of events were tested on real circles. (One exception: in the class qlp a first program translates the row numbers of the files into inequalities; each inequality that is used is then checked again.) The readers and the authors of the new programs were AI systems (Claude); see \cref{rem:status}.
 
 \emph{The list, and a comparison with published data.} The list of the $609\,423$ arrangements was made once more with a separately written program for the insertion of \cref{sec:enum}; the result is the same set. It is also the set that Felsner and Scheucher publish \cite{FSweb}. Their file has one graph for each arrangement; its vertices are the crossings, the segments and the faces (and a few more that mark the kinds), and a segment is joined to its two ends and to the two faces beside it. This graph determines the arrangement: if a crossing is removed, the rest stays connected, so the four faces around a crossing are different, and two of its four segments are neighbours if and only if they have a common face. We rebuilt the arrangements from the graphs. For $n=3,4,5,6$ both sets are equal.
 
